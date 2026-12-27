@@ -44,6 +44,24 @@ Acceptance: create draft, preview and publish; private returns 404; route uses s
 - [x] Revision snapshots.
 Acceptance: write, paste image, autosave, preview and publish without broken media.
 
+## M3.5 — Writing and administration
+- [x] Highlight code and offer language selection and copy.
+- [x] Support collapsible callouts.
+- [x] Navigate headings from a live outline.
+- [x] Edit Markdown source with explicit apply and cancel.
+- [x] Add a fullscreen focus mode.
+- [x] Count words and estimate reading time.
+- [x] Resize images and open a larger preview.
+- [x] Edit table rows, columns and cell alignment.
+- [x] Render KaTeX display math.
+- [x] Render Mermaid flowcharts.
+- [x] Remember the admin theme.
+- [x] Share sidebar navigation across admin screens.
+- [x] Combine title search with filters and sorting.
+- [x] Move selected items to trash or restore them as drafts.
+- [x] Switch between media grid and compact list.
+- [x] Show keyboard shortcuts in the editor.
+
 ## M4 — Typecho migration
 - [ ] Inspect Typecho SQLite prefix and permalink config.
 - [ ] Read-only source adapter.
