@@ -1,0 +1,252 @@
+"use client";
+import { BlockNoteEditor, type PartialBlock } from "@blocknote/core";
+import { zh } from "@blocknote/core/locales";
+import "@blocknote/core/style.css";
+import { useEffect, useRef, useState } from "react";
+import SlashMenu from "./slash-menu";
+import Library, { upload, formats, type Picture } from "../media/library";
+import { blocks, type ContentBlock } from "@/modules/editor/blocks";
+
+type Props = {
+  initial: ContentBlock[];
+  onChange: (value: unknown) => void;
+  onUpload: (busy: boolean) => void;
+  onReady: () => void;
+  locked: boolean;
+};
+export default function Composer({
+  initial,
+  onChange,
+  onReady,
+  onUpload,
+  locked,
+}: Props) {
+  const imageInput = useRef<HTMLInputElement>(null);
+  const host = useRef<HTMLDivElement>(null);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [problem, setProblem] = useState("");
+  const [library, setLibrary] = useState(false);
+  const [editor] = useState(() =>
+    BlockNoteEditor.create({
+      dictionary: zh,
+      initialContent: initial.length ? (initial as PartialBlock[]) : undefined,
+      domAttributes: {
+        editor: {
+          "aria-label": "正文",
+          role: "textbox",
+          "aria-multiline": "true",
+        },
+      },
+      uploadFile: async (file) => (await upload(file, setProgress)).url,
+    }),
+  );
+  useEffect(() => {
+    editor.mount(host.current!);
+    const cancel = editor.onChange((e) => onChange(e.document));
+    onReady();
+    return () => {
+      cancel();
+      editor.unmount();
+    };
+  }, [editor, onChange, onReady]);
+  useEffect(() => {
+    editor.isEditable = !locked;
+  }, [editor, locked]);
+  function insert(block: PartialBlock) {
+    const cursor = editor.getTextCursorPosition().block;
+    editor.insertBlocks([block], cursor, "after");
+    editor.focus();
+  }
+  function picture(pic: Pick<Picture, "url" | "altText">) {
+    insert({
+      type: "image",
+      props: { url: pic.url, caption: pic.altText, name: "" },
+    });
+    setLibrary(false);
+  }
+  async function files(files: FileList) {
+    if (progress !== null || locked) return;
+    const all = Array.from(files);
+    setProblem("");
+    setProgress(0);
+    onUpload(true);
+    try {
+      for (const file of all) {
+        const url = await editor.uploadFile!(file);
+        if (typeof url === "string") picture({ url, altText: "" });
+      }
+    } catch (e) {
+      setProblem((e as Error).message);
+    } finally {
+      setProgress(null);
+      onUpload(false);
+    }
+  }
+  async function markdown(file: File) {
+    try {
+      if (file.size > 1024 * 1024) throw Error("Markdown 文件过大");
+      const text = await file.text();
+      const parsed = editor.tryParseMarkdownToBlocks(text);
+      if (!blocks.safeParse(parsed).success)
+        throw Error("含不支持的块或外部图片，请先将图片上传到媒体库");
+      if (confirm("用导入的 Markdown 替换编辑区正文？可通过撤销还原。")) {
+        editor.replaceBlocks(editor.document, parsed);
+        setProblem("");
+      }
+    } catch (e) {
+      setProblem((e as Error).message);
+    }
+  }
+  function download() {
+    const url = URL.createObjectURL(
+      new Blob([editor.blocksToMarkdownLossy()], {
+        type: "text/markdown;charset=utf-8",
+      }),
+    );
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "article.md";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  const commands: [string, () => void][] = [
+    ["撤销", () => editor.undo()],
+    ["重做", () => editor.redo()],
+    ["粗体", () => editor.toggleStyles({ bold: true })],
+    ["斜体", () => editor.toggleStyles({ italic: true })],
+    [
+      "链接",
+      () => {
+        const url = prompt("输入 HTTPS 或 HTTP 链接");
+        if (url && /^https?:\/\//i.test(url))
+          editor.createLink(url, editor.getSelectedText() || url);
+      },
+    ],
+    ["分隔线", () => insert({ type: "divider" })],
+    [
+      "表格",
+      () =>
+        insert({
+          type: "table",
+          content: {
+            type: "tableContent",
+            rows: [{ cells: ["列一", "列二"] }, { cells: ["", ""] }],
+          },
+        }),
+    ],
+  ];
+  const types = {
+    paragraph: "段落",
+    heading: "标题",
+    bulletListItem: "无序列表",
+    numberedListItem: "有序列表",
+    checkListItem: "任务",
+    quote: "引用",
+    codeBlock: "代码",
+  };
+  return (
+    <div
+      className="composer"
+      onPasteCapture={(e) => {
+        if (e.clipboardData.files.length) {
+          e.preventDefault();
+          e.stopPropagation();
+          void files(e.clipboardData.files);
+        }
+      }}
+      onDragOver={(e) => {
+        if (e.dataTransfer.types.includes("Files")) e.preventDefault();
+      }}
+      onDropCapture={(e) => {
+        if (e.dataTransfer.files.length) {
+          e.preventDefault();
+          e.stopPropagation();
+          void files(e.dataTransfer.files);
+        }
+      }}
+    >
+      <nav className="tools" aria-label="正文工具">
+        <select
+          aria-label="块类型"
+          value=""
+          onChange={(e) => {
+            const block = editor.getTextCursorPosition().block;
+            if (!["image", "divider", "table"].includes(block.type)) {
+              editor.updateBlock(block, {
+                type: e.target.value as keyof typeof types,
+              } as PartialBlock);
+              editor.focus();
+            }
+          }}
+        >
+          <option value="" disabled>
+            块类型
+          </option>
+          {Object.entries(types).map(([type, label]) => (
+            <option key={type} value={type}>
+              {label}
+            </option>
+          ))}
+        </select>
+        {commands.map(([label, act]) => (
+          <button
+            key={label}
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
+              act();
+              editor.focus();
+            }}
+          >
+            {label}
+          </button>
+        ))}
+        <label>
+          上传图片
+          <input
+            type="file"
+            ref={imageInput}
+            multiple
+            accept={formats}
+            disabled={progress !== null}
+            onChange={(e) => {
+              if (e.target.files?.length) void files(e.target.files);
+              e.target.value = "";
+            }}
+          />
+        </label>
+        <button type="button" onClick={() => setLibrary(!library)}>
+          媒体库
+        </button>
+        <label>
+          导入 Markdown
+          <input
+            type="file"
+            accept=".md,.markdown"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void markdown(file);
+              e.target.value = "";
+            }}
+          />
+        </label>
+        <button type="button" onClick={download}>
+          导出 Markdown
+        </button>
+      </nav>
+      {library && <Library choose={picture} />}
+      {progress !== null && (
+        <small>
+          上传中 {progress}% <progress value={progress} max={100} />
+        </small>
+      )}
+      {problem && <p role="alert">{problem}</p>}
+      <SlashMenu
+        editor={editor}
+        upload={() => imageInput.current?.click()}
+        library={() => setLibrary(true)}
+      />
+      <div className="bn-container" ref={host} />
+    </div>
+  );
+}

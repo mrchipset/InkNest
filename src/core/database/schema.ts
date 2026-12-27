@@ -1,0 +1,201 @@
+import type { ContentBlock } from "../../modules/editor/blocks";
+import {
+  check,
+  primaryKey,
+  type AnySQLiteColumn,
+} from "drizzle-orm/sqlite-core";
+import { sql } from "drizzle-orm";
+import {
+  sqliteTable,
+  text,
+  integer,
+  uniqueIndex,
+  index,
+} from "drizzle-orm/sqlite-core";
+export const users = sqliteTable(
+  "users",
+  {
+    id: text().primaryKey(),
+    username: text().notNull(),
+    email: text(),
+    passwordHash: text("password_hash").notNull(),
+    displayName: text("display_name").notNull(),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  () => [uniqueIndex("single_owner").on(sql`(1)`)],
+);
+export const sessions = sqliteTable(
+  "sessions",
+  {
+    id: text().primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull().unique(),
+    expiresAt: integer("expires_at").notNull(),
+    createdAt: integer("created_at").notNull(),
+    lastSeenAt: integer("last_seen_at").notNull(),
+  },
+  (t) => [index("session_expiry").on(t.expiresAt)],
+);
+
+export const publicIds = sqliteTable("public_ids", {
+  id: integer().primaryKey({ autoIncrement: true }),
+});
+export const posts = sqliteTable(
+  "posts",
+  {
+    id: text().primaryKey(),
+    publicId: integer("public_id")
+      .notNull()
+      .unique()
+      .references(() => publicIds.id),
+    authorId: text("author_id")
+      .notNull()
+      .references(() => users.id),
+    type: text({ enum: ["post", "page", "note"] }).notNull(),
+    title: text().notNull(),
+    slug: text().notNull(),
+    excerpt: text().notNull(),
+    contentJson: text("content_json", { mode: "json" })
+      .$type<ContentBlock[]>()
+      .notNull(),
+    contentSchemaVersion: integer("content_schema_version")
+      .notNull()
+      .default(1),
+    status: text({ enum: ["draft", "published", "scheduled", "archived"] })
+      .notNull()
+      .default("draft"),
+    visibility: text({ enum: ["public", "private", "unlisted"] })
+      .notNull()
+      .default("private"),
+    seoTitle: text("seo_title").notNull().default(""),
+    seoDescription: text("seo_description").notNull().default(""),
+    allowComments: integer("allow_comments", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    version: integer().notNull().default(1),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+    publishedAt: integer("published_at"),
+    scheduledAt: integer("scheduled_at"),
+    deletedAt: integer("deleted_at"),
+  },
+  (t) => [
+    index("posts_state").on(t.status, t.type),
+    index("posts_visibility").on(t.visibility, t.status),
+    index("posts_updated").on(t.updatedAt),
+    index("posts_published").on(t.publishedAt),
+    check(
+      "note_private",
+      sql`${t.type} != 'note' OR ${t.visibility} = 'private'`,
+    ),
+  ],
+);
+const term = () => ({
+  id: text().primaryKey(),
+  name: text().notNull(),
+  slug: text().unique().notNull(),
+});
+export const categories = sqliteTable("categories", {
+  ...term(),
+  parentId: text("parent_id").references((): AnySQLiteColumn => categories.id),
+});
+export const tags = sqliteTable("tags", term());
+const postId = () =>
+  text("post_id")
+    .notNull()
+    .references(() => posts.id, { onDelete: "cascade" });
+export const postCategories = sqliteTable(
+  "post_categories",
+  {
+    postId: postId(),
+    categoryId: text("category_id")
+      .notNull()
+      .references(() => categories.id),
+  },
+  (t) => [
+    primaryKey({ columns: [t.postId, t.categoryId] }),
+    index("by_category").on(t.categoryId, t.postId),
+  ],
+);
+export const postTags = sqliteTable(
+  "post_tags",
+  {
+    postId: postId(),
+    tagId: text("tag_id")
+      .notNull()
+      .references(() => tags.id),
+  },
+  (t) => [
+    primaryKey({ columns: [t.postId, t.tagId] }),
+    index("by_tag").on(t.tagId, t.postId),
+  ],
+);
+
+export const revisions = sqliteTable(
+  "post_revisions",
+  {
+    id: text().primaryKey(),
+    postId: postId(),
+    version: integer().notNull(),
+    title: text().notNull(),
+    excerpt: text().notNull(),
+    contentJson: text("content_json", { mode: "json" })
+      .$type<ContentBlock[]>()
+      .notNull(),
+    contentSchemaVersion: integer("content_schema_version").notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [
+    uniqueIndex("revision_version").on(t.postId, t.version),
+    index("revision_date").on(t.postId, t.createdAt),
+  ],
+);
+export const media = sqliteTable("media", {
+  id: text().primaryKey(),
+  storageKey: text("storage_key").notNull().unique(),
+  originalName: text("original_name").notNull(),
+  mimeType: text("mime_type").notNull(),
+  sizeBytes: integer("size_bytes").notNull(),
+  width: integer().notNull(),
+  height: integer().notNull(),
+  checksum: text("checksum_sha256").notNull(),
+  altText: text("alt_text").notNull().default(""),
+  createdAt: integer("created_at").notNull(),
+});
+const mediaId = () =>
+  text("media_id")
+    .notNull()
+    .references(() => media.id);
+export const variants = sqliteTable(
+  "media_variants",
+  {
+    id: text().primaryKey(),
+    mediaId: mediaId(),
+    name: text().notNull(),
+    storageKey: text("storage_key").notNull().unique(),
+    width: integer().notNull(),
+    height: integer().notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    mimeType: text("mime_type").notNull(),
+  },
+  (t) => [uniqueIndex("variant_name").on(t.mediaId, t.name)],
+);
+export const refs = sqliteTable(
+  "media_references",
+  {
+    id: text().primaryKey(),
+    mediaId: mediaId(),
+    postId: postId(),
+    revisionId: text("revision_id").references(() => revisions.id, {
+      onDelete: "cascade",
+    }),
+    blockId: text("block_id").notNull(),
+  },
+  (t) => [
+    index("media_usage").on(t.mediaId, t.postId),
+    index("post_media").on(t.postId, t.revisionId),
+  ],
+);

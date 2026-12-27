@@ -1,0 +1,35 @@
+import Link from "next/link";
+import { cache } from "react";
+import { notFound } from "next/navigation";
+import { readPublic } from "@/modules/content/service";
+import { Reader } from "../../reader";
+export const dynamic = "force-dynamic";
+const lookup = cache(readPublic);
+type Props = { params: Promise<{ publicId: string }> };
+export async function generateMetadata({ params }: Props) {
+  const row = lookup((await params).publicId);
+  if (!row) return { title: "内容不存在", robots: { index: false } };
+  return {
+    title: row.seoTitle || row.title,
+    description: row.seoDescription || row.excerpt,
+    alternates: { canonical: row.canonicalUrl },
+    robots: {
+      index: row.visibility === "public",
+      follow: row.visibility === "public",
+    },
+  };
+}
+export default async function Article({ params }: Props) {
+  const row = lookup((await params).publicId);
+  if (!row) notFound();
+  return (
+    <main className="book">
+      <header>
+        <Link prefetch={false} href="/">
+          ← 全部文章
+        </Link>
+      </header>
+      <Reader post={row} />
+    </main>
+  );
+}

@@ -1,0 +1,88 @@
+import { NextResponse } from "next/server";
+import { ZodError } from "zod";
+import { config } from "./config";
+export class Failure extends Error {
+  constructor(
+    public status: number,
+    public code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+export function success(data: unknown, meta: unknown = {}) {
+  return NextResponse.json({ data, meta });
+}
+export async function handle(
+  request: Request,
+  run: () => Promise<NextResponse>,
+) {
+  const requestId = crypto.randomUUID();
+  let response: NextResponse;
+  try {
+    if (
+      request.method !== "GET" &&
+      (request.headers.get("origin") !== config().APP_URL ||
+        request.headers.get("x-cms-request") !== "1")
+    )
+      throw new Failure(403, "FORBIDDEN", "请求来源无效");
+    response = await run();
+  } catch (e) {
+    const err =
+      e instanceof Failure
+        ? e
+        : e instanceof ZodError
+          ? new Failure(422, "VALIDATION_ERROR", "输入格式有误")
+          : new Failure(500, "INTERNAL_ERROR", "服务异常");
+    response = NextResponse.json(
+      {
+        error: { code: err.code, message: err.message, details: [], requestId },
+      },
+      { status: err.status },
+    );
+  }
+  response.headers.set("Cache-Control", "private, no-store");
+  response.headers.set("X-Request-Id", requestId);
+  console.log(
+    JSON.stringify({
+      requestId,
+      method: request.method,
+      status: response.status,
+      time: Date.now(),
+      module: /^\/api\/v1\/(posts|public|tags|categories|media)(\/|$)/.test(
+        new URL(request.url).pathname,
+      )
+        ? "content"
+        : new URL(request.url).pathname.startsWith("/api/v1/auth/")
+          ? "auth"
+          : "system",
+    }),
+  );
+  return response;
+}
+export async function body(request: Request, limit = 4096) {
+  if (
+    request.headers.get("content-type")?.split(";")[0].trim() !==
+    "application/json"
+  )
+    throw new Failure(415, "INVALID_TYPE", "需要 JSON 请求");
+  const reader = request.body?.getReader();
+  let raw = "";
+  const decoder = new TextDecoder();
+  let size = 0;
+  while (reader) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > limit) {
+      await reader.cancel();
+      throw new Failure(413, "TOO_LARGE", "请求过大");
+    }
+    raw += decoder.decode(value, { stream: true });
+  }
+  try {
+    return JSON.parse(raw + decoder.decode()) as unknown;
+  } catch {
+    throw new Failure(422, "VALIDATION_ERROR", "JSON 格式有误");
+  }
+}

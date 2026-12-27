@@ -1,0 +1,73 @@
+# Product Requirements — Personal CMS V1.0
+
+## 1. Vision
+A lightweight personal publishing and knowledge platform combining:
+1. Blog: comfortable block-based writing and publishing.
+2. Knowledge: private notes, wikilinks, backlinks, collections and search.
+3. AI: opt-in writing assistance and knowledge Q&A.
+4. Analytics: privacy-minimized first-party site metrics.
+
+## 2. Product constraints
+- One owner account in V1; no public registration or multi-tenancy.
+- Single persistent Node.js process.
+- SQLite and local filesystem storage.
+- Works without an AI provider.
+- All content exportable; Markdown is an interchange format.
+- Typecho content and public URLs must be preserved.
+
+## 3. Core modules and priorities
+| Module | V1 scope | Priority |
+|---|---|---|
+| Auth | First-run owner setup, login/logout, sessions | P0 |
+| Content | Posts, pages, notes, drafts, publish, schedule, revisions | P0 |
+| Editor | BlockNote, autosave, preview, Markdown import/export | P0 |
+| Media | Upload, clipboard paste, drag/drop, variants, references | P0 |
+| Migration | Typecho SQLite and uploads import, dry run, report | P0 |
+| Themes | Default theme, theme manifest/config schema | P1 |
+| Knowledge | Private notes, wikilinks, backlinks, FTS5, collections | P1 |
+| AI | Summary, title/tags, rewrite/translate, cited Q&A | P1 |
+| Analytics | PV/UV, trends, top posts, sources, retention | P1 |
+| SEO | Metadata, canonical, sitemap, RSS, redirects | P0/P1 |
+
+## 4. Content types and visibility
+Types: `post`, `page`, `note`.
+Statuses: `draft`, `published`, `scheduled`, `archived`.
+Visibility: `public`, `unlisted`, `private`.
+
+Private notes are admin-only and must return 404 from public endpoints. Unlisted content is omitted from sitemap, feeds and search. Public content requires published status and publication time reached.
+
+## 5. Editor
+BlockNote is the primary editor. Support headings, paragraphs, lists, quote, links, images, code, tables and divider in P0. Images must support drag/drop and clipboard paste with upload progress. Autosave must show saving/saved/error/offline state and prevent silent overwrite. Preview must use the same renderer as public pages. Markdown import/export is required; do not maintain two independent editable sources of truth.
+
+## 6. Media
+Local storage under `DATA_DIR`; store relative opaque keys in SQLite. Validate actual file type, size and image dimensions. Generate thumbnails/WebP using Sharp. Track references so deletion cannot silently break posts. External object storage is deferred but a provider interface may be defined.
+
+## 7. Knowledge
+Support private notes, `[[wikilinks]]`, outgoing links, backlinks, unresolved links, bounded graph visualization and collections. Use SQLite FTS5 first. Public search must never query private records.
+
+## 8. AI
+AI is optional and user-triggered. Support summary, title suggestions, tag suggestions, selected-text rewrite and translation, and knowledge Q&A with source citations. Require preview/accept before insertion. Do not silently send private notes to providers. V1 Q&A uses FTS retrieval; vector search is deferred.
+
+## 9. Analytics
+First-party page-view tracking. Report PV/UV, trends, top posts, referrer domains and coarse device categories. Do not store raw IP. Exclude private notes. Analytics failure must not block page rendering. Add retention controls and an off switch.
+
+## 10. URL compatibility — hard requirement
+- Existing Typecho article URLs must continue to resolve exactly.
+- Preserve Typecho numeric `cid` as immutable `publicId` for imported articles whenever possible.
+- Intended route is `/archives/{publicId}/`; verify actual Typecho permalink config and trailing slash before coding.
+- Slug is editable metadata, never the canonical route key.
+- Changing title or slug must not change public URL.
+- Never recycle a deleted public ID.
+- Sitemap, RSS, canonical tags and internal links use the ID-based URL.
+- Test representative old URLs with no redirect when the route is preserved.
+
+## 11. Acceptance criteria
+- Owner can create/edit/publish a post with pasted/uploaded images.
+- Autosave and preview work; revisions can be restored.
+- Private notes are inaccessible publicly.
+- Typecho posts, taxonomy and media import with a report.
+- Existing article URLs remain unchanged.
+- Backlinks and FTS search work.
+- AI suggestions require explicit acceptance.
+- Analytics dashboard works without third-party tracking.
+- Backup restores DB and media to a clean install.

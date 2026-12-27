@@ -1,0 +1,109 @@
+# Development Backlog
+
+Implement in dependency order. Do not build all features in one pass.
+
+## M0 — Foundation
+- [x] Pin Node/pnpm/toolchain.
+- [x] Initialize Next.js App Router, TypeScript strict mode.
+- [x] Add lint, typecheck, tests and CI.
+- [x] Add env validation, logger, request IDs.
+- [x] Create module structure and health endpoint.
+Acceptance: clean clone installs, passes checks and starts.
+
+## M1 — Database and owner auth
+- [x] Drizzle SQLite connection; foreign keys and WAL.
+- [x] Numbered migration ledger.
+- [x] Users and sessions.
+- [x] First-run owner setup.
+- [x] Password hashing, secure cookies.
+- [x] Login/logout/current-user APIs.
+- [x] CSRF/origin protection and login rate limit.
+Acceptance: no public registration; owner login/session revocation works.
+
+## M2 — Content vertical slice
+- [x] Posts repository/service.
+- [x] Status and visibility policy.
+- [x] Categories/tags and relations.
+- [x] Admin content list/editor shell.
+- [x] Public post route and default theme.
+- [x] ID-based canonical route; preserve Typecho `cid`.
+- [x] Preview, slug metadata, canonical tags.
+- [x] Tests proving title/slug changes do not change URL.
+Acceptance: create draft, preview and publish; private returns 404; route uses stable public ID.
+
+## M3 — Block editor and media
+- [x] BlockNote wrapper/schema.
+- [x] Media upload API and validation.
+- [x] Drag/drop and clipboard paste.
+- [x] Sharp variants and media library.
+- [x] Media references and safe deletion.
+- [x] Autosave and optimistic concurrency.
+- [x] Local draft recovery.
+- [x] Responsive preview.
+- [x] Markdown import/export.
+- [x] Revision snapshots.
+Acceptance: write, paste image, autosave, preview and publish without broken media.
+
+## M4 — Typecho migration
+- [ ] Inspect Typecho SQLite prefix and permalink config.
+- [ ] Read-only source adapter.
+- [ ] Map contents, categories, tags and relations.
+- [ ] Map comments if in scope.
+- [ ] Preserve user metadata; do not blindly reuse password hashes.
+- [ ] Copy attachments and rewrite references.
+- [ ] Preserve numeric cid as public ID where possible.
+- [ ] Preserve exact legacy URL; dry-run and report.
+- [ ] Idempotent import and redirects only for changed paths.
+Acceptance: source untouched; sampled old URLs resolve exactly; counts and unresolved items reported.
+
+## M5 — Knowledge
+- [ ] Private note type.
+- [ ] Wikilink parser/resolver.
+- [ ] Outgoing links/backlinks.
+- [ ] Unresolved links.
+- [ ] FTS5 and separated public/private search.
+- [ ] Knowledge search.
+- [ ] Bounded graph and collections.
+Acceptance: private data never leaks; backlinks update after edits.
+
+## M6 — AI
+- [ ] AIProvider interface/config.
+- [ ] Secret handling, timeout, cancellation, rate limit.
+- [ ] Summary/title/tag suggestions.
+- [ ] Rewrite/translation.
+- [ ] Assistant sidebar and accept flow.
+- [ ] FTS-based Q&A with citations.
+- [ ] Mock provider tests.
+Acceptance: AI optional; no unconfirmed writes.
+
+## M7 — Analytics and SEO
+- [ ] Privacy-minimized events and PV/UV definition.
+- [ ] Bot filtering/deduplication.
+- [ ] Overview/trends/top posts/sources.
+- [ ] Retention cleanup.
+- [ ] SEO metadata, Open Graph, canonical.
+- [ ] Sitemap, RSS, redirects, robots.
+- [ ] Test private/unlisted exclusion.
+Acceptance: analytics failure does not affect rendering; private content excluded.
+
+## M8 — Backup and release
+- [ ] Consistent SQLite backup.
+- [ ] Include uploads/themes/plugins/manifest.
+- [ ] Validate archive and restore.
+- [ ] Maintenance mode and pre-restore backup.
+- [ ] Settings/timezone and scheduled publishing.
+- [ ] Logs/diagnostics.
+- [ ] Responsive/accessibility.
+- [ ] Deployment guide.
+- [ ] Full migration and restore rehearsal.
+- [ ] V1.0 release.
+Acceptance: clean machine restores content and media correctly.
+
+## Out of scope V1
+Multi-tenancy, public registration, real-time collaboration, public plugin marketplace, arbitrary third-party plugin execution, Kubernetes, distributed services, external vector DB and native mobile apps.
+
+## Release gates
+Alpha: M0–M3. Migration beta: M4 tested on copy of real Typecho DB. Feature beta: M5–M7. V1: M8, restore rehearsal and no known private-content exposure.
+
+## Work item template
+Goal; scope/non-goals; modules/tables; API/UI changes; security/privacy; migration/backup impact; acceptance; tests; documentation.

@@ -1,0 +1,17 @@
+node_modules/
+.next/
+data/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+test-results/
+playwright-report/
+coverage/
+*.sqlite*
+.e2e-*/
+
+# Private site backups and migration sources
+/legacy/
+/docs/web_*.tar.gz
+/docs/personal-cms-codex-docs.zip

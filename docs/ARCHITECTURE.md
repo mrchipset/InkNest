@@ -1,0 +1,57 @@
+# Architecture — Personal CMS
+
+## 1. Decisions
+Next.js App Router + React + TypeScript; persistent Node.js LTS process; Drizzle ORM; SQLite; BlockNote; Tailwind/shadcn; SQLite FTS5; local media; Sharp; Zod; Vitest and Playwright. Modular monolith, not microservices.
+
+SQLite and local uploads require a persistent writable disk and one app instance. Do not use ephemeral serverless storage or independent replicas.
+
+## 2. Runtime surfaces
+- Public site: published content, category/tag/collection pages, RSS and sitemap.
+- Admin: editor, media, taxonomy, knowledge, AI, analytics and settings.
+- Same-origin REST API.
+- In-process scheduler for scheduled publication, cleanup and maintenance.
+
+## 3. Suggested structure
+```text
+src/
+  app/(public)/
+  app/admin/
+  app/api/v1/
+  modules/{auth,content,editor,taxonomy,media,themes,plugins,knowledge,ai,analytics,search,seo,migration,backup,scheduler}/
+  core/{database,events,hooks,storage,config,logger}/
+  components/
+  lib/
+drizzle/
+themes/default/
+plugins/
+data/                 # runtime only, not committed
+docs/
+tests/
+```
+
+## 4. Boundaries
+Routes call application services. Services call repositories or exported interfaces. Repositories own SQL. UI never queries DB directly. Each module owns its validation, types and tests. Do not write directly to another module's tables.
+
+## 5. Content and rendering
+One `posts` model supports post/page/note. Status and visibility are separate. Canonical content is versioned BlockNote JSON; Markdown is interchange format. A shared renderer powers preview and public pages. Unknown blocks must be preserved and rendered safely. Never execute arbitrary HTML/scripts from content.
+
+## 6. Media
+Validate authentication, size, actual MIME and decoded format. Generate opaque storage key. Write original and variants atomically. Store relative key in DB. Resolve paths under DATA_DIR and reject traversal. Check references before deletion.
+
+## 7. Knowledge
+Parse wikilinks after content updates, resolve targets and rebuild `knowledge_links`. Backlinks are reverse lookups. Bound graph response by root and depth. FTS5 public/private query paths must be separated.
+
+## 8. AI
+Provider adapter with text generation and optional embeddings. AI optional. Explicit user action required for private-content transmission. Output must be previewed and accepted. V1 Q&A uses FTS with source citations; no vector DB.
+
+## 9. Themes/plugins
+Themes are presentation packages with manifests and schema-driven settings. No DB/secrets access. V1 plugins are trusted local extensions only; do not dynamically execute arbitrary uploaded code. Hooks: `content.beforeCreate`, `content.afterCreate`, `content.beforeUpdate`, `content.afterPublish`, `media.afterUpload`.
+
+## 10. Analytics
+First-party minimal event collection: path, content ID, timestamp, coarse device, referrer domain and short-lived pseudonymous visitor token. No raw IP; no private note tracking. Analytics must not block rendering.
+
+## 11. URL contract
+Canonical article path must preserve Typecho's existing ID-based URL. Use `/archives/{publicId}/` only after verifying the exact Typecho permalink pattern. Imported `cid` becomes immutable public ID where possible. Slugs are metadata only. Changing title/slug cannot alter URL. IDs are never reused. Preserve verbatim legacy URL mappings. Test slash behavior, encoding, collision and old-link resolution.
+
+## 12. Security
+Argon2id or maintained password hashing; HttpOnly/Secure/SameSite cookies; CSRF/origin checks; Zod validation; rate limits; parameterized SQL; foreign keys; WAL where appropriate; secrets out of source/client; atomic writes and verified backups.

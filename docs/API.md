@@ -1,0 +1,71 @@
+# REST API Contract
+
+Base: `/api/v1`. JSON by default. Admin uses secure session cookies. Breaking changes require API version update.
+
+## Response format
+Success: `{ "data": {}, "meta": {} }`
+Error: `{ "error": { "code": "VALIDATION_ERROR", "message": "...", "details": [], "requestId": "..." } }`
+
+List endpoints: page/pageSize/sort/q; default pageSize 20, max 100. Use 401/403/404/409/413/422/429 appropriately. Never return stack traces or secrets.
+
+## Auth
+- POST `/auth/login`
+- POST `/auth/logout`
+- GET `/auth/me`
+- POST `/auth/password`
+- GET `/auth/sessions`
+- DELETE `/auth/sessions/:id`
+
+No public registration. CSRF/origin checks on mutations.
+
+## Content
+- GET/POST `/posts`
+- GET/PATCH/DELETE `/posts/:id`
+- POST `/posts/:id/publish`
+- POST `/posts/:id/unpublish`
+- POST `/posts/:id/schedule`
+- POST `/posts/:id/restore`
+- GET `/posts/:id/revisions`
+- POST `/posts/:id/revisions/:revisionId/restore`
+- GET `/posts/:id/preview`
+
+Payload includes type, title, slug, excerpt, versioned Block JSON, status, visibility, categoryIds, tagIds, SEO and allowComments. Use optimistic concurrency; stale writes return 409.
+
+## Public routes/API
+- GET `/public/posts`
+- GET `/public/posts/:publicId`
+- GET `/public/pages/:slug` (or ID route if configured)
+- GET `/public/categories`
+- GET `/public/tags`
+- GET `/public/collections`
+- GET `/public/search`
+- GET `/public/feed.xml`
+- GET `/public/sitemap.xml`
+
+Every public query enforces published status, publication time and visibility. Private content returns 404. Unlisted content excluded from feeds, sitemap and search.
+
+## URL contract — required
+Canonical article URL is ID-based and must match the existing Typecho permalink exactly. Expected format is `/archives/{publicId}/`, but inspect the original Typecho config and sample URLs before implementation. Imported numeric `cid` becomes immutable `publicId` where possible. New posts receive a stable non-recycled ID. Slug is metadata only. API returns `id`, `publicId`, `slug` and `canonicalUrl` separately. Title/slug edits cannot change canonical URL.
+
+## Taxonomy and collections
+CRUD `/categories`, `/tags`, `/collections`; PUT `/collections/:id/posts` replaces ordered membership. Reject category cycles.
+
+## Media
+GET `/media`; POST `/media/upload`; GET/PATCH/DELETE `/media/:id`; GET `/media/:id/references`; GET `/media/:id/file`. Owner-only upload, actual file type validation, size/pixel limits, never accept filesystem paths.
+
+## Knowledge
+GET `/knowledge/backlinks/:postId`; GET `/knowledge/links/:postId`; GET `/knowledge/graph?rootId=...&depth=...`; GET `/knowledge/search`; POST `/knowledge/reindex`. Graph depth max 3 in V1. Private nodes only in authenticated admin APIs.
+
+## AI
+Provider CRUD under `/ai/providers`; POST `/ai/summary`, `/ai/title-suggestions`, `/ai/tag-suggestions`, `/ai/rewrite`, `/ai/translate`, `/ai/ask`; GET `/ai/tasks/:id`; POST `/ai/tasks/:id/cancel`. Owner-only, rate-limited, explicit content selection. AI output requires explicit accept action. Q&A returns source IDs/excerpts.
+
+## Analytics
+POST `/analytics/collect`; GET `/analytics/overview`, `/analytics/trends`, `/analytics/top-posts`, `/analytics/sources`; POST `/analytics/retention/run`. Do not track private notes or store raw IP. Dashboard requires owner auth.
+
+## Migration and backup
+POST `/migration/typecho/inspect`, `/migration/typecho/preview`, `/migration/typecho/run`; GET `/migration/jobs/:id`; GET/POST `/backup`; POST `/backup/restore/validate`, `/backup/restore`. Import is read-only against source. Restore requires maintenance mode and pre-restore backup.
+
+## System
+GET/PATCH `/settings`; GET `/system/health`, `/system/diagnostics`, `/system/logs`; GET `/themes`; POST `/themes/:id/activate`; GET/PATCH `/themes/:id/settings`.
+
+All input is Zod-validated. Admin routes authenticate and authorize. Apply CSRF, origin checks and rate limits.

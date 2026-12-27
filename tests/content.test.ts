@@ -1,0 +1,162 @@
+import { it, expect, beforeAll, afterAll, vi } from "vitest";
+import { mkdtempSync, rmSync } from "node:fs";
+import path from "node:path";
+import { tmpdir } from "node:os";
+import { database } from "@/core/database";
+import { maintain } from "@/core/database/maintenance";
+import { publicIds, users, posts } from "@/core/database/schema";
+import * as cms from "@/modules/content/service";
+const root = mkdtempSync(path.join(tmpdir(), "content-"));
+const author = crypto.randomUUID();
+beforeAll(async () => {
+  Object.assign(process.env, {
+    APP_URL: "https://example.org",
+    APP_SECRET: "a".repeat(64),
+    DATA_DIR: root,
+    DATABASE_URL: "file:" + path.join(root, "test.sqlite"),
+  });
+  await maintain("db:migrate");
+  database()
+    .insert(users)
+    .values({
+      id: author,
+      username: "test",
+      displayName: "Test",
+      passwordHash: "fixture",
+      createdAt: 1,
+      updatedAt: 1,
+    })
+    .run();
+});
+afterAll(() => {
+  database().$client.close();
+  rmSync(root, { recursive: true, force: true });
+});
+it("starts at 1, accepts explicit IDs, advances monotonically and never rewrites IDs", () => {
+  const first = cms.create(author, { title: "first" });
+  expect(first.publicId).toBe(1);
+  cms.modify(first.id, "delete", { version: 1 });
+  expect(cms.create(author, { title: "second" }).publicId).toBe(2);
+  const db = database();
+  db.insert(publicIds).values({ id: 42 }).run();
+  db.insert(publicIds).values({ id: 9 }).run();
+  db.insert(posts)
+    .values({
+      id: crypto.randomUUID(),
+      publicId: 42,
+      authorId: author,
+      type: "post",
+      title: "fixture",
+      slug: "old",
+      excerpt: "",
+      contentJson: [],
+      createdAt: 1,
+      updatedAt: 1,
+      status: "published",
+      visibility: "public",
+      publishedAt: 1,
+    })
+    .run();
+  expect(cms.readPublic("42")?.canonicalUrl).toBe(
+    "https://example.org/archives/42/",
+  );
+  expect(() => db.insert(publicIds).values({ id: 42 }).run()).toThrow();
+  expect(cms.create(author, { title: "next" }).publicId).toBe(43);
+  expect(() => db.update(posts).set({ publicId: 9 }).run()).toThrow();
+});
+it("keeps canonical URL after title/slug changes and rejects stale writes", () => {
+  const p = cms.create(author, { title: "first", visibility: "public" });
+  expect(cms.readPublic(String(p.publicId))).toBeUndefined();
+  cms.modify(p.id, "publish", { version: 1 });
+  cms.modify(p.id, "edit", { version: 2, title: "new", slug: "another" });
+  expect(cms.readPublic(String(p.publicId))).toMatchObject({
+    title: "new",
+    slug: "another",
+    canonicalUrl: p.canonicalUrl,
+  });
+  expect(() => cms.modify(p.id, "edit", { version: 2, title: "lost" })).toThrow(
+    expect.objectContaining({ status: 409 }),
+  );
+  expect(() => cms.modify(p.id, "edit", { version: 3, publicId: 5 })).toThrow();
+  expect(cms.readPublic("0" + p.publicId)).toBeUndefined();
+  cms.modify(p.id, "delete", { version: 3 });
+  expect(cms.readPublic(String(p.publicId))).toBeUndefined();
+  cms.modify(p.id, "restore", { version: 4 });
+  expect(cms.adminPost(p.id)).toMatchObject({
+    status: "draft",
+    publicId: p.publicId,
+  });
+});
+it("prevents private notes and private taxonomy from leaking", () => {
+  const tag = cms.taxonomy("tags", "POST", undefined, {
+    name: "secret",
+    slug: "secret",
+  }) as { id: string };
+  expect(() =>
+    cms.create(author, { type: "note", title: "secret", visibility: "public" }),
+  ).toThrow();
+  const p = cms.create(author, {
+    type: "note",
+    title: "secret",
+    tagIds: [tag.id],
+  });
+  cms.modify(p.id, "publish", { version: 1 });
+  expect(() =>
+    cms.modify(p.id, "edit", { version: 2, visibility: "unlisted" }),
+  ).toThrow();
+  expect(cms.readPublic(String(p.publicId))).toBeUndefined();
+  expect(cms.browse({ q: "secret" }, "public").data).toHaveLength(0);
+  expect(cms.terms("tags", true)).toHaveLength(0);
+});
+it("limits unlisted and page content to direct reads", () => {
+  for (const data of [
+    { visibility: "unlisted" },
+    { visibility: "public", type: "page" },
+  ]) {
+    const p = cms.create(author, { title: "direct", ...data });
+    cms.modify(p.id, "publish", { version: 1 });
+    expect(cms.readPublic(String(p.publicId))?.id).toBe(p.id);
+    expect(cms.browse({ q: "direct" }, "public").data).toHaveLength(0);
+  }
+});
+it("rejects category cycles and rolls back invalid relation writes", () => {
+  const category = (name: string, parentId?: string) =>
+    (
+      cms.taxonomy("categories", "POST", undefined, {
+        name,
+        slug: name,
+        parentId,
+      }) as { id: string }
+    ).id;
+  const a = category("a"),
+    b = category("b", a);
+  expect(() =>
+    cms.taxonomy("categories", "PATCH", a, { parentId: b }),
+  ).toThrow();
+  const p = cms.create(author, { title: "original", categoryIds: [b] });
+  expect(() =>
+    cms.modify(p.id, "edit", {
+      title: "changed",
+      version: 1,
+      categoryIds: [crypto.randomUUID()],
+    }),
+  ).toThrow();
+  expect(cms.adminPost(p.id)).toMatchObject({
+    title: "original",
+    categoryIds: [b],
+    version: 1,
+  });
+});
+it("does not expose a scheduled post early", () => {
+  const p = cms.create(author, { title: "schedule", visibility: "public" });
+  const scheduledAt = Date.now() + 60000;
+  cms.modify(p.id, "schedule", { version: 1, scheduledAt });
+  expect(cms.readPublic(String(p.publicId))).toBeUndefined();
+  vi.useFakeTimers();
+  try {
+    vi.setSystemTime(scheduledAt);
+    expect(cms.readPublic(String(p.publicId))?.publishedAt).toBe(scheduledAt);
+  } finally {
+    vi.useRealTimers();
+  }
+});

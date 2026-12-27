@@ -1,0 +1,37 @@
+import "server-only";
+import Database from "better-sqlite3";
+import { drizzle } from "drizzle-orm/better-sqlite3";
+import { config } from "../config";
+export function connect(file: string, create = false) {
+  const sqlite = new Database(file, { fileMustExist: !create });
+  sqlite.pragma("foreign_keys=ON");
+  sqlite.pragma("journal_mode=WAL");
+  return drizzle(sqlite);
+}
+let instance: ReturnType<typeof connect> | undefined;
+export function database() {
+  return (instance ??= connect(config().file));
+}
+export function check(sqlite: Database.Database) {
+  if (
+    sqlite.pragma("integrity_check", { simple: true }) !== "ok" ||
+    sqlite.prepare("PRAGMA foreign_key_check").get()
+  )
+    throw Error("SQLite integrity failure");
+  for (const name of [
+    "users",
+    "sessions",
+    "posts",
+    "public_ids",
+    "post_categories",
+    "post_tags",
+    "categories",
+    "tags",
+    "post_revisions",
+    "media",
+    "media_variants",
+    "media_references",
+    "__drizzle_migrations",
+  ])
+    sqlite.prepare("SELECT 1 FROM " + name + " LIMIT 1").get();
+}

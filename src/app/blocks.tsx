@@ -1,0 +1,140 @@
+import type { ContentBlock, Inline } from "@/modules/editor/blocks";
+import { createElement, type ReactNode } from "react";
+function renderText(item: Extract<Inline[number], { type: "text" }>) {
+  let text: ReactNode = item.text;
+  const s = item.styles;
+  if (s.code) text = <code>{text}</code>;
+  if (s.bold) text = <strong>{text}</strong>;
+  if (s.italic) text = <em>{text}</em>;
+  if (s.strike) text = <s>{text}</s>;
+  if (s.underline) text = <u>{text}</u>;
+  return text;
+}
+function rich(content: Inline) {
+  return content.map((item, i) =>
+    item.type === "link" ? (
+      <a key={i} href={item.href} rel="noreferrer">
+        {item.content.map((t, n) => (
+          <span key={n}>{renderText(t)}</span>
+        ))}
+      </a>
+    ) : (
+      <span key={i}>{renderText(item)}</span>
+    ),
+  );
+}
+function body(b: ContentBlock) {
+  const { content: c, props: p } = b;
+  const text = typeof c === "string" ? c : Array.isArray(c) ? rich(c) : null;
+  switch (b.type) {
+    case "paragraph":
+      return <p className="paragraph">{text || "\u00a0"}</p>;
+    case "heading":
+      return createElement("h" + (p?.level ?? 2), null, text);
+    case "quote":
+      return <blockquote>{text}</blockquote>;
+    case "codeBlock":
+      return (
+        <pre>
+          <code>{text}</code>
+        </pre>
+      );
+    case "divider":
+      return <hr />;
+    case "image":
+      return (
+        <figure>
+          {/* Authenticated files must bypass the public Next image cache. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            loading="lazy"
+            src={p?.url}
+            alt={p?.caption || ""}
+            width={p?.previewWidth}
+          />
+          {p?.caption && <figcaption>{p.caption}</figcaption>}
+        </figure>
+      );
+    case "table":
+      if (!c || typeof c === "string" || Array.isArray(c)) return null;
+      return (
+        <div className="table-scroll">
+          <table>
+            <tbody>
+              {c.rows.map((r, i) => (
+                <tr key={i}>
+                  {r.cells.map((cell, j) => {
+                    const Tag =
+                      i < (c.headerRows ?? 0) || j < (c.headerCols ?? 0)
+                        ? "th"
+                        : "td";
+                    return Array.isArray(cell) ? (
+                      <Tag key={j}>{rich(cell)}</Tag>
+                    ) : (
+                      <Tag
+                        key={j}
+                        colSpan={cell.props.colspan}
+                        rowSpan={cell.props.rowspan}
+                      >
+                        {rich(cell.content)}
+                      </Tag>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    case "checkListItem":
+      return (
+        <>
+          {p?.checked ? "☑ " : "☐ "}
+          {text}
+        </>
+      );
+    case "toggleListItem":
+    case "numberedListItem":
+    case "bulletListItem":
+      return text;
+    default:
+      return <p>暂不支持此块</p>;
+  }
+}
+export function Blocks({ rows }: { rows: ContentBlock[] }) {
+  const output: ReactNode[] = [];
+  for (let i = 0; i < rows.length;) {
+    const b = rows[i];
+    if (b.type === "numberedListItem" || b.type === "bulletListItem") {
+      const Tag = b.type === "numberedListItem" ? "ol" : "ul";
+      const items = [];
+      const start = i;
+      while (rows[i]?.type === b.type) {
+        const item = rows[i++];
+        items.push(
+          <li key={i}>
+            {body(item)}
+            <Blocks rows={item.children ?? []} />
+          </li>,
+        );
+      }
+      output.push(
+        <Tag key={start} start={b.props?.start}>
+          {items}
+        </Tag>,
+      );
+    } else {
+      output.push(
+        <div key={i++} style={{ textAlign: b.props?.textAlignment }}>
+          {body(b)}
+          {b.children?.length ? (
+            <div className="nested">
+              <Blocks rows={b.children} />
+            </div>
+          ) : null}
+        </div>,
+      );
+    }
+  }
+  return output;
+}
