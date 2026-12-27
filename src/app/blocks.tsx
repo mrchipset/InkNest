@@ -29,14 +29,14 @@ function rich(content: Inline) {
     ),
   );
 }
-function body(b: ContentBlock) {
+function body(b: ContentBlock, id?: string) {
   const { content: c, props: p } = b;
   const text = typeof c === "string" ? c : Array.isArray(c) ? rich(c) : null;
   switch (b.type) {
     case "paragraph":
       return <p className="paragraph">{text || "\u00a0"}</p>;
     case "heading":
-      return createElement("h" + (p?.level ?? 2), null, text);
+      return createElement("h" + (p?.level ?? 2), { id }, text);
     case "quote": {
       const box =
         (typeof c === "string" || Array.isArray(c)) && splitCallout(c);
@@ -161,7 +161,13 @@ function body(b: ContentBlock) {
       return <p>暂不支持此块</p>;
   }
 }
-export function Blocks({ rows }: { rows: ContentBlock[] }) {
+export function Blocks({
+  rows,
+  ids,
+}: {
+  rows: ContentBlock[];
+  ids?: Map<ContentBlock, string>;
+}) {
   const output: ReactNode[] = [];
   for (let i = 0; i < rows.length;) {
     const b = rows[i];
@@ -174,7 +180,7 @@ export function Blocks({ rows }: { rows: ContentBlock[] }) {
         items.push(
           <li key={i}>
             {body(item)}
-            <Blocks rows={item.children ?? []} />
+            <Blocks ids={ids} rows={item.children ?? []} />
           </li>,
         );
       }
@@ -186,10 +192,10 @@ export function Blocks({ rows }: { rows: ContentBlock[] }) {
     } else {
       output.push(
         <div key={i++} style={{ textAlign: b.props?.textAlignment }}>
-          {body(b)}
+          {body(b, ids?.get(b))}
           {b.children?.length ? (
             <div className="nested">
-              <Blocks rows={b.children} />
+              <Blocks ids={ids} rows={b.children} />
             </div>
           ) : null}
         </div>,

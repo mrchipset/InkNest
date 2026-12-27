@@ -1,3 +1,6 @@
+import { Outline } from "@/themes/default/outline";
+import { flatten } from "@/modules/editor/blocks";
+import { plain } from "@/modules/content/catalog";
 import { Shell } from "@/themes/default/shell";
 import { siteSettings } from "@/modules/themes/site";
 import Link from "next/link";
@@ -32,6 +35,15 @@ export default async function Article({ params }: Props) {
     if (target) permanentRedirect(pathFor(target));
     notFound();
   }
+  const headings = flatten(row.contentJson).filter(
+    (b) => b.type === "heading" && plain(b).trim(),
+  );
+  const ids = new Map(headings.map((h, i) => [h, "section-" + (i + 1)]));
+  const items = headings.map((h) => ({
+    label: plain(h),
+    level: h.props?.level ?? 2,
+    id: ids.get(h)!,
+  }));
   return (
     <Shell site={siteSettings()} active="/archives">
       <main className="ink-story">
@@ -39,8 +51,9 @@ export default async function Article({ params }: Props) {
           <Link href="/archives" className="ink-back">
             ← 文章归档
           </Link>
-          <Reader post={row} />
+          <Reader post={row} ids={ids} />
         </div>
+        <Outline items={items} />
       </main>
     </Shell>
   );

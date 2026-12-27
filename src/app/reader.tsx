@@ -12,7 +12,13 @@ type Article = {
   tags: Term[];
   categories: Term[];
 };
-export function Reader({ post }: { post: Article }) {
+export function Reader({
+  post,
+  ids,
+}: {
+  post: Article;
+  ids?: Map<ContentBlock, string>;
+}) {
   return (
     <div className="reading">
       <div className="byline ink-meta">
@@ -29,7 +35,7 @@ export function Reader({ post }: { post: Article }) {
       <h1>{post.title}</h1>
       {post.excerpt && <p className="intro">{post.excerpt}</p>}
       <div className="ink-prose">
-        <Blocks rows={post.contentJson} />
+        <Blocks ids={ids} rows={post.contentJson} />
       </div>
       <footer className="ink-keywords">
         {post.tags.map((t) => (

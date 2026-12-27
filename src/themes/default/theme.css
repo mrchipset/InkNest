@@ -324,3 +324,60 @@
   color: var(--dim);
   text-align: center;
 }
+.ink-progress {
+  height: 3px;
+  background: var(--accent);
+  position: fixed;
+  inset: 0 0 auto;
+  transform: scaleX(0);
+  transform-origin: left;
+  z-index: 30;
+}
+.ink-outline {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: 36px;
+  align-self: start;
+  max-height: 80vh;
+  overflow: auto;
+  font-size: 14px;
+}
+.ink-outline summary {
+  font-weight: 650;
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+.ink-outline nav {
+  display: grid;
+  gap: 0;
+  color: var(--dim);
+}
+.ink-outline a {
+  border-left: 2px solid var(--line);
+  padding: 5px;
+}
+.ink-outline a[aria-current] {
+  color: var(--accent);
+  border-color: currentColor;
+  background: var(--tint);
+}
+.ink-story:has(.ink-outline) {
+  display: grid;
+  grid-template-columns: minmax(0, 780px) minmax(0, 1fr);
+  gap: 6%;
+  max-width: 1120px;
+}
+@media (max-width: 900px) {
+  .ink-story:has(.ink-outline) {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 16px;
+  }
+  .ink-outline {
+    position: static;
+    width: 100%;
+    max-height: 30vh;
+  }
+}
