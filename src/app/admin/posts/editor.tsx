@@ -442,6 +442,7 @@ function Workspace({
             关联内容。公开正文中的文字对访客可见。
           </small>
           <Composer
+            notes={type === "note"}
             initial={initial?.contentJson ?? []}
             onChange={changed}
             onReady={mounted}

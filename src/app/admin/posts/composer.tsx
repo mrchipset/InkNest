@@ -5,6 +5,7 @@ import "@blocknote/core/style.css";
 import { useEffect, useRef, useState } from "react";
 import { markdownPreview } from "@/modules/editor/markdown-preview";
 import { callout, preserveCalloutLines } from "@/modules/editor/callouts";
+import WikiMenu from "../knowledge/wiki-menu";
 import SlashMenu from "./slash-menu";
 import ImageZoom from "../../image-zoom";
 import {
@@ -21,6 +22,7 @@ import Library, { upload, formats, type Picture } from "../media/library";
 import { blocks, type ContentBlock } from "@/modules/editor/blocks";
 
 type Props = {
+  notes?: boolean;
   initial: ContentBlock[];
   onChange: (value: unknown) => void;
   onUpload: (busy: boolean) => void;
@@ -28,6 +30,7 @@ type Props = {
   locked: boolean;
 };
 export default function Composer({
+  notes,
   initial,
   onChange,
   onReady,
@@ -418,6 +421,7 @@ export default function Composer({
         </small>
       )}
       {problem && <p role="alert">{problem}</p>}
+      {notes && <WikiMenu editor={editor} />}
       <SlashMenu
         editor={editor}
         upload={() => imageInput.current?.click()}
