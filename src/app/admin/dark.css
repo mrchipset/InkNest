@@ -1,0 +1,119 @@
+.theme-toggle {
+  position: fixed;
+  right: 12px;
+  top: 8px;
+  z-index: 15;
+  font-size: 13px;
+}
+.admin-dark {
+  color-scheme: dark;
+}
+.admin-dark body {
+  background: #101b1a;
+  color: #e3efeb;
+}
+.admin-dark
+  :is(
+    section,
+    dialog,
+    .composer,
+    .composer .bn-editor,
+    .slash-menu,
+    .slash-menu button,
+    .editor .outline
+  ) {
+  background: #182725;
+  color: #e3efeb;
+  border-color: #46645a;
+}
+.admin-dark
+  :is(
+    input,
+    textarea,
+    select,
+    .editor textarea,
+    .editor select,
+    .editor .tools,
+    .editor .tools button,
+    .editor .tools label,
+    .library button,
+    .editor .outline button,
+    .composer .bn-editor pre.md-block,
+    .composer .bn-editor [data-content-type="codeBlock"],
+    .composer .bn-editor .code-controls :is(select, button),
+    .reading blockquote
+  ) {
+  background: #233835;
+  color: #e3efeb;
+  border-color: #56776e;
+  caret-color: #adf5d4;
+}
+.admin-dark
+  :is(
+    p,
+    small,
+    footer,
+    .byline,
+    .save-state,
+    .paragraph,
+    .reading figcaption,
+    .slash-menu button span,
+    .composer .bn-editor .md-marker
+  ) {
+  color: #bbd4cd;
+}
+.admin-dark :is(a, .composer .bn-editor a) {
+  color: #8ee1be;
+}
+.admin-dark
+  :is(
+    .tools button:hover,
+    .slash-menu button[aria-selected="true"],
+    .editor .outline button:hover
+  ) {
+  background: #34564c;
+}
+.admin-dark [role="alert"] {
+  color: #ffaeae;
+}
+.admin-dark :not(pre) > code {
+  background: #304c46;
+  color: #d6f4e8;
+}
+.admin-dark .callout[data-tone] {
+  --tone: #c3d5d0;
+  color: #ecf6f1;
+}
+.admin-dark :is(.reading, .composer .bn-editor) .callout {
+  background: #293c39;
+}
+.admin-dark .callout[data-tone="red"] {
+  --tone: #ffa6ad;
+}
+.admin-dark .callout[data-tone="amber"] {
+  --tone: #ffcf88;
+}
+.admin-dark .callout[data-tone="blue"] {
+  --tone: #9fcaff;
+}
+.admin-dark .callout[data-tone="purple"] {
+  --tone: #d9b9ff;
+}
+.admin-dark .callout:is([data-tone="green"], [data-tone="teal"]) {
+  --tone: #89e4be;
+}
+.admin-dark .composer :is(.hljs-keyword, .hljs-built_in, .hljs-tag) {
+  color: #e4b7ff;
+}
+.admin-dark .composer :is(.hljs-string, .hljs-attr, .hljs-regexp) {
+  color: #92efce;
+}
+.admin-dark .composer :is(.hljs-number, .hljs-literal, .hljs-variable) {
+  color: #ffc396;
+}
+.admin-dark .composer :is(.hljs-title, .hljs-name, .hljs-type) {
+  color: #a7ceff;
+}
+.admin-dark .composer .hljs-comment {
+  color: #b6cac3;
+}
