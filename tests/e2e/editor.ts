@@ -467,6 +467,9 @@ export async function checkEditor(
     await expect(marker).toContainText("小图片");
     await editor.locator("img").click();
     await expect(marker).toHaveText("![样图](" + url + ")");
+    await page.getByRole("button", { name: "放大图片" }).click();
+    await page.getByRole("button", { name: "关闭预览" }).click();
+    await page.getByLabel("图片宽度").fill("320");
     await editor.locator("hr").click();
     await expect(marker).toHaveText("---");
     await editor.getByText("普通文字", { exact: true }).click();

@@ -1,5 +1,6 @@
 import type { ContentBlock, Inline } from "@/modules/editor/blocks";
 import { splitCallout } from "@/modules/editor/callouts";
+import ImageZoom from "./image-zoom";
 import { createElement, type ReactNode } from "react";
 function renderText(item: Extract<Inline[number], { type: "text" }>) {
   let text: ReactNode = item.text;
@@ -69,14 +70,16 @@ function body(b: ContentBlock) {
     case "image":
       return (
         <figure>
-          {/* Authenticated files must bypass the public Next image cache. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            loading="lazy"
-            src={p?.url}
-            alt={p?.caption || ""}
-            width={p?.previewWidth}
-          />
+          <ImageZoom url={p?.url ?? ""} caption={p?.caption ?? ""}>
+            {/* Authenticated files must bypass the public Next image cache. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              loading="lazy"
+              src={p?.url}
+              alt={p?.caption || ""}
+              width={p?.previewWidth}
+            />
+          </ImageZoom>
           {p?.caption && <figcaption>{p.caption}</figcaption>}
         </figure>
       );

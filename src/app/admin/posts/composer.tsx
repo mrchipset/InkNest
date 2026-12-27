@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { markdownPreview } from "@/modules/editor/markdown-preview";
 import { callout, preserveCalloutLines } from "@/modules/editor/callouts";
 import SlashMenu from "./slash-menu";
+import ImageZoom from "../../image-zoom";
 import Library, { upload, formats, type Picture } from "../media/library";
 import { blocks, type ContentBlock } from "@/modules/editor/blocks";
 
@@ -369,6 +370,7 @@ export default function Composer({
         library={() => setLibrary(true)}
       />
       <div className="bn-container" ref={host} />
+      <ImageTools editor={editor} />
       <Statistics editor={editor} />
     </div>
   );
@@ -401,6 +403,57 @@ function Statistics({ editor }: { editor: BlockNoteEditor }) {
   );
 }
 
+function ImageTools({ editor }: { editor: BlockNoteEditor }) {
+  const [picture, setPicture] = useState<{
+    id: string;
+    url: string;
+    caption: string;
+    width: number;
+  }>();
+  useEffect(() => {
+    const update = () => {
+      const { $from } = editor.prosemirrorState.selection;
+      const id = $from.parent.attrs.id;
+      const block = id ? editor.getBlock(id) : undefined;
+      setPicture(
+        block?.type === "image"
+          ? {
+              id,
+              url: block.props.url,
+              caption: block.props.caption,
+              width: block.props.previewWidth ?? 512,
+            }
+          : undefined,
+      );
+    };
+    const a = editor.onSelectionChange(update),
+      b = editor.onChange(update);
+    return () => {
+      a();
+      b();
+    };
+  }, [editor]);
+  if (!picture) return null;
+  return (
+    <nav className="tools" aria-label="图片工具">
+      <ImageZoom url={picture.url} caption={picture.caption} />
+      <input
+        aria-label="图片宽度"
+        type="range"
+        min={48}
+        max={1200}
+        value={picture.width}
+        onChange={(e) =>
+          editor.updateBlock(picture.id, {
+            type: "image",
+            props: { previewWidth: e.target.valueAsNumber },
+          })
+        }
+      />
+      <span>{picture.width} px</span>
+    </nav>
+  );
+}
 function Outline({ editor }: { editor: BlockNoteEditor }) {
   const [rows, setRows] = useState(() => editor.document);
   useEffect(() => editor.onChange((e) => setRows(e.document)), [editor]);

@@ -450,6 +450,22 @@ dialog::backdrop {
   margin: 1.5rem 0;
   text-align: center;
 }
+.reading .zoom-image {
+  padding: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.zoom-view {
+  padding: 12px;
+  cursor: zoom-out;
+}
+.zoom-view img {
+  display: block;
+  max-width: 88vw;
+  max-height: 80vh;
+  object-fit: contain;
+  margin: 10px auto;
+}
 .reading figcaption,
 .save-state {
   font-size: 14px;
