@@ -26,3 +26,17 @@ it("imports references, lists and literal code without executable HTML", () => {
     ),
   ).not.toContain("bad");
 });
+it("keeps the reference image following a legacy project card", () => {
+  const source =
+    "<!--markdown-->\n!!!\n<center>\n[card]org/project[/card]\n</center>\n!!!\n![example][1]\n\n[1]: /image";
+  const image = "/api/v1/media/" + crypto.randomUUID() + "/file";
+  const result = convert(
+    source,
+    (url) => (url === "/image" ? image : url),
+    () => {},
+  );
+  expect(result[1].props?.url).toBe(image);
+  expect(result[0].content).toMatchObject([
+    { href: "https://github.com/org/project" },
+  ]);
+});

@@ -52,7 +52,13 @@ export function convert(
   warn: (reason: string) => void,
 ) {
   // Parse into an inert tree. Only the explicit BlockNote types below can reach the renderer.
-  const input = body.replace(/^\uFEFF/, "");
+  // A raw HTML card without a trailing blank line can absorb the next image.
+  const input = body
+    .replace(/^\uFEFF/, "")
+    .replace(
+      /^!!!\s*<center>\s*\[card\]([\w.-]+\/[\w.-]+)\[\/card\]\s*<\/center>\s*!!![ \t]*\r?$/gm,
+      "\n[$1](https://github.com/$1)\n",
+    );
   const markup = /^\s*<!--markdown-->/.test(input)
     ? String(markdown.processSync(input.replace(/^\s*<!--markdown-->/, "")))
     : input;

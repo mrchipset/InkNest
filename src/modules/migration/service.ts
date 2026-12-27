@@ -7,7 +7,10 @@ import { taxonomy } from "./taxonomy";
 import { attachments } from "./attachments";
 import { content } from "./content";
 import { commit } from "./commit";
+import { rollback } from "./rollback";
 export async function run(options: Options): Promise<Report> {
+  if (options.action === "rollback")
+    return rollback(options.run!, options["dry-run"]);
   if (options.action === "inspect") {
     const s = readTypecho(options.source!);
     return {
