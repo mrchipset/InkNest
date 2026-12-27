@@ -138,5 +138,81 @@ export async function checkContent(
     }
   });
   await checkEditor(page, guest, origin);
+  await test.step("create a private target, navigate backlinks, search and curate collections", async () => {
+    for (const endpoint of [
+      "knowledge/search",
+      "knowledge/unresolved",
+      "knowledge/graph",
+      "collections",
+    ]) {
+      expect((await guest.get("/api/v1/" + endpoint)).status()).toBe(401);
+    }
+    expect(
+      (
+        await guest.post("/api/v1/knowledge/reindex", { headers, data: {} })
+      ).status(),
+    ).toBe(401);
+    const source = await api.post(prefix, {
+      headers,
+      data: {
+        title: "知识来源",
+        type: "note",
+        contentJson: [
+          { type: "paragraph", content: "请参考 [[测试知识目标|参考]]" },
+        ],
+      },
+    });
+    const { id } = (await source.json()).data;
+    await page.goto("/admin/knowledge");
+    await page.getByRole("link", { name: "未解析链接" }).click();
+    await page
+      .locator(".kb-row")
+      .filter({ hasText: "测试知识目标" })
+      .getByText("创建私密笔记")
+      .click();
+    await expect(page.getByLabel("标题", { exact: true })).toHaveValue(
+      "测试知识目标",
+    );
+    await expect(page.getByLabel("可见性")).toBeDisabled();
+    await page
+      .getByLabel("正文", { exact: true })
+      .fill("仅供内部回顾的读书卡片");
+    await page.getByRole("button", { name: "保存草稿" }).click();
+    await expect(page.locator(".kb-links")).toContainText("知识来源");
+    await page.getByText("查看关系图").click();
+    await expect(page.locator(".kb-map svg a")).toHaveCount(2);
+    await page.goto("/admin/posts/" + id + "/preview");
+    await expect(
+      page.getByRole("link", { name: "参考", exact: true }),
+    ).toBeVisible();
+    await page.goto("/admin/knowledge");
+    await page.getByLabel("知识库关键词").fill("读书卡片");
+    await page.getByRole("button", { name: "搜索" }).click();
+    await expect(page.locator(".kb-row")).toHaveCount(1);
+    await expect(page.locator(".kb-row")).toContainText("测试知识目标");
+    expect(
+      await (
+        await guest.get("/search?q=" + encodeURIComponent("读书卡片"))
+      ).text(),
+    ).not.toContain("测试知识目标");
+    await page.getByRole("link", { name: "集合", exact: true }).click();
+    await page.getByLabel("集合名称", { exact: true }).fill("知识库示例");
+    await page.getByLabel("集合别名").fill("demo-set");
+    await page.getByRole("button", { name: "创建集合" }).click();
+    await page.getByLabel("查找集合成员").fill("测试知识目标");
+    await page.getByRole("button", { name: "查找", exact: true }).click();
+    await page
+      .locator(".kb-manage .kb-row")
+      .filter({ hasText: "测试知识目标" })
+      .getByRole("button", { name: "添加", exact: true })
+      .click();
+    await page.getByRole("button", { name: "保存成员" }).click();
+    await expect(page.getByRole("status")).toHaveText("成员顺序已保存");
+    await page.reload();
+    await expect(page.locator(".kb-manage ol")).toContainText("测试知识目标");
+    expect(
+      (await guest.get("/api/v1/public/collections/demo-set")).status(),
+    ).toBe(404);
+  });
   await page.goto("/admin");
 }

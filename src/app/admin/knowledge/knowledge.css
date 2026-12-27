@@ -1,0 +1,149 @@
+.kb {
+  overflow-wrap: anywhere;
+}
+.kb h1 {
+  margin: 0;
+}
+.kb h2 {
+  font-size: 21px;
+}
+.kb nav {
+  margin: 18px 0;
+  gap: 12px;
+}
+.kb nav a[aria-current] {
+  background: #438e7026;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-weight: 650;
+}
+.kb-query,
+.kb-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.kb-query input {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.kb-query select {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #9dafaa;
+  font: inherit;
+}
+.kb-query button,
+.kb-row button {
+  margin: 0;
+  width: auto;
+}
+.kb-row {
+  justify-content: space-between;
+  padding: 15px 0;
+  border-top: 1px solid #79948d48;
+}
+.kb-row nav {
+  margin: 0;
+  gap: 5px;
+}
+.kb-row button {
+  font-size: 14px;
+  padding: 6px 10px;
+}
+.kb-row small {
+  margin-top: 4px;
+}
+.kb-row > div:first-child {
+  flex: 1 1 200px;
+}
+.kb-row a,
+.kb-links a,
+.kb-map a {
+  text-decoration: none;
+}
+.kb-row a:hover,
+.kb-links a:hover,
+.kb-map a:hover {
+  text-decoration: underline;
+}
+.kb-tools,
+.kb-editor {
+  border-top: 1px solid #79948d48;
+  padding: 18px 0;
+  margin-top: 16px;
+}
+.kb-tools summary,
+.kb-editor summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.kb-links,
+.kb-map {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+}
+.kb-links > div {
+  background: #578d8010;
+  border-radius: 10px;
+  padding: 16px;
+}
+.kb-links h3 {
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+.kb-links > div > div {
+  padding: 4px 0;
+}
+.kb-map {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: center;
+}
+.kb-map svg {
+  width: 100%;
+  background: #578d800c;
+  border-radius: 50%;
+}
+.kb-map a:hover circle,
+.kb-map a:focus circle {
+  stroke: currentColor;
+  stroke-width: 4;
+}
+.kb-map ol {
+  max-height: 390px;
+  overflow: auto;
+  padding-left: 32px;
+}
+.kb-map li {
+  margin-bottom: 8px;
+}
+.kb-map small {
+  display: inline;
+}
+.kb-manage {
+  border: none;
+  padding: 0;
+  min-width: 0;
+}
+.kb-manage input[type="checkbox"] {
+  width: auto;
+}
+@media (max-width: 680px) {
+  .kb-map,
+  .kb-links {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kb-map ol {
+    max-height: 220px;
+  }
+  .kb header {
+    flex-wrap: wrap;
+  }
+  .kb section {
+    padding: 16px;
+  }
+}

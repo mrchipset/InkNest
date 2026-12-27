@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { z } from "zod";
 import { blocks } from "@/modules/editor/blocks";
 import { draft } from "@/modules/content/model";
+import EditorLinks from "../knowledge/editor-links";
 import History from "./history";
 const Composer = dynamic(() => import("./composer"), {
   ssr: false,
@@ -20,6 +21,7 @@ import {
 import { send } from "./send";
 type Term = { id: string; name: string };
 type Props = {
+  note?: string;
   post?: ReturnType<typeof adminPost>;
   categories: Term[];
   tags: Term[];
@@ -106,7 +108,10 @@ function cacheKey(id?: string) {
 export default function Editor(props: Props) {
   const [copy, setCopy] = useState<Recovery>();
   const [pending, setPending] = useState(true);
-  const key = cacheKey(props.post?.id);
+  const key = cacheKey(
+    props.post?.id ??
+      (props.note !== undefined ? "note:" + props.note : undefined),
+  );
   useEffect(() => {
     const timer = setTimeout(() => {
       try {
@@ -147,10 +152,13 @@ export default function Editor(props: Props) {
 }
 function Workspace({
   post: original,
+  note,
   categories,
   tags,
   copy,
 }: Props & { copy?: Recovery }) {
+  const draftKey =
+    original?.id ?? (note !== undefined ? "note:" + note : undefined);
   const [post, setPost] = useState(original);
   const [focus, setFocus] = useState(false);
   useEffect(() => {
@@ -167,7 +175,9 @@ function Workspace({
     return () => window.removeEventListener("keydown", escape, true);
   }, [focus]);
   const initial = copy?.data ?? original;
-  const [type, setType] = useState(initial?.type ?? "post");
+  const [type, setType] = useState(
+    initial?.type ?? (note !== undefined ? "note" : "post"),
+  );
   const [busy, setBusy] = useState(false),
     [saving, setSaving] = useState(false);
   const [ready, setReady] = useState(false),
@@ -244,7 +254,7 @@ function Workspace({
         window.history.replaceState(null, "", "/admin/posts/" + saved.id);
       if (at === count.current) setDirty(false);
       try {
-        sessionStorage.removeItem(cacheKey(post?.id));
+        sessionStorage.removeItem(cacheKey(post?.id ?? draftKey));
       } catch {
         setStorageProblem(true);
       }
@@ -255,7 +265,7 @@ function Workspace({
       writing.current = false;
       setSaving(false);
     }
-  }, [ready, conflict, uploading, payload, post, url, type]);
+  }, [ready, conflict, uploading, payload, post, url, type, draftKey]);
   useEffect(() => {
     const update = () => {
       setOffline(!navigator.onLine);
@@ -274,7 +284,7 @@ function Workspace({
     const data = payload();
     try {
       sessionStorage.setItem(
-        cacheKey(post?.id),
+        cacheKey(post?.id ?? draftKey),
         JSON.stringify({
           version: conflict
             ? (copy?.version ?? original?.version ?? 0)
@@ -301,6 +311,7 @@ function Workspace({
     ready,
     dirty,
     generation,
+    draftKey,
     copy,
     original,
     conflict,
@@ -415,10 +426,14 @@ function Workspace({
               name="title"
               maxLength={200}
               required
-              defaultValue={initial?.title}
+              defaultValue={initial?.title ?? note}
             />
           </label>
           <h2 className="caption">正文</h2>
+          <small>
+            用 [[标题]]、[[别名|显示文字]] 或 [[#编号]]
+            关联内容。公开正文中的文字对访客可见。
+          </small>
           <Composer
             initial={initial?.contentJson ?? []}
             onChange={changed}
@@ -525,6 +540,9 @@ function Workspace({
           </nav>
         </fieldset>
       </form>
+      {post && !focus && (
+        <EditorLinks key={post.id + post.version} id={post.id} />
+      )}
       {post && (
         <History
           key={post.version}

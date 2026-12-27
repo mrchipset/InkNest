@@ -1,0 +1,175 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { guard } from "../access";
+import {
+  lookup,
+  connections,
+  graph,
+  unresolved,
+} from "@/modules/knowledge/service";
+import { listCollections, collection } from "@/modules/knowledge/collections";
+import { typeLabels, visibilityLabels } from "@/modules/content/model";
+import { Failure } from "@/core/http";
+import { ConnectionsPanel, CreateTarget } from "./links";
+import Graph from "./graph";
+import { CollectionEditor, Reindex } from "./manage";
+import "./knowledge.css";
+export const metadata = { title: "知识库 · InkNest" };
+const query = z.object({
+  q: z.string().max(100).catch(""),
+  type: z.enum(["", "post", "note", "page"]).catch(""),
+  page: z.coerce.number().int().min(1).max(100000).catch(1),
+  depth: z.coerce.number().int().min(1).max(3).catch(1),
+  rootId: z.uuid().optional(),
+  view: z.enum(["all", "missing", "collections"]).catch("all"),
+  collection: z.uuid().optional(),
+});
+export default async function Knowledge({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[]>>;
+}) {
+  await guard();
+  const parsed = query.safeParse(await searchParams);
+  if (!parsed.success) notFound();
+  const { q, type, page, depth, rootId, view, collection: cid } = parsed.data;
+  const active = rootId ? "graph" : view;
+  const tabs = [
+    ["all", "全部内容", "/admin/knowledge"],
+    ["missing", "未解析链接", "?view=missing"],
+    ["collections", "集合", "?view=collections"],
+  ];
+  const pages = (n: number) =>
+    "?" + new URLSearchParams({ q, type, page: String(n) });
+  function selected() {
+    try {
+      return rootId ? connections(rootId) : null;
+    } catch (e) {
+      if (e instanceof Failure && e.status === 404) notFound();
+      throw e;
+    }
+  }
+  const current = selected();
+  const results = active === "all" ? lookup({ q, type, page }) : null;
+  const pending = active === "missing" ? unresolved() : [];
+  const sets = active === "collections" ? listCollections() : [];
+  if (cid && !sets.some((c) => c.id === cid)) notFound();
+  return (
+    <main className="desk kb">
+      <header>
+        <h1>知识库</h1>
+        <Link className="action end" href="/admin/posts/new?note=">
+          ＋ 新建私密笔记
+        </Link>
+      </header>
+      <nav className="kb-tabs">
+        {tabs.map(([key, label, href]) => (
+          <Link
+            key={key}
+            href={href}
+            aria-current={active === key ? "page" : undefined}
+          >
+            {label}
+          </Link>
+        ))}
+        {current && <strong>关系图</strong>}
+      </nav>
+      <section>
+        {results && (
+          <>
+            <form className="kb-query" action="/admin/knowledge">
+              <input
+                name="q"
+                type="search"
+                aria-label="知识库关键词"
+                placeholder="搜索标题、摘要和正文"
+                maxLength={100}
+                defaultValue={q}
+              />
+              <select name="type" aria-label="筛选内容类型" defaultValue={type}>
+                <option value="">所有类型</option>
+                <option value="note">笔记</option>
+                <option value="post">文章</option>
+                <option value="page">页面</option>
+              </select>
+              <button>搜索</button>
+            </form>
+            <p>共 {results.total} 条 · 包含草稿和私密内容</p>
+            {results.rows.map((p) => (
+              <div className="kb-row" key={p.id}>
+                <div>
+                  <Link href={"/admin/posts/" + p.id}>{p.title}</Link>
+                  <small>
+                    {typeLabels[p.type]} · {visibilityLabels[p.visibility]} · #
+                    {p.publicId} ·{" "}
+                    {new Date(p.updatedAt).toISOString().slice(0, 10)}
+                  </small>
+                </div>
+                <Link href={"?rootId=" + p.id}>关系图 →</Link>
+              </div>
+            ))}
+            {!results.rows.length && (
+              <p>没有匹配的内容。可以换个关键词，或新建一篇私密笔记。</p>
+            )}
+            <nav>
+              {page > 1 && <Link href={pages(page - 1)}>上一页</Link>}
+              {page * 20 < results.total && (
+                <Link href={pages(page + 1)}>下一页</Link>
+              )}
+            </nav>
+            <Reindex />
+          </>
+        )}
+        {current && (
+          <>
+            <h2>{current.post.title}</h2>
+            <Link href={"/admin/posts/" + current.post.id}>
+              编辑内容 · #{current.post.publicId}
+            </Link>
+            <Graph data={graph(current.post.id, depth)} depth={depth} />
+            <ConnectionsPanel data={current} />
+          </>
+        )}
+        {active === "missing" && (
+          <>
+            <h2>未解析链接</h2>
+            <p>显示最近更新的 100 条。创建目标笔记后，链接会自动关联。</p>
+            {pending.map((p) => (
+              <div className="kb-row" key={p.id + p.label}>
+                <div>
+                  <strong>[[{p.label}]]</strong>
+                  <small>
+                    来自 <Link href={"/admin/posts/" + p.id}>{p.title}</Link>
+                  </small>
+                </div>
+                <CreateTarget {...p} />
+              </div>
+            ))}
+            {!pending.length && <p>所有链接都已解析。</p>}
+          </>
+        )}
+        {active === "collections" && (
+          <>
+            <nav>
+              <Link href="?view=collections">＋ 新建集合</Link>
+              {sets.map((c) => (
+                <Link
+                  key={c.id}
+                  href={"?view=collections&collection=" + c.id}
+                  aria-current={c.id === cid ? "page" : undefined}
+                >
+                  {c.title} · {c.isPublic ? "公开" : "私密"}
+                </Link>
+              ))}
+            </nav>
+            <CollectionEditor
+              key={cid ?? "new"}
+              initial={cid ? collection(cid) : undefined}
+            />
+          </>
+        )}
+      </section>
+    </main>
+  );
+}

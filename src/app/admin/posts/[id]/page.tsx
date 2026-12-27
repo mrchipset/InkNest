@@ -4,11 +4,18 @@ import { terms } from "@/modules/content/service";
 import Editor from "../editor";
 export default async function EditPage({
   params,
+  searchParams,
 }: {
+  searchParams: Promise<{ note?: string }>;
   params: Promise<{ id: string }>;
 }) {
   await guard();
   const { id } = await params;
+  const requested = (await searchParams).note;
+  const note =
+    id === "new" && typeof requested === "string"
+      ? requested.slice(0, 200)
+      : undefined;
   const post = id === "new" ? undefined : loadPost(id);
   return (
     <main className="desk">
@@ -16,7 +23,7 @@ export default async function EditPage({
         <Link prefetch={false} href="/admin/posts">
           ← 内容管理
         </Link>
-        {post ? "编辑内容" : "新建内容"}
+        {post ? "编辑内容" : note !== undefined ? "新建私密笔记" : "新建内容"}
       </header>
       {post?.unsupported ? (
         <p role="alert">
@@ -24,6 +31,8 @@ export default async function EditPage({
         </p>
       ) : (
         <Editor
+          key={id + ":" + String(note)}
+          note={note}
           post={post}
           categories={terms("categories")}
           tags={terms("tags")}

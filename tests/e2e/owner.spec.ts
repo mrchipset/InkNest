@@ -91,13 +91,17 @@ test("owner authentication, publication, permalink stability and private access"
   ).toBe(401);
   await page.reload();
   await fill(newPassword);
+  await expect(page.getByText("当前会话", { exact: false })).toBeVisible();
+  // Keep all attempts in the same minute, independent of the editor and graph tests.
+  for (let i = 0; i < 6; i++)
+    expect(
+      (await request.post(prefix + "login", { headers, data })).status(),
+    ).toBe(401);
+  expect(
+    (await request.post(prefix + "login", { headers, data })).status(),
+  ).toBe(429);
   await checkContent(page, request, baseURL!);
   await page.getByRole("button", { name: "退出登录" }).click();
   await expect(page.getByRole("heading", { name: "管理员登录" })).toBeVisible();
   expect((await api.get(prefix + "me")).status()).toBe(401);
-  for (let i = 0; i < 7; i++)
-    await api.post(prefix + "login", { headers, data });
-  expect((await api.post(prefix + "login", { headers, data })).status()).toBe(
-    429,
-  );
 });

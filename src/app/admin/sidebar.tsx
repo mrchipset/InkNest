@@ -4,6 +4,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 const routes = [
   ["/admin/posts", "内容管理"],
   ["/admin/posts/new", "写文章"],
+  ["/admin/knowledge", "知识库"],
   ["/admin/media", "媒体库"],
   ["/admin/posts?scope=trash", "回收站"],
   ["/admin/appearance", "站点外观"],
