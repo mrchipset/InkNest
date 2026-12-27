@@ -527,6 +527,74 @@ export async function checkEditor(
     );
     expect(JSON.stringify(doc)).toContain('"textAlignment":"center"');
   });
+  await test.step("article code keeps exact source and theme-aware highlighting", async () => {
+    const source = 'const tag: string = "<script>hello</script>";\n\t// 示例';
+    const result = await api.post("/api/v1/posts", {
+      headers,
+      data: {
+        title: "阅读页代码示例",
+        visibility: "public",
+        contentSchemaVersion: 2,
+        contentJson: [
+          {
+            type: "codeBlock",
+            props: { language: "typescript" },
+            content: [{ type: "text", text: source, styles: {} }],
+          },
+          {
+            type: "codeBlock",
+            props: { language: "python" },
+            content: "def sample():\n    return 42",
+          },
+          {
+            type: "codeBlock",
+            props: { language: "unknown" },
+            content: "  <test>\n  42",
+          },
+        ],
+      },
+    });
+    const post = (await result.json()).data;
+    await page.goto("/admin/posts/" + post.id + "/preview");
+    const sample = page.locator(".reading .code-sample").first();
+    const keyword = sample.locator(".hljs-keyword").first();
+    await expect(keyword).toHaveCSS("color", "rgb(129, 56, 153)");
+    await expect(sample).toHaveCSS("background-color", "rgb(243, 247, 245)");
+    await page.getByRole("button", { name: "深色模式" }).click();
+    await expect(keyword).toHaveCSS("color", "rgb(228, 183, 255)");
+    await expect(sample).toHaveCSS("background-color", "rgb(35, 56, 53)");
+    await page.getByRole("button", { name: "浅色模式" }).click();
+    expect(
+      (
+        await api.post("/api/v1/posts/" + post.id + "/publish", {
+          headers,
+          data: { version: post.version },
+        })
+      ).ok(),
+    ).toBeTruthy();
+    await page.goto(post.canonicalUrl);
+    await expect(keyword).toHaveText("const");
+    await expect(keyword).toHaveCSS("color", "rgb(129, 56, 153)");
+    expect(await sample.locator("code").textContent()).toBe(source);
+    await expect(sample.locator("script")).toHaveCount(0);
+    await expect(
+      page.locator(".code-sample").nth(1).locator(".hljs-keyword").first(),
+    ).toHaveText("def");
+    expect(
+      await page.locator(".code-sample").last().locator("code").textContent(),
+    ).toBe("  <test>\n  42");
+    await page.evaluate(() =>
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async (s: string) => {
+            document.body.dataset.copied = s;
+          },
+        },
+      }),
+    );
+    await sample.getByRole("button", { name: "复制代码" }).click();
+    await expect(page.locator("body")).toHaveAttribute("data-copied", source);
+  });
   await test.step("filter drafts, trash selected items and restore from trash", async () => {
     await page.goto("/admin/posts");
     await page.getByRole("button", { name: "深色模式" }).click();

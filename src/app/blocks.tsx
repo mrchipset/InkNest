@@ -2,6 +2,8 @@ import type { ContentBlock, Inline } from "@/modules/editor/blocks";
 import { splitCallout } from "@/modules/editor/callouts";
 import ImageZoom from "./image-zoom";
 import Diagram from "./diagram";
+import CodeSample from "./code-sample";
+import { highlight } from "@/modules/editor/highlight";
 import { diagrams } from "@/modules/editor/diagram";
 import { createElement, type ReactNode } from "react";
 function renderText(item: Extract<Inline[number], { type: "text" }>) {
@@ -61,27 +63,39 @@ function body(b: ContentBlock) {
       }
       return <blockquote>{text}</blockquote>;
     }
-    case "codeBlock":
-      if (p?.language && diagrams.some((d) => d.language === p.language)) {
-        const source =
-          typeof c === "string"
+    case "codeBlock": {
+      const language = p?.language || "text";
+      const source =
+        typeof c === "string"
+          ? c
+          : Array.isArray(c)
             ? c
-            : Array.isArray(c)
-              ? c
-                  .map((t) =>
-                    t.type === "text"
-                      ? t.text
-                      : t.content.map((i) => i.text).join(""),
-                  )
-                  .join("")
-              : "";
-        return <Diagram language={p.language} source={source} />;
-      }
+                .map((t) =>
+                  t.type === "text"
+                    ? t.text
+                    : t.content.map((i) => i.text).join(""),
+                )
+                .join("")
+            : "";
+      if (diagrams.some((d) => d.language === language))
+        return <Diagram language={language} source={source} />;
+      const tokens = highlight(source, language);
       return (
-        <pre>
-          <code>{text}</code>
-        </pre>
+        <CodeSample language={language}>
+          {tokens.length
+            ? tokens.map(({ from, to, className }) =>
+                className ? (
+                  <span key={from} className={className}>
+                    {source.slice(from, to)}
+                  </span>
+                ) : (
+                  source.slice(from, to)
+                ),
+              )
+            : source}
+        </CodeSample>
       );
+    }
     case "divider":
       return <hr />;
     case "image":

@@ -1,37 +1,14 @@
-import { common, createLowlight } from "lowlight";
+import { highlight, languages } from "./highlight";
 import { diagrams, renderDiagram } from "./diagram";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { Decoration, type EditorView } from "@tiptap/pm/view";
-const highlighter = createLowlight(common);
-type Token = { from: number; to: number; className: string };
-const cache = new WeakMap<PMNode, Token[]>();
+const cache = new WeakMap<PMNode, ReturnType<typeof highlight>>();
 function tokens(node: PMNode) {
-  const text = node.textContent,
-    lang = node.attrs.language;
-  if (!lang || !highlighter.registered(lang) || text.length > 30000) return [];
   const saved = cache.get(node);
   if (saved) return saved;
-  const result: Token[] = [];
-  let offset = 0;
-  const root = highlighter.highlight(lang, text);
-  function visit(nodes: typeof root.children, cls = "") {
-    for (const child of nodes) {
-      if (child.type === "element")
-        visit(
-          child.children,
-          Array.isArray(child.properties.className)
-            ? child.properties.className.join(" ")
-            : cls,
-        );
-      if (child.type === "text") {
-        const from = offset;
-        offset += child.value.length;
-        if (cls && offset > from)
-          result.push({ from, to: offset, className: cls });
-      }
-    }
-  }
-  visit(root.children);
+  const result = highlight(node.textContent, node.attrs.language).filter(
+    (t) => t.className,
+  );
   cache.set(node, result);
   return result;
 }
@@ -47,7 +24,7 @@ function controls(
   for (const lang of new Set([
     "text",
     ...diagrams.map((d) => d.language),
-    ...highlighter.listLanguages().sort(),
+    ...languages,
     language,
   ]))
     select.add(new Option(lang === "text" ? "纯文本" : lang, lang));

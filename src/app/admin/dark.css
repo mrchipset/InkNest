@@ -41,6 +41,7 @@
     .composer .bn-editor pre.md-block,
     .composer .bn-editor [data-content-type="codeBlock"],
     .composer .bn-editor .code-controls :is(select, button),
+    .reading .code-sample,
     .reading blockquote
   ) {
   background: #233835;
@@ -102,18 +103,26 @@
 .admin-dark .callout:is([data-tone="green"], [data-tone="teal"]) {
   --tone: #89e4be;
 }
-.admin-dark .composer :is(.hljs-keyword, .hljs-built_in, .hljs-tag) {
+.admin-dark
+  :is(.composer, .code-sample)
+  :is(.hljs-keyword, .hljs-built_in, .hljs-tag) {
   color: #e4b7ff;
 }
-.admin-dark .composer :is(.hljs-string, .hljs-attr, .hljs-regexp) {
+.admin-dark
+  :is(.composer, .code-sample)
+  :is(.hljs-string, .hljs-attr, .hljs-regexp) {
   color: #92efce;
 }
-.admin-dark .composer :is(.hljs-number, .hljs-literal, .hljs-variable) {
+.admin-dark
+  :is(.composer, .code-sample)
+  :is(.hljs-number, .hljs-literal, .hljs-variable) {
   color: #ffc396;
 }
-.admin-dark .composer :is(.hljs-title, .hljs-name, .hljs-type) {
+.admin-dark
+  :is(.composer, .code-sample)
+  :is(.hljs-title, .hljs-name, .hljs-type) {
   color: #a7ceff;
 }
-.admin-dark .composer .hljs-comment {
+.admin-dark :is(.composer, .code-sample) .hljs-comment {
   color: #b6cac3;
 }
