@@ -55,3 +55,34 @@ jobs:
           docker push "$IMAGE"
           digest=$(docker image inspect "$IMAGE" --format '{{index .RepoDigests 0}}')
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
+  release:
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish release notes and deployment files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ needs.image.outputs.image }}
+          DIGEST: ${{ needs.image.outputs.digest }}
+        run: |
+          set -euo pipefail
+          flags=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease --latest=false); fi
+          printf 'Container image `%s`\n\nPinned reference `%s`\n' "$IMAGE" "$DIGEST" > "$RUNNER_TEMP/notes.md"
+          if [[ -f "docs/releases/$GITHUB_REF_NAME.md" ]]; then
+            printf '\n' >> "$RUNNER_TEMP/notes.md"
+            cat "docs/releases/$GITHUB_REF_NAME.md" >> "$RUNNER_TEMP/notes.md"
+          fi
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag "${flags[@]}" \
+              --title "InkNest $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+          gh release upload "$GITHUB_REF_NAME" compose.yaml docs/DEPLOYMENT.zh.md docs/DEPLOYMENT.md --clobber
