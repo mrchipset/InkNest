@@ -36,6 +36,10 @@ pnpm test:e2e
 
 E2E 使用独立数据库和 3197 端口，Windows 检测到标准路径的 Chrome 时使用该浏览器。测试账号不会写入开发库。详见 [实施记录](../IMPLEMENTATION_NOTES.md)。
 
+Playwright 将每次运行的数据库、上传文件和外观设置保存在 `.playwright/runs/<UUID>/`。测试结果写入 `.playwright/test-results/`，HTML 报告写入 `.playwright/report/`。运行 `pnpm exec playwright show-report .playwright/report` 查看报告。
+
+各次运行的数据会保留，方便排查问题。等测试和测试服务停止后，可以删除不再需要的运行目录。整个 `.playwright/` 目录已由 Git 忽略。
+
 ## 定制前台主题
 
 登录后进入「站点外观」，修改站名、首页标题、简介、Logo 和导航，点击「保存外观」。保存后刷新前台即可查看。更换配色、字体或布局请参阅[主题定制指南](THEMES.zh.md)，其中包含可以直接使用的 CSS 示例。

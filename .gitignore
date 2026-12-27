@@ -10,6 +10,7 @@ playwright-report/
 coverage/
 *.sqlite*
 .e2e-*/
+/.playwright/
 
 # Private site backups and migration sources
 /legacy/

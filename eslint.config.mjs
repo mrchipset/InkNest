@@ -7,6 +7,7 @@ export default defineConfig([
   {
     ignores: [
       "data/**",
+      ".playwright/**",
       "drizzle/**",
       "playwright-report/**",
       "test-results/**",
