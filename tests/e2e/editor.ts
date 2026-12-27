@@ -35,6 +35,20 @@ export async function checkEditor(
       editor.locator('[data-content-type="heading"][data-level="3"]'),
     ).toHaveCount(1);
     await page.keyboard.type("Sub");
+    await page.getByRole("button", { name: "专注写作" }).click();
+    await page.getByRole("button", { name: "大纲", exact: true }).click();
+    await page
+      .getByRole("navigation", { name: "文章大纲" })
+      .getByText("Sub")
+      .click();
+    await page.keyboard.press("End");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: "专注写作" })).toBeVisible();
+    await page.getByRole("button", { name: "Markdown 源码" }).click();
+    await expect(page.getByLabel("编辑 Markdown 源码")).toHaveValue(/### Sub/);
+    await page.getByRole("button", { name: "取消", exact: true }).click();
+    await editor.getByText("Sub", { exact: true }).click();
+    await page.keyboard.press("End");
     await page.keyboard.press("Enter");
     await page.keyboard.type("/");
     await page.keyboard.insertText("引用");

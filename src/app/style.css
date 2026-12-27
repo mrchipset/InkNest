@@ -199,6 +199,43 @@ footer {
   margin: 0;
   min-width: 0;
 }
+.focus-toggle {
+  margin-bottom: 12px;
+}
+body:has(.writing-focus) {
+  overflow: hidden;
+}
+.writing-focus {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  border: 0;
+  border-radius: 0;
+  overflow: auto;
+  padding: 18px max(4vw, calc((100vw - 860px) / 2)) 20vh;
+}
+.writing-focus > .focus-toggle {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: block;
+  margin-left: auto;
+}
+.writing-focus > :is(nav, .history),
+.writing-focus
+  fieldset
+  > :is(
+    .pair,
+    details,
+    label:not(:has(input[name="title"])),
+    small:not(.save-state)
+  ),
+.writing-focus fieldset > nav button:not([type="submit"]) {
+  display: none;
+}
+.writing-focus .composer .bn-editor {
+  min-height: 55vh;
+}
 .pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -152,6 +152,20 @@ function Workspace({
   copy,
 }: Props & { copy?: Recovery }) {
   const [post, setPost] = useState(original);
+  const [focus, setFocus] = useState(false);
+  useEffect(() => {
+    if (!focus) return;
+    function escape(e: KeyboardEvent) {
+      if (
+        e.key === "Escape" &&
+        !e.defaultPrevented &&
+        !document.querySelector("dialog[open],.slash-menu")
+      )
+        setFocus(false);
+    }
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [focus]);
   const initial = copy?.data ?? original;
   const [type, setType] = useState(initial?.type ?? "post");
   const [busy, setBusy] = useState(false),
@@ -322,7 +336,15 @@ function Workspace({
   }
   const blocked = busy || saving || uploading || !ready || conflict || offline;
   return (
-    <section>
+    <section className={focus ? "writing-focus" : undefined}>
+      <button
+        className="focus-toggle"
+        type="button"
+        aria-pressed={focus}
+        onClick={() => setFocus(!focus)}
+      >
+        {focus ? "退出专注 · Esc" : "专注写作"}
+      </button>
       {post && (
         <nav>
           <strong>
