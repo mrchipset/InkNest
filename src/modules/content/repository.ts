@@ -146,7 +146,7 @@ export function relations(id: string) {
       .all(),
   };
 }
-function visible(direct: boolean) {
+export function visible(direct: boolean) {
   return and(
     isNull(posts.deletedAt),
     eq(posts.status, "published"),
@@ -335,7 +335,7 @@ export function writeTerm(
 }
 
 // Reconcile due publications on first read, including after process restarts.
-function publishDue() {
+export function publishDue() {
   const db = database();
   const due = and(
     eq(posts.status, "scheduled"),

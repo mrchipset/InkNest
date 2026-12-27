@@ -1,44 +1,46 @@
-import { browse } from "@/modules/content/service";
-import { pathFor } from "@/modules/content/model";
-import { z } from "zod";
 import Link from "next/link";
+import { catalog, paginate } from "@/modules/content/catalog";
+import { siteSettings } from "@/modules/themes/site";
+import { Shell } from "@/themes/default/shell";
+import { Landscape } from "@/themes/default/landscape";
+import { Feed, Sidebar } from "@/themes/default/feed";
 export const dynamic = "force-dynamic";
+export function generateMetadata() {
+  const site = siteSettings();
+  return {
+    title: site.title + " · " + site.name,
+    description: site.description,
+  };
+}
 export default async function Home({
   searchParams,
 }: {
   searchParams: Promise<{ page?: string }>;
 }) {
-  const page = z.coerce
-    .number()
-    .int()
-    .positive()
-    .max(1000000)
-    .catch(1)
-    .parse((await searchParams).page);
-  const { data, meta } = browse({ page }, "public");
+  const site = siteSettings(),
+    data = catalog(),
+    feed = paginate(data.rows, (await searchParams).page);
   return (
-    <main className="book">
-      <header>
-        <b aria-hidden="true">P</b>Personal CMS
-        <Link className="end" href="/admin" prefetch={false}>
-          管理
-        </Link>
-      </header>
-      <h1>文章</h1>
-      {!data.length && <p>暂无公开文章。</p>}
-      {data.map((p) => (
-        <a className="entry" key={p.id} href={pathFor(p.publicId)}>
-          <small>{new Date(p.publishedAt!).toISOString().slice(0, 10)}</small>
-          <h2>{p.title}</h2>
-          {p.excerpt && <p>{p.excerpt}</p>}
-        </a>
-      ))}
-      <nav>
-        {page > 1 && <a href={"?page=" + (page - 1)}>上一页</a>}
-        {page * meta.pageSize < meta.total && (
-          <a href={"?page=" + (page + 1)}>下一页</a>
-        )}
-      </nav>
-    </main>
+    <Shell site={site} active="/">
+      <div className="ink-hero">
+        <Landscape />
+        <div className="ink-wrap">
+          <h1>{site.title}</h1>
+          <p>{site.description}</p>
+          <div className="ink-stats">
+            <Link href="/archives">{data.rows.length} 篇文章</Link>
+            <Link href="/categories">{data.categories.length} 个分类</Link>
+            <Link href="/tags">{data.tags.length} 个标签</Link>
+          </div>
+        </div>
+      </div>
+      <main className="ink-columns">
+        <div>
+          <h2 className="ink-heading">最新文章</h2>
+          <Feed data={feed} base="/" />
+        </div>
+        <Sidebar data={data} />
+      </main>
+    </Shell>
   );
 }
