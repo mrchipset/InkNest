@@ -6,7 +6,7 @@
 
 InkNest 是一款可自托管的个人内容管理系统。你可以用同一个编辑器写博客、发布独立页面，也可以把不想公开的想法留在私人笔记里。正文存入 SQLite，图片保存在自己的磁盘上。
 
-**当前为迁移测试版，已完成 M0–M4。** [Typecho 导入工具](docs/MIGRATION.zh.md) 支持 SQLite 快照、模拟迁移、增量导入、验证及批次回滚。新内容默认导入为私密草稿。
+**当前为迁移测试版，已完成 M0–M4.5。** [Typecho 导入工具](docs/MIGRATION.zh.md) 支持 SQLite 快照、模拟迁移、增量导入、验证及批次回滚。新内容默认导入为私密草稿。
 
 ## 主要功能
 
@@ -15,6 +15,12 @@ InkNest 是一款可自托管的个人内容管理系统。你可以用同一个
 - **可见性控制**　文章和页面可设为公开、仅链接或私密。拿到“仅链接”地址的人都能阅读，私人笔记则始终只有自己可见。
 - **永久链接**　文章发布在 `/archives/1/` 后，修改标题或别名都不会改变地址。
 - **媒体库**　直接粘贴截图或拖入图片，自动生成 WebP 展示图和缩略图。正文或历史版本仍在引用的图片不能删除。
+
+## 前台与外观
+
+读者可在 `/archives` 按月浏览，在 `/categories` 和 `/tags` 筛选文章，或用 `/search` 搜索标题、摘要和正文。这些列表只收录已发布的公开文章。阅读页提供目录、阅读进度、上一篇和下一篇，以及按标签和分类匹配的相关文章。顶部按钮可在跟随系统、浅色和深色之间切换。
+
+进入 `/admin/appearance` 修改站名、首页标题、简介、Logo 和导航。保存 Logo 时系统会公开一份缩略图副本。要取消展示，请在这里恢复默认图标并保存。
 
 ## 本地启动
 
@@ -42,7 +48,7 @@ InkNest 采用 Next.js App Router、TypeScript、Drizzle ORM、SQLite、BlockNot
 - `pnpm env:init` 会生成带随机密钥的 `.env`。已有该文件时跳过此步，配置项见[环境变量示例](./.env.example)。
 - 将 `APP_URL` 设为站点对外使用的 HTTPS 地址，末尾不加斜杠。将 `DATA_DIR` 放在持久化磁盘上，避开公开静态目录。
 - 按顺序执行 `pnpm db:migrate`、`pnpm db:check`、`pnpm build` 和 `pnpm start`。
-- **数据库和图片都需要备份。** `pnpm backup:create` 只生成 SQLite 快照，请同时备份 `DATA_DIR/uploads/`。
+- `pnpm backup:create` 只生成 SQLite 快照，请同时备份 `DATA_DIR/uploads/` 和首次保存外观后生成的 `DATA_DIR/site.json`。
 
 ## 开发与测试
 

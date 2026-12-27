@@ -6,7 +6,7 @@ English · [简体中文](./README_zh.md)
 
 InkNest is a self-hosted CMS for one person. Write public posts, publish standalone pages, and keep private notes in the same editor. Your content lives in SQLite and your images stay on your own disk.
 
-**Migration beta · M0–M4.** The interface is in Simplified Chinese. The [Typecho migration CLI](docs/MIGRATION.zh.md) supports SQLite snapshots, dry runs, incremental imports, verification and rollback. New entries default to private drafts.
+**Migration beta · M0–M4.5.** The interface is in Simplified Chinese. The [Typecho migration CLI](docs/MIGRATION.zh.md) supports SQLite snapshots, dry runs, incremental imports, verification and rollback. New entries default to private drafts.
 
 ## What you can do
 
@@ -15,6 +15,12 @@ InkNest is a self-hosted CMS for one person. Write public posts, publish standal
 - **Choose who can read.** Posts and pages can be public, unlisted, or private. Anyone with an unlisted link can read it. Notes are always private.
 - **Keep links stable.** A post at `/archives/1/` keeps its address when you change its title or slug.
 - **Manage images.** Paste a screenshot or drop an image into the editor. InkNest creates WebP previews and prevents deletion while a post or revision still references the file.
+
+## Public site
+
+Browse monthly archives at `/archives`, explore `/categories` and `/tags`, or search titles, summaries and body text at `/search`. Only published public posts appear in these lists. The reader includes a heading outline, progress indicator, nearby posts and topic recommendations. The header cycles through system, light and dark modes.
+
+Open `/admin/appearance` to change the name, homepage title, introduction, logo and navigation. Saving a logo publishes a copy of its thumbnail. Clear it here to remove the public copy.
 
 ## Run locally
 
@@ -42,7 +48,7 @@ InkNest runs as a single Node.js process using Next.js App Router, TypeScript, D
 - `pnpm env:init` creates `.env` with a random secret. Skip this step if the file already exists. See [the environment template](./.env.example).
 - Set `APP_URL` to your public HTTPS origin without a trailing slash. Keep `DATA_DIR` on persistent storage outside the public web root.
 - Run `pnpm db:migrate`, `pnpm db:check`, `pnpm build`, then `pnpm start`.
-- **Back up both the database and uploads.** `pnpm backup:create` captures SQLite only. Save `DATA_DIR/uploads/` alongside the snapshot.
+- `pnpm backup:create` captures SQLite only. Also back up `DATA_DIR/uploads/` and `DATA_DIR/site.json` (created on first appearance save).
 
 ## Development
 

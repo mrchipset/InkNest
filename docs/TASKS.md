@@ -75,6 +75,20 @@ Acceptance: write, paste image, autosave, preview and publish without broken med
 - [x] Verify mappings and rehearse rollback on a separate database.
 Acceptance: source untouched; sampled old URLs resolve exactly; counts and unresolved items reported.
 
+## M4.5 — Public reading experience
+- [x] Isolate the default theme and its settings schema.
+- [x] Redesign the homepage with excerpts and pagination.
+- [x] Improve typography and estimate reading time.
+- [x] Link nested headings and track reading progress.
+- [x] Browse archives by month, category and tag.
+- [x] Search published public posts by title, excerpt and block text.
+- [x] Navigate to older and newer public posts.
+- [x] Recommend posts with shared tags and categories.
+- [x] Remember light, dark and system color preferences.
+- [x] Support narrow screens and collapsible outlines.
+- [x] Configure the site identity, logo and navigation in the admin.
+Acceptance: public listings exclude private, unlisted and unpublished entries. Numeric permalinks and legacy redirects remain stable.
+
 ## M5 — Knowledge
 - [ ] Private note type.
 - [ ] Wikilink parser/resolver.
