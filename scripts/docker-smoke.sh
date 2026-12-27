@@ -12,7 +12,7 @@ cleanup() {
   docker compose down --volumes
 }
 trap cleanup EXIT
-docker compose up -d --wait --wait-timeout 120 --pull never
+docker compose up -d --wait --wait-timeout 120 --pull never --no-build
 docker compose exec -T inknest pnpm db:check
 docker compose exec -T inknest pnpm owner:setup >/dev/null
 docker compose exec -T inknest pnpm migration:inspect --help
@@ -29,6 +29,6 @@ docker compose exec -T inknest sh -ec '
 '
 curl -fsS "$APP_URL/api/v1/system/health"
 curl -fsS "$APP_URL/" >/dev/null
-docker compose up -d --force-recreate --wait --wait-timeout 120 --pull never
+docker compose up -d --force-recreate --wait --wait-timeout 120 --pull never --no-build
 docker compose exec -T inknest test -f /data/volume-check
 docker compose exec -T inknest test ! -d /data/backups

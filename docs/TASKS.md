@@ -94,13 +94,11 @@ Acceptance: public listings exclude private, unlisted and unpublished entries. N
 - [x] Retain failed Playwright reports and screenshots for five days.
 - [x] Build a non-root Linux image with the management and migration CLIs.
 - [x] Test Compose startup and volume persistence across container recreation.
-- [x] Configure versioned GHCR publishing after validation.
-- [x] Automate GitHub releases with a pinned image digest and deployment files.
+- [x] Validate local Docker builds and publish source-based GitHub releases.
 - [x] Document deployment, upgrades, backups and recovery in both languages.
 - [x] Add the MIT license, a contribution guide and issue forms.
 - [x] Add badges and screenshots built from demo content.
-- [ ] Verify the published v0.4.5-beta pre-release and anonymous GHCR pull.
-Acceptance: a clean host can pull the tagged image and bring up the site with the matching Compose file.
+Acceptance: a clean host can build and start the project from the source archive.
 
 ## M5 — Knowledge
 - [ ] Private note type.

@@ -4,7 +4,7 @@
 
 ## 首次部署
 
-从对应的 GitHub Release 下载 `compose.yaml`，放入空目录。该文件默认使用固定版本的 GHCR 镜像。也可以在仓库根目录从源码构建。
+从 GitHub 下载包含 Dockerfile 的最新源码包并解压，或克隆仓库。以下命令在包含 `Dockerfile` 和 `compose.yaml` 的源码根目录运行，单独下载 Compose 文件无法构建。
 
 ```sh
 umask 077
@@ -15,22 +15,11 @@ test ! -e .env && printf 'APP_URL=http://localhost:3000\nAPP_SECRET=%s\nSITE_TIM
 
 ```sh
 docker compose config --quiet
-docker compose pull
-docker compose up -d --wait
+docker compose up -d --build --wait
 docker compose exec inknest pnpm owner:setup
 ```
 
 打开 `APP_URL` 对应站点的 `/admin`，在 15 分钟内输入终端显示的初始化码并创建管理员。仅首次部署需要此步骤。启动异常时运行 `docker compose ps` 和 `docker compose logs --tail 100 inknest`。
-
-### 使用本地镜像
-
-若镜像尚未公开、需要自定义主题或希望自己构建，在源码根目录执行以下命令，替换上面的拉取和启动步骤。首次启动后仍需执行 `docker compose exec inknest pnpm owner:setup`。将 `INKNEST_IMAGE=inknest:local` 写入部署用的 `.env` 可跨终端保留选择。
-
-```sh
-docker build -t inknest:local .
-export INKNEST_IMAGE=inknest:local
-docker compose up -d --wait --pull never
-```
 
 ## 配置和数据
 
@@ -63,21 +52,21 @@ test -s "$dest/database/cms.sqlite"
 
 ## 升级与恢复
 
-使用新版本的 Compose 文件或更新 `INKNEST_IMAGE`，例如 `ghcr.io/mrchipset/inknest:0.4.5-beta`。固定版本标签不会自动跟随其他版本。自建镜像需要重新构建并跳过拉取。
+备份后更新同一目录中的源码，保留 `.env` 和项目名，再重新构建。
 
 ```sh
 docker compose config --quiet
-docker compose pull
-docker compose up -d --wait
+docker compose up -d --build --wait
 docker compose exec -T inknest pnpm db:check
 curl -fsS http://127.0.0.1:3000/api/v1/system/health
 ```
 
 启动时会初始化新库或在迁移前备份已有库，普通重启只检查当前库。升级后抽查登录、历史文章链接和图片。
 
-恢复时，使用旧版本的 Compose 文件、旧配置和**全新的项目名及数据卷**。设置 `dest` 为备份目录的绝对路径，确保原站已停止或改用空闲端口。不要将旧版本程序直接连到已升级的数据库。
+恢复时，使用旧版完整源码、旧配置和**全新的项目名及数据卷**。设置 `dest` 为备份目录的绝对路径，确保原站已停止或改用空闲端口。不要将旧版本程序直接连到已升级的数据库。
 
 ```sh
+docker compose build inknest
 docker compose create inknest
 docker compose cp -a "$dest/." inknest:/data/
 docker compose up -d --wait

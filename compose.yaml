@@ -1,6 +1,7 @@
 services:
   inknest:
-    image: ${INKNEST_IMAGE:-ghcr.io/mrchipset/inknest:0.4.5-beta}
+    build: .
+    image: ${INKNEST_IMAGE:-inknest:local}
     init: true
     restart: unless-stopped
     ports:
