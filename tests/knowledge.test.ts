@@ -222,3 +222,33 @@ it("imports only private notes without replacing existing files", () => {
   expect(() => importNote(author, { ...file, path: [".."] })).toThrow();
   expect(() => importNote(author, { ...file, visibility: "public" })).toThrow();
 });
+it("enforces note privacy even when a writer bypasses the service", () => {
+  const n = note("cannot publish");
+  const db = database().$client;
+  for (const change of [
+    "status='published'",
+    "visibility='unlisted'",
+    "type='post'",
+    "scheduled_at=1",
+  ]) {
+    expect(() =>
+      db.prepare("UPDATE posts SET " + change + " WHERE id=?").run(n.id),
+    ).toThrow(/Private notes/);
+  }
+  expect(adminPost(n.id)).toMatchObject({
+    status: "draft",
+    visibility: "private",
+    type: "note",
+    version: 1,
+  });
+});
+it("rolls back all backlink updates if a note was concurrently edited", () => {
+  const n = note("Concurrent note");
+  const a = note("Reference", "[[Concurrent note]]");
+  modify(n.id, "edit", { version: 1, excerpt: "Another edit" });
+  expect(() =>
+    modify(n.id, "edit", { version: 1, title: "Lost change" }),
+  ).toThrow();
+  expect(adminPost(a.id).version).toBe(1);
+  expect(adminPost(a.id).contentJson[0].content).toBe("[[Concurrent note]]");
+});
