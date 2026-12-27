@@ -37,6 +37,7 @@ export default function Composer({
   const imageInput = useRef<HTMLInputElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const sourceDialog = useRef<HTMLDialogElement>(null);
+  const help = useRef<HTMLDialogElement>(null);
   const original = useRef("");
   const [source, setSource] = useState("");
   const [sourceError, setSourceError] = useState("");
@@ -200,6 +201,13 @@ export default function Composer({
   return (
     <div
       className="composer"
+      onKeyDownCapture={(e) => {
+        if (e.key === "F1" && !e.nativeEvent.isComposing) {
+          e.preventDefault();
+          if (!document.querySelector("dialog[open]"))
+            help.current?.showModal();
+        }
+      }}
       onPasteCapture={(e) => {
         if (e.clipboardData.files.length) {
           e.preventDefault();
@@ -329,7 +337,43 @@ export default function Composer({
         <button type="button" onClick={() => download()}>
           导出 Markdown
         </button>
+        <button
+          type="button"
+          aria-keyshortcuts="F1"
+          onClick={() => help.current?.showModal()}
+        >
+          快捷键
+        </button>
       </nav>
+      <dialog ref={help} aria-label="快捷键帮助" className="shortcut-help">
+        <h2>写作快捷键</h2>
+        <p>在 Mac 上用 ⌘ 替代 Ctrl，用 Option 替代 Alt。</p>
+        <dl>
+          {[
+            ["/", "打开插入菜单"],
+            ["↑ ↓ / Enter", "选择并插入"],
+            ["Ctrl + B", "粗体"],
+            ["Ctrl + I", "斜体"],
+            ["Ctrl + Alt + 1 – 3", "一级至三级标题"],
+            ["Ctrl + Alt + Q", "引用"],
+            ["Shift + Enter", "块内换行"],
+            ["Ctrl + Z", "撤销"],
+            ["Ctrl + Shift + Z", "重做"],
+            ["Esc", "关闭弹窗、菜单或退出专注"],
+            ["F1", "在正文中打开帮助"],
+          ].map(([key, name]) => (
+            <div key={key}>
+              <dt>
+                <kbd>{key}</kbd>
+              </dt>
+              <dd>{name}</dd>
+            </div>
+          ))}
+        </dl>
+        <button type="button" onClick={() => help.current?.close()}>
+          关闭帮助
+        </button>
+      </dialog>
       <dialog
         ref={sourceDialog}
         className="source-dialog"
