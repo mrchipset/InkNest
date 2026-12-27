@@ -369,7 +369,35 @@ export default function Composer({
         library={() => setLibrary(true)}
       />
       <div className="bn-container" ref={host} />
+      <Statistics editor={editor} />
     </div>
+  );
+}
+
+function Statistics({ editor }: { editor: BlockNoteEditor }) {
+  const [words, setWords] = useState(0);
+  useEffect(() => {
+    const update = () => {
+      const { doc } = editor.prosemirrorState;
+      const text = doc
+        .textBetween(0, doc.content.size, "\n", "\n")
+        .replace(/^\[![a-z]+\][+-]?/gim, "");
+      setWords(
+        text.match(/\p{Script=Han}|(?:(?!\p{Script=Han})[\p{L}\p{N}])+/gu)
+          ?.length ?? 0,
+      );
+    };
+    const timer = setTimeout(update, 0);
+    const cancel = editor.onChange(update);
+    return () => {
+      clearTimeout(timer);
+      cancel();
+    };
+  }, [editor]);
+  return (
+    <small style={{ padding: "8px 16px", textAlign: "right" }}>
+      共 {words} 字 · 预计阅读 {Math.ceil(words / 300)} 分钟
+    </small>
   );
 }
 
