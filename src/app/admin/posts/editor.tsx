@@ -163,8 +163,8 @@ function Workspace({
       )
         setFocus(false);
     }
-    window.addEventListener("keydown", escape);
-    return () => window.removeEventListener("keydown", escape);
+    window.addEventListener("keydown", escape, true);
+    return () => window.removeEventListener("keydown", escape, true);
   }, [focus]);
   const initial = copy?.data ?? original;
   const [type, setType] = useState(initial?.type ?? "post");
