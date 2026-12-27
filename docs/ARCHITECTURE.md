@@ -6,7 +6,7 @@ Next.js App Router + React + TypeScript; persistent Node.js LTS process; Drizzle
 SQLite and local uploads require a persistent writable disk and one app instance. Do not use ephemeral serverless storage or independent replicas.
 
 ## 2. Runtime surfaces
-- Public site: published content, category/tag/collection pages, RSS and sitemap.
+- Public site: published content, category/tag pages, RSS and sitemap.
 - Admin: editor, media, taxonomy, knowledge, AI, analytics and settings.
 - Same-origin REST API.
 - In-process scheduler for scheduled publication, cleanup and maintenance.
@@ -39,7 +39,7 @@ One `posts` model supports post/page/note. Status and visibility are separate. C
 Validate authentication, size, actual MIME and decoded format. Generate opaque storage key. Write original and variants atomically. Store relative key in DB. Resolve paths under DATA_DIR and reject traversal. Check references before deletion.
 
 ## 7. Knowledge
-SQLite triggers refresh the wiki references, normalized target names and separate FTS5 indexes in the same transaction as a post change. Every connection that writes posts must call `registerKnowledge` to install `ink_document` and `ink_key`. Backlinks use the live resolution view, so creating or renaming a target updates the results without rewriting the source. The owner graph is limited to depth 3, 32 nodes and 80 edges. Public search only uses `public_fts`. Public collection members also pass the public listing filter.
+SQLite triggers refresh the wiki references, normalized target names and separate FTS5 indexes in the same transaction as a post change. Every connection that writes posts must call `registerKnowledge` to install `ink_document` and `ink_key`. Backlinks use the live resolution view, and renaming a note rewrites uniquely resolved private note references in the same transaction with revision history. Articles and pages are left untouched. The owner graph is limited to depth 3, 32 nodes and 80 edges. Public search only uses `public_fts`. Collections and the global note graph are owner-only. Notes cannot enter the publication queue.
 
 ## 8. AI
 Provider adapter with text generation and optional embeddings. AI optional. Explicit user action required for private-content transmission. Output must be previewed and accepted. V1 Q&A uses FTS with source citations; no vector DB.

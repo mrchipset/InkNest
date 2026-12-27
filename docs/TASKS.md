@@ -110,6 +110,15 @@ Acceptance: a clean host can build and start the project from the source archive
 - [x] Bounded graph and collections.
 Acceptance: private data never leaks; backlinks update after edits.
 
+## M5.5 — Private knowledge management
+
+- [x] Require sign-in for notes and collections and reject publication and scheduling.
+- [x] Complete wiki references and preview saved links.
+- [x] Update private references on rename with revision history.
+- [x] Explore the global note graph and inspect isolated notes and broken references.
+- [x] Move notes and folders by drag and drop or buttons.
+- [x] Import Markdown files or Obsidian directories and export Markdown as ZIP.
+
 ## M6 — AI
 - [ ] AIProvider interface/config.
 - [ ] Secret handling, timeout, cancellation, rate limit.

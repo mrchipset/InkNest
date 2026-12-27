@@ -16,6 +16,7 @@ UUID TEXT primary keys except integer event sequence IDs. Store UTC Unix millise
 - `media_variants(id, media_id FK, variant_name, storage_key UNIQUE, mime_type, size_bytes, width, height, UNIQUE(media_id, variant_name))`
 - `media_references(id, media_id FK, post_id FK, block_id, reference_type)`
 - `collections(id, title, slug UNIQUE, description, is_public, created_at, updated_at)`
+- `note_folders(id, parent_id FK, name)` with sibling name uniqueness and `note_locations(post_id PK, folder_id FK)` for private notes. Unassigned notes appear at the root.
 - `collection_posts(collection_id FK, post_id FK, sort_order, composite PK)`
 - `knowledge_links(source_id FK, target_key, label, composite PK)` and `knowledge_names(name, post_id FK, composite PK)`. The `resolved_links` view returns a target only for a unique match.
 - `settings(key PK, value_json, updated_at)`
@@ -49,3 +50,5 @@ Maintain FTS in the same transaction as content writes. Public search indexes pu
 
 ## 7. Integrity and backup
 Run `PRAGMA integrity_check` and `PRAGMA foreign_key_check`. Backup through SQLite online backup API or supported wrapper; include uploads, theme/plugin files and manifest. Restore into temporary directory, verify checksum and DB integrity, then swap.
+
+Migration 0006 resets legacy note publication states and disables the legacy public collection flag. SQLite triggers reject publishing notes and changing their type. Migration 0007 adds note folders. Run `pnpm db:migrate` before starting the updated application.

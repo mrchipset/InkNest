@@ -25,7 +25,7 @@ InkNest is a self-hosted CMS for one person. Write public posts, publish standal
 
 ## Knowledge base
 
-After migrating the database, open `/admin/knowledge`. Write `[[Title]]`, `[[slug|label]]` or `[[#42]]` in the editor. Saved references appear alongside backlinks. Create missing notes, explore up to three levels of connections and organize ordered collections. Public collections at `/collections` include only published public posts. Admin and public search use separate SQLite FTS5 indexes.
+After migrating the database, open `/admin/knowledge`. Write `[[Title]]`, `[[slug|label]]` or `[[#42]]` in the editor. Saved references appear alongside backlinks. Create missing notes, explore up to three levels of connections and organize ordered collections. Notes and collections require sign-in. Notes cannot be published or scheduled. Organize folders, inspect the global graph, import Markdown or an Obsidian folder and export notes as a ZIP. Admin and public search use separate SQLite FTS5 indexes.
 
 ## Public site
 

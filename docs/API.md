@@ -37,7 +37,6 @@ Payload includes type, title, slug, excerpt, versioned Block JSON, status, visib
 - GET `/public/pages/:slug` (or ID route if configured)
 - GET `/public/categories`
 - GET `/public/tags`
-- GET `/public/collections`
 - GET `/public/search`
 - GET `/public/feed.xml`
 - GET `/public/sitemap.xml`
@@ -54,7 +53,9 @@ CRUD `/categories`, `/tags`, `/collections`; PUT `/collections/:id/posts` replac
 GET `/media`; POST `/media/upload`; GET/PATCH/DELETE `/media/:id`; GET `/media/:id/references`; GET `/media/:id/file`. Owner-only upload, actual file type validation, size/pixel limits, never accept filesystem paths.
 
 ## Knowledge
-All knowledge routes require the owner session. GET `/knowledge/links/:postId`, `/knowledge/backlinks/:postId` or `/knowledge/connections/:postId` retrieves saved references by UUID. GET `/knowledge/unresolved` returns up to 100 missing or ambiguous references. GET `/knowledge/graph?rootId=...&depth=...` accepts depths 1–3 with a 32-node, 80-edge cap. GET `/knowledge/search?q=...&type=note&page=1` supports optional filters and 20 results per page. POST `/knowledge/reindex` rebuilds both indexes and links. PUT `/collections/:id/posts` accepts `{"postIds":["…"]}` in display order. Public GET `/public/collections/:slug` omits non-public members.
+All knowledge routes require the owner session. GET `/knowledge/links/:postId`, `/knowledge/backlinks/:postId` or `/knowledge/connections/:postId` retrieves saved references by UUID. GET `/knowledge/unresolved` returns up to 100 missing or ambiguous references. GET `/knowledge/graph?rootId=...&depth=...` accepts depths 1–3 with a 32-node, 80-edge cap. GET `/knowledge/search?q=...&type=note&page=1` supports optional filters and 20 results per page. POST `/knowledge/reindex` rebuilds both indexes and links. PUT `/collections/:id/posts` accepts `{"postIds":["…"]}` in display order. Collections are private. Setting `isPublic: true` or attempting to publish or schedule a note returns 422. The public collections endpoints are retired.
+
+GET `/knowledge/tree` lists active private notes and folders. POST to the same path with `action` set to `create` (name, parentId), `rename` (id, name), `move` (folder id, parentId), `place` (note id, parentId) or `remove` (empty folder id). Use null for the root parentId. POST `/knowledge/import` takes title, path (array of folder names) and contentJson. Each request imports one private note atomically, up to 1 MiB of JSON. Duplicate names in a folder return 422.
 
 ## AI
 Provider CRUD under `/ai/providers`; POST `/ai/summary`, `/ai/title-suggestions`, `/ai/tag-suggestions`, `/ai/rewrite`, `/ai/translate`, `/ai/ask`; GET `/ai/tasks/:id`; POST `/ai/tasks/:id/cancel`. Owner-only, rate-limited, explicit content selection. AI output requires explicit accept action. Q&A returns source IDs/excerpts.
