@@ -7,7 +7,7 @@ import {
   visibilityLabels,
   statusLabels,
 } from "@/modules/content/model";
-import Restore from "./restore";
+import Bulk from "./bulk";
 export default async function Posts({
   searchParams,
 }: {
@@ -95,30 +95,13 @@ export default async function Posts({
               : "这里还没有内容。"}
           </p>
         )}
-        {data.map((p) => (
-          <article key={p.id}>
-            <div>
-              <small>
-                {typeLabels[p.type]} · {statusLabels[p.status]} ·{" "}
-                {visibilityLabels[p.visibility]} · #{p.publicId}
-              </small>
-              {trash ? (
-                p.title
-              ) : (
-                <Link prefetch={false} href={"/admin/posts/" + p.id}>
-                  {p.title}
-                </Link>
-              )}
-            </div>
-            {trash ? (
-              <Restore id={p.id} version={p.version} />
-            ) : (
-              <Link prefetch={false} href={"/admin/posts/" + p.id + "/preview"}>
-                预览
-              </Link>
-            )}
-          </article>
-        ))}
+        {data.length > 0 && (
+          <Bulk
+            key={JSON.stringify([trash, data.map((p) => [p.id, p.version])])}
+            data={data}
+            trash={trash}
+          />
+        )}
         <nav>
           {page > 1 && (
             <Link prefetch={false} href={url(page - 1)}>

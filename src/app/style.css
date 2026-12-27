@@ -833,3 +833,26 @@ main.book.preview {
   color: #586b62;
   font-style: italic;
 }
+.bulk {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 18px 0;
+}
+.bulk label {
+  margin: 0;
+}
+.bulk input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  vertical-align: middle;
+  accent-color: #11604b;
+}
+.bulk article div {
+  flex: 1;
+}
+.bulk button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
