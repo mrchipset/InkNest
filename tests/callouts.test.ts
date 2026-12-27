@@ -39,3 +39,10 @@ it("only preserves line breaks in callouts outside fenced code", () => {
     "> [!tip] 标题  \n> 正文  \n> 结束" + other,
   );
 });
+it("separates the initial fold state from the heading", () => {
+  for (const fold of ["+", "-"]) {
+    const box = splitCallout("[!tip]" + fold + " 标题\n正文");
+    expect(box?.fold).toBe(fold);
+    expect(box?.title).toEqual([{ type: "text", text: "标题", styles: {} }]);
+  }
+});

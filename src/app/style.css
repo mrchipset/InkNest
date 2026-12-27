@@ -619,6 +619,15 @@ main.book.preview {
 .callout-syntax {
   display: none;
 }
+.reading summary.callout-title {
+  cursor: pointer;
+}
+.editor .callout-toggle {
+  padding: 0 6px;
+  color: var(--tone);
+  background: transparent;
+  font-size: 1em;
+}
 .composer .bn-editor [data-content-type="codeBlock"] > pre {
   padding: 46px 16px 16px;
 }

@@ -20,6 +20,45 @@ function blockDecorations({ doc, selection }: EditorState, focused: boolean) {
     if (!box) return false;
     const start = pos + 1;
     const active = focused && selection.$from.parent === node;
+    if (box.fold) {
+      const closed = box.fold === "-";
+      if (closed && !active && box.end < node.content.size)
+        result.push(
+          Decoration.inline(start + box.end, start + node.content.size, {
+            class: "callout-syntax",
+          }),
+        );
+      result.push(
+        Decoration.widget(
+          start,
+          (view, getPos) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "callout-toggle";
+            button.textContent = closed ? "▸" : "▾";
+            button.setAttribute(
+              "aria-label",
+              closed ? "展开提示块" : "折叠提示块",
+            );
+            button.onclick = () => {
+              const pos = getPos();
+              if (pos == null || !view.editable) return;
+              const at = pos + box.foldOffset;
+              view.dispatch(
+                view.state.tr.insertText(closed ? "+" : "-", at, at + 1),
+              );
+            };
+            return button;
+          },
+          {
+            side: -4,
+            key: "fold:" + box.fold + box.foldOffset,
+            stopEvent: () => true,
+            ignoreSelection: true,
+          },
+        ),
+      );
+    }
     result.push(
       Decoration.node(pos, pos + node.nodeSize, {
         class: "callout",

@@ -17,7 +17,7 @@ export const callouts = [
 ] as const;
 
 export function callout(text: string) {
-  const match = /^\[!([a-z]+)\][ \t]*/i.exec(text);
+  const match = /^\[!([a-z]+)\]([+-]?)[ \t]*/i.exec(text);
   if (!match) return;
   const key = match[1].toLowerCase();
   const spec = callouts.find(
@@ -31,6 +31,8 @@ export function callout(text: string) {
     label,
     tone,
     icon,
+    fold: match[2],
+    foldOffset: match[1].length + 3,
     start: match[0].length,
     end: end < 0 ? text.length : end,
   };

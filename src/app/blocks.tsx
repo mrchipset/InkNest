@@ -35,20 +35,27 @@ function body(b: ContentBlock) {
     case "quote": {
       const box =
         (typeof c === "string" || Array.isArray(c)) && splitCallout(c);
-      if (box)
+      if (box) {
+        const Box = box.fold ? "details" : "aside";
+        const Title = box.fold ? "summary" : "div";
         return (
-          <aside className="callout" data-tone={box.tone}>
-            <div className="callout-title">
+          <Box
+            className="callout"
+            data-tone={box.tone}
+            open={box.fold === "+" ? true : undefined}
+          >
+            <Title className="callout-title">
               <span aria-hidden="true" className="callout-icon">
                 {box.icon}
               </span>
               {box.title.length ? rich(box.title) : box.label}
-            </div>
+            </Title>
             {box.body.length > 0 && (
               <div className="callout-body">{rich(box.body)}</div>
             )}
-          </aside>
+          </Box>
         );
+      }
       return <blockquote>{text}</blockquote>;
     }
     case "codeBlock":
