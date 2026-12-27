@@ -1,3 +1,4 @@
+import { registerKnowledge } from "../knowledge/text";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { and, desc, eq, sql } from "drizzle-orm";
@@ -148,6 +149,7 @@ function reverse(sqlite: Database.Database, runId: string) {
 export async function rollback(runId: string, dryRun: boolean) {
   const { file, root } = config();
   const db = new Database(file, { readonly: dryRun, fileMustExist: true });
+  registerKnowledge(db);
   const warnings: string[] = [];
   try {
     if (dryRun) {
@@ -156,6 +158,7 @@ export async function rollback(runId: string, dryRun: boolean) {
         const copy = path.join(temp, "test.sqlite");
         await db.backup(copy);
         const rehearsal = new Database(copy);
+        registerKnowledge(rehearsal);
         try {
           return {
             runId,

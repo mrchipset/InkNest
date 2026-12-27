@@ -251,3 +251,28 @@ export const refs = sqliteTable(
     index("post_media").on(t.postId, t.revisionId),
   ],
 );
+export const collections = sqliteTable("collections", {
+  id: text().primaryKey(),
+  title: text().notNull(),
+  slug: text().notNull().unique(),
+  description: text().notNull().default(""),
+  isPublic: integer("is_public", { mode: "boolean" }).notNull().default(false),
+  createdAt: integer("created_at").notNull(),
+  updatedAt: integer("updated_at").notNull(),
+});
+export const collectionPosts = sqliteTable(
+  "collection_posts",
+  {
+    collectionId: text("collection_id")
+      .notNull()
+      .references(() => collections.id, { onDelete: "cascade" }),
+    postId: text("post_id")
+      .notNull()
+      .references(() => posts.id, { onDelete: "cascade" }),
+    sortOrder: integer("sort_order").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.collectionId, t.postId] }),
+    index("collections_by_post").on(t.postId),
+  ],
+);

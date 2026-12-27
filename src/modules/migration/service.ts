@@ -1,6 +1,7 @@
 import type { Options, Report } from "./model";
 import { readTypecho } from "./typecho";
 import { config } from "@/core/config";
+import { registerKnowledge } from "../knowledge/text";
 import Database from "better-sqlite3";
 import { Plan } from "./plan";
 import { taxonomy } from "./taxonomy";
@@ -40,6 +41,7 @@ export async function run(options: Options): Promise<Report> {
       fileMustExist: true,
     });
     try {
+      registerKnowledge(db);
       db.pragma("foreign_keys=ON");
       if (
         !db

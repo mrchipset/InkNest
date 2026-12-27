@@ -1,9 +1,11 @@
 import "server-only";
+import { registerKnowledge } from "@/modules/knowledge/text";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { config } from "../config";
 export function connect(file: string, create = false) {
   const sqlite = new Database(file, { fileMustExist: !create });
+  registerKnowledge(sqlite);
   sqlite.pragma("foreign_keys=ON");
   sqlite.pragma("journal_mode=WAL");
   return drizzle(sqlite);

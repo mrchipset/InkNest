@@ -1,5 +1,6 @@
 import "server-only";
 import { and, desc, eq, inArray } from "drizzle-orm";
+import { publicHits } from "../knowledge/search";
 import { config } from "@/core/config";
 import { database } from "@/core/database";
 import {
@@ -13,29 +14,8 @@ import { visible, publishDue } from "./repository";
 import { blocks, flatten, type ContentBlock } from "../editor/blocks";
 import { z } from "zod";
 
-export function plain(b: ContentBlock): string {
-  const c = b.content;
-  if (typeof c === "string") return c;
-  if (!c) return b.props?.caption ?? "";
-  if (!Array.isArray(c))
-    return c.rows
-      .map((row) =>
-        row.cells
-          .map((cell) =>
-            plain({
-              type: "paragraph",
-              content: Array.isArray(cell) ? cell : cell.content,
-            }),
-          )
-          .join(" "),
-      )
-      .join(" ");
-  return c
-    .map((i) =>
-      i.type === "text" ? i.text : i.content.map((s) => s.text).join(""),
-    )
-    .join("");
-}
+import { plain } from "../knowledge/text";
+export { plain };
 export function readingMinutes(rows: ContentBlock[]) {
   const text = flatten(rows).map(plain).join(" ");
   return Math.max(
@@ -166,29 +146,6 @@ export function paginate(entries: Entry[], input: unknown) {
   return { rows, page, pages, total };
 }
 export function search(entries: Entry[], query: string) {
-  const needle = query.toLowerCase();
-  const hits = new Set<string>();
-  const records = database()
-    .select({
-      id: posts.id,
-      title: posts.title,
-      excerpt: posts.excerpt,
-      body: posts.contentJson,
-      schema: posts.contentSchemaVersion,
-    })
-    .from(posts)
-    .where(visible(false))
-    .all();
-  for (const record of records) {
-    if (
-      [record.title, record.excerpt].some((s) =>
-        s.toLowerCase().includes(needle),
-      ) ||
-      flatten(supportedBody(record)).some((b) =>
-        plain(b).toLowerCase().includes(needle),
-      )
-    )
-      hits.add(record.id);
-  }
-  return entries.filter((e) => hits.has(e.id));
+  const hits = publicHits(query);
+  return entries.filter((e) => hits.has(e.publicId));
 }

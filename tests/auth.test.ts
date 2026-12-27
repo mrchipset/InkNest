@@ -1,3 +1,4 @@
+import journal from "../drizzle/meta/_journal.json";
 import { it, expect, beforeAll, afterAll } from "vitest";
 import { mkdtempSync, readdirSync, copyFileSync, rmSync } from "node:fs";
 import path from "node:path";
@@ -70,7 +71,7 @@ it("reapplies migrations safely and restores snapshot on separate connection", a
     expect(restored.select().from(users).get()?.username).toBe(data.username);
     expect(
       restored.$client.prepare("SELECT * FROM __drizzle_migrations").all(),
-    ).toHaveLength(4);
+    ).toHaveLength(journal.entries.length);
   } finally {
     restored.$client.close();
   }
