@@ -1,4 +1,6 @@
 import "server-only";
+import { retarget } from "../knowledge/rename";
+import { normalizeTarget } from "../knowledge/wiki";
 import {
   and,
   eq,
@@ -87,37 +89,74 @@ export function update(
   links: Links = {},
 ) {
   database().transaction((tx) => {
-    const result = tx
-      .update(posts)
-      .set({ ...changes, updatedAt: Date.now(), version: version + 1 })
-      .where(and(eq(posts.id, row.id), eq(posts.version, version)))
-      .run();
-    if (!result.changes) throw conflict();
-    link(tx, row.id, links);
-    if (
-      changes.title !== undefined ||
-      changes.contentJson !== undefined ||
-      changes.excerpt !== undefined
-    ) {
-      const revisionId = crypto.randomUUID();
-      const { version, title, excerpt, contentJson, contentSchemaVersion } =
-        row;
-      tx.insert(revisions)
-        .values({
-          id: revisionId,
-          postId: row.id,
-          version,
-          title,
-          excerpt,
-          contentJson,
-          contentSchemaVersion,
-          createdAt: Date.now(),
-        })
-        .run();
-      syncImages(tx, row.id, row.contentJson, revisionId);
+    if (row.type === "note" && changes.title && changes.title !== row.title) {
+      const name = normalizeTarget(row.title);
+      const sources = tx
+        .select()
+        .from(posts)
+        .where(
+          and(
+            eq(posts.type, "note"),
+            sql`${posts.id} IN (SELECT source_id FROM resolved_links WHERE target_id=${row.id} AND target_key IN (${name},${"#" + row.publicId}))`,
+          ),
+        )
+        .all();
+      const unique = !!tx.get(
+        sql`SELECT 1 FROM knowledge_names WHERE name=${name} GROUP BY name HAVING count(*)=1 AND min(post_id)=${row.id}`,
+      );
+      for (const source of sources) {
+        const self = source.id === row.id;
+        const contentJson = retarget(
+          self ? (changes.contentJson ?? row.contentJson) : source.contentJson,
+          row.title,
+          changes.title,
+          row.publicId,
+          unique,
+        );
+        if (!contentJson) continue;
+        if (self) changes.contentJson = contentJson;
+        else write(tx, source, source.version, { contentJson }, {});
+      }
     }
-    if (changes.contentJson) syncImages(tx, row.id, changes.contentJson);
+    write(tx, row, version, changes, links);
   });
+}
+function write(
+  tx: Tx,
+  row: Row,
+  version: number,
+  changes: Parameters<typeof update>[2],
+  links: Links,
+) {
+  const result = tx
+    .update(posts)
+    .set({ ...changes, updatedAt: Date.now(), version: version + 1 })
+    .where(and(eq(posts.id, row.id), eq(posts.version, version)))
+    .run();
+  if (!result.changes) throw conflict();
+  link(tx, row.id, links);
+  if (
+    changes.title !== undefined ||
+    changes.contentJson !== undefined ||
+    changes.excerpt !== undefined
+  ) {
+    const revisionId = crypto.randomUUID();
+    const { version, title, excerpt, contentJson, contentSchemaVersion } = row;
+    tx.insert(revisions)
+      .values({
+        id: revisionId,
+        postId: row.id,
+        version,
+        title,
+        excerpt,
+        contentJson,
+        contentSchemaVersion,
+        createdAt: Date.now(),
+      })
+      .run();
+    syncImages(tx, row.id, row.contentJson, revisionId);
+  }
+  if (changes.contentJson) syncImages(tx, row.id, changes.contentJson);
 }
 export function find(id: string) {
   publishDue();

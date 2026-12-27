@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { database } from "@/core/database";
 import { maintain } from "@/core/database/maintenance";
 import { users } from "@/core/database/schema";
-import { create, modify } from "@/modules/content/service";
+import { create, modify, adminPost } from "@/modules/content/service";
 import { catalog, search } from "@/modules/content/catalog";
 import {
   connections,
@@ -167,4 +167,21 @@ it("bounds graph fanout and handles ordinary search without filters", () => {
   expect(result.edges).toHaveLength(31);
   expect(lookup({}).rows).toHaveLength(20);
   expect(lookup({ type: "note", page: 2 }).rows.length).toBeGreaterThan(0);
+});
+it("renames references atomically in notes alone and keeps explicit aliases", () => {
+  const n = note("Old title");
+  const ref = note("ref", "[[Old title]] [[Old title|custom]]");
+  const post = create(author, {
+    title: "article",
+    contentJson: [{ type: "paragraph", content: "[[Old title]]" }],
+  });
+  modify(n.id, "edit", { version: 1, title: "New title" });
+  expect(adminPost(ref.id).contentJson[0].content).toBe(
+    "[[#" + n.publicId + "|New title]] [[#" + n.publicId + "|custom]]",
+  );
+  expect(adminPost(post.id).version).toBe(1);
+  expect(() =>
+    modify(ref.id, "edit", { version: 1, title: "stale" }),
+  ).toThrow();
+  expect(connections(ref.id).links[0].id).toBe(n.id);
 });
