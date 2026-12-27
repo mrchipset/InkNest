@@ -11,6 +11,7 @@ import {
   integer,
   uniqueIndex,
   index,
+  blob,
 } from "drizzle-orm/sqlite-core";
 export const users = sqliteTable(
   "users",
@@ -43,6 +44,57 @@ export const sessions = sqliteTable(
 export const publicIds = sqliteTable("public_ids", {
   id: integer().primaryKey({ autoIncrement: true }),
 });
+export const migrationRuns = sqliteTable("migration_runs", {
+  id: text().primaryKey(),
+  sourceId: text("source_id").notNull(),
+  startedAt: integer("started_at").notNull(),
+  finishedAt: integer("finished_at"),
+  status: text({
+    enum: ["running", "completed", "failed", "rolled_back"],
+  }).notNull(),
+  summary: text({ mode: "json" }).notNull(),
+});
+export const migrationMappings = sqliteTable(
+  "migration_mappings",
+  {
+    sourceId: text("source_id").notNull(),
+    kind: text().notNull(),
+    sourceKey: text("source_key").notNull(),
+    targetId: text("target_id").notNull(),
+    sourceHash: text("source_hash").notNull(),
+    targetHash: text("target_hash").notNull(),
+    legacyPath: text("legacy_path"),
+    runId: text("run_id")
+      .notNull()
+      .references(() => migrationRuns.id),
+  },
+  (t) => [
+    primaryKey({ columns: [t.sourceId, t.kind, t.sourceKey] }),
+    index("mapping_target").on(t.kind, t.targetId),
+    uniqueIndex("legacy_path").on(t.legacyPath),
+  ],
+);
+export const importedFiles = sqliteTable("imported_files", {
+  id: text().primaryKey(),
+  name: text().notNull(),
+  checksum: text().notNull(),
+  bytes: blob({ mode: "buffer" }).notNull(),
+});
+export const migrationChanges = sqliteTable(
+  "migration_changes",
+  {
+    runId: text("run_id")
+      .notNull()
+      .references(() => migrationRuns.id),
+    position: integer().notNull(),
+    kind: text().notNull(),
+    targetId: text("target_id").notNull(),
+    before: text({ mode: "json" }),
+    previousMapping: text("previous_mapping", { mode: "json" }),
+    owned: integer({ mode: "boolean" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.runId, t.position] })],
+);
 export const posts = sqliteTable(
   "posts",
   {

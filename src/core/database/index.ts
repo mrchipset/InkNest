@@ -31,6 +31,10 @@ export function check(sqlite: Database.Database) {
     "media",
     "media_variants",
     "media_references",
+    "migration_runs",
+    "migration_mappings",
+    "migration_changes",
+    "imported_files",
     "__drizzle_migrations",
   ])
     sqlite.prepare("SELECT 1 FROM " + name + " LIMIT 1").get();
