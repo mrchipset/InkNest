@@ -1,0 +1,17 @@
+**
+!Dockerfile
+!package.json
+!pnpm-lock.yaml
+!next.config.ts
+!tsconfig.json
+!src/
+!src/**
+!drizzle/
+!drizzle/**
+!scripts/
+!scripts/manage.ts
+!scripts/migrate-content.ts
+!LICENSE
+**/.env*
+**/*.sqlite*
+**/node_modules

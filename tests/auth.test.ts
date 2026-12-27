@@ -59,6 +59,9 @@ it("allows only one owner under concurrent setup, stores hashes and expires sess
 it("reapplies migrations safely and restores snapshot on separate connection", async () => {
   await maintain("db:migrate");
   const dir = path.join(root, "backups");
+  const before = readdirSync(dir);
+  await maintain("db:prepare");
+  expect(readdirSync(dir)).toEqual(before);
   const target = path.join(root, "restored.sqlite");
   copyFileSync(path.join(dir, readdirSync(dir)[0]), target);
   const restored = connect(target);

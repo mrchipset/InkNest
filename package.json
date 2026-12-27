@@ -1,6 +1,7 @@
 {
   "name": "personal-cms",
-  "version": "0.1.0",
+  "version": "0.4.5-beta",
+  "license": "MIT",
   "private": true,
   "packageManager": "pnpm@10.19.0",
   "engines": {
@@ -16,6 +17,7 @@
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --conditions=react-server scripts/manage.ts db:migrate",
+    "db:prepare": "tsx --conditions=react-server scripts/manage.ts db:prepare",
     "db:check": "tsx --conditions=react-server scripts/manage.ts db:check",
     "migration:inspect": "tsx --conditions=react-server scripts/migrate-content.ts inspect",
     "migration:import": "tsx --conditions=react-server scripts/migrate-content.ts import",
@@ -45,6 +47,7 @@
     "remark-rehype": "11.1.2",
     "server-only": "0.0.1",
     "sharp": "0.34",
+    "tsx": "4",
     "unified": "11.0.5",
     "zod": "4"
   },
@@ -58,7 +61,6 @@
     "eslint": "9",
     "eslint-config-next": "16.5.3",
     "prettier": "3",
-    "tsx": "4",
     "typescript": "5.9",
     "vitest": "4"
   },
