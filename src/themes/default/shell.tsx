@@ -1,0 +1,64 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import type { Settings } from "./manifest";
+import "./theme.css";
+export function Brand({ site }: { site: Settings }) {
+  return (
+    <Link className="ink-brand" prefetch={false} href="/">
+      <svg
+        viewBox="0 0 40 40"
+        width="38"
+        height="38"
+        aria-hidden="true"
+        fill="currentColor"
+      >
+        <path d="M2 9 18 17 36 3 28 23 20 27 14 36 15 24ZM3 20l10 6-1 6-9-5zm17 11 7-5 10-2-3 6-13 5z" />
+        <path d="m19 20 11-10-10 14z" fill="var(--paper)" />
+      </svg>
+      {site.name}
+    </Link>
+  );
+}
+export function Shell({
+  site,
+  active,
+  children,
+}: {
+  site: Settings;
+  active: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="ink" data-theme="ink">
+      <header className="ink-bar">
+        <div className="ink-wrap">
+          <Brand site={site} />
+          <nav aria-label="站点导航">
+            {site.menu.map(({ href, label }) => (
+              <Link
+                key={href}
+                prefetch={false}
+                href={href}
+                aria-current={active === href ? "page" : undefined}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <div className="ink-actions"></div>
+        </div>
+      </header>
+      {children}
+      <footer className="ink-foot">
+        <div className="ink-wrap">
+          <span>
+            © {new Date().getFullYear()} {site.name}
+          </span>
+          <Link href="/admin" prefetch={false}>
+            站点管理
+          </Link>
+        </div>
+      </footer>
+    </div>
+  );
+}

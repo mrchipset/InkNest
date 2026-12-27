@@ -1,0 +1,38 @@
+import { z } from "zod";
+export const manifest = {
+  id: "ink",
+  name: "墨色山川",
+  version: "1.0.0",
+  settings: z.strictObject({
+    name: z.string().trim().min(1).max(36),
+    title: z.string().trim().min(1).max(50),
+    description: z.string().trim().max(140),
+    logo: z.string().regex(/^$|^\/api\/v1\/media\/[a-f\d-]{36}\/file$/),
+    menu: z
+      .array(
+        z.strictObject({
+          label: z.string().trim().min(1).max(16),
+          href: z
+            .string()
+            .trim()
+            .max(300)
+            .regex(/^(?:\/(?![\/\\])|https:\/\/)[^\s\\]*$/),
+        }),
+      )
+      .min(1)
+      .max(8),
+  }),
+};
+export type Settings = z.infer<typeof manifest.settings>;
+export const defaults: Settings = {
+  name: "InkNest",
+  title: "墨巢手记",
+  description: "记录开发实践、技术探索与日常思考。",
+  logo: "",
+  menu: [
+    { label: "首页", href: "/" },
+    { label: "归档", href: "/archives" },
+    { label: "分类", href: "/categories" },
+    { label: "标签", href: "/tags" },
+  ],
+};
