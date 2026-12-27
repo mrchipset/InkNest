@@ -209,5 +209,166 @@ export async function checkEditor(
     );
     expect((await guest.get("/api/v1/media")).status()).toBe(401);
   });
-}
 
+  await test.step("italic Markdown markers follow the caret and stay out of saved content", async () => {
+    const text = (text: string, styles = {}) => ({
+      type: "text",
+      text,
+      styles,
+    });
+    const italic = { italic: true };
+    const result = await api.post("/api/v1/posts", {
+      headers,
+      data: {
+        title: "行内预览",
+        visibility: "public",
+        contentSchemaVersion: 2,
+        contentJson: [
+          {
+            type: "paragraph",
+            content: [
+              text("前文 "),
+              text("斜体", italic),
+              text("加粗", { ...italic, bold: true }),
+              text("文字", italic),
+              text(" 普通 "),
+              text("其他", italic),
+              text(" 后文"),
+            ],
+          },
+        ],
+      },
+    });
+    const post = (await result.json()).data;
+    const endpoint = "/api/v1/posts/" + post.id;
+    await page.goto("/admin/posts/" + post.id);
+    const marks = editor.locator(".md-inline");
+    await expect(editor).toContainText("斜体加粗文字");
+    await expect(marks).toHaveCount(0);
+    await editor.locator("strong").first().click();
+    await expect(editor).toContainText("*斜体**加粗**文字* 普通 其他");
+    await expect(marks).toHaveCount(4);
+    await page.keyboard.press("End");
+    await expect(marks).toHaveCount(0);
+    for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowLeft");
+    await expect(editor).toContainText("普通 *其他* 后文");
+    await title.focus();
+    await expect(marks).toHaveCount(0);
+    await expect(page.getByText("已保存 · v1")).toBeVisible();
+    await editor.focus();
+    await expect(marks).toHaveCount(2);
+    await page.keyboard.insertText("中");
+    await expect(editor).toContainText("*其中他*");
+    await expect(page.getByText("已保存 · v2")).toBeVisible({ timeout: 7000 });
+    const saved = (await (await api.get(endpoint)).json()).data;
+    expect(JSON.stringify(saved.contentJson)).not.toContain("*");
+    expect(saved.contentJson[0].content).toContainEqual(text("其中他", italic));
+    const preview = await (
+      await api.get("/admin/posts/" + post.id + "/preview")
+    ).text();
+    expect(preview).toContain("<em>其中他</em>");
+    expect(
+      (
+        await api.post(endpoint + "/publish", { headers, data: { version: 2 } })
+      ).ok(),
+    ).toBeTruthy();
+    expect(await (await guest.get(post.canonicalUrl)).text()).toContain(
+      "<em>其中他</em>",
+    );
+  });
+
+  await test.step("Markdown reveals only the focused style, block or table", async () => {
+    const text = (text: string, styles = {}) => ({
+      type: "text",
+      text,
+      styles,
+    });
+    const blocks = [
+      {
+        type: "paragraph",
+        content: [
+          text("粗体示例", { bold: true }),
+          text(" 与 "),
+          text("删掉文字", { strike: true }),
+          text(" 和 "),
+          text("划线文字", { underline: true }),
+          text(" 与 "),
+          text("hello", { code: true }),
+          text(" "),
+          {
+            type: "link",
+            href: "https://example.org/path",
+            content: [text("链接文字")],
+          },
+        ],
+      },
+      { type: "heading", props: { level: 2 }, content: "二级标题" },
+      { type: "bulletListItem", content: "列表项" },
+      { type: "numberedListItem", content: "第一项" },
+      { type: "numberedListItem", content: "第二项" },
+      { type: "checkListItem", props: { checked: true }, content: "已完成" },
+      { type: "quote", content: "引文" },
+      { type: "codeBlock", props: { language: "js" }, content: "const n = 1" },
+      {
+        type: "table",
+        content: {
+          type: "tableContent",
+          columnWidths: [null, null],
+          rows: [
+            { cells: [[text("名称")], [text("大小")]] },
+            { cells: [[text("图片", { bold: true })], [text("小图")]] },
+          ],
+        },
+      },
+      { type: "image", props: { url, caption: "样图" } },
+      { type: "divider" },
+      { type: "paragraph", content: "普通文字" },
+    ];
+    const response = await api.post("/api/v1/posts", {
+      headers,
+      data: { title: "全部格式", contentSchemaVersion: 2, contentJson: blocks },
+    });
+    expect(response.ok()).toBeTruthy();
+    const item = (await response.json()).data;
+    await page.goto("/admin/posts/" + item.id);
+    const marker = editor.locator(".md-block");
+    const checks = [
+      ["粗体示例", "**粗体示例**"],
+      ["删掉文字", "~~删掉文字~~"],
+      ["划线文字", "<u>划线文字</u>"],
+      ["hello", "`hello`"],
+      ["链接文字", "[链接文字](https://example.org/path)"],
+      ["二级标题", "## 二级标题"],
+      ["列表项", "- 列表项"],
+      ["第二项", "2. 第二项"],
+      ["已完成", "- [x] 已完成"],
+      ["引文", "> 引文"],
+      ["const n = 1", "```js\nconst n = 1\n```"],
+    ];
+    for (const [label, source] of checks) {
+      await editor
+        .getByText(label, { exact: true })
+        .first()
+        .click({ timeout: 3000 });
+      await expect(editor).toContainText(source, { timeout: 2000 });
+    }
+    await editor.getByText("小图", { exact: true }).click();
+    await expect(marker).toHaveText(
+      "| 名称 | 大小 |\n| --- | --- |\n| **图片** | 小图 |",
+    );
+    await page.keyboard.press("End");
+    await page.keyboard.insertText("片");
+    await expect(marker).toContainText("小图片");
+    await editor.locator("img").click();
+    await expect(marker).toHaveText("![样图](" + url + ")");
+    await editor.locator("hr").click();
+    await expect(marker).toHaveText("---");
+    await editor.getByText("普通文字", { exact: true }).click();
+    await expect(editor.locator(".md-marker")).toHaveCount(0);
+    await expect(page.getByText("已保存 · v2")).toBeVisible({ timeout: 7000 });
+    const doc = (await (await api.get("/api/v1/posts/" + item.id)).json()).data
+      .contentJson;
+    expect(JSON.stringify(doc)).not.toMatch(/\*\*|~~|\| --- |<u>|## /);
+    expect(JSON.stringify(doc)).toContain("小图片");
+  });
+}

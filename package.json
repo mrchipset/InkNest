@@ -31,7 +31,8 @@
     "zod": "4",
     "server-only": "0.0.1",
     "sharp": "0.34",
-    "@blocknote/core": "0.47"
+    "@blocknote/core": "0.47",
+    "@tiptap/pm": "3.35.3"
   },
   "devDependencies": {
     "typescript": "5.9",

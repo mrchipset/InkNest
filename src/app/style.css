@@ -487,3 +487,60 @@ main.book.preview {
 .slash-menu small {
   padding: 10px;
 }
+
+.composer .bn-editor .md-marker {
+  color: #397461;
+  font-family: ui-monospace, monospace;
+  font-style: normal;
+  font-weight: 400;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: none;
+  pointer-events: none;
+}
+.composer .bn-editor .md-fence {
+  color: inherit;
+  opacity: 0.72;
+}
+.composer .bn-editor pre.md-block {
+  padding: 10px 14px;
+  margin: 6px 0 10px;
+  background: #edf5f0;
+  border-left: 3px solid #70a18f;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre;
+  max-height: 15rem;
+  overflow: auto;
+  pointer-events: auto;
+  user-select: text;
+}
+.composer .bn-editor .md-source-italic {
+  font-style: normal;
+}
+.composer .bn-editor .md-source-bold {
+  font-weight: 400;
+}
+.composer .bn-editor :is(s, u, a):has(.md-source),
+.composer .bn-editor .md-source {
+  text-decoration: none;
+}
+.composer .bn-editor .md-source-link {
+  color: inherit;
+}
+.composer .bn-editor code:has(.md-source-code) {
+  background: none;
+  padding: 0;
+}
+.composer
+  .bn-editor
+  .md-active-block:is(
+    [data-content-type="bulletListItem"],
+    [data-content-type="numberedListItem"]
+  )::before {
+  display: none;
+}
+.composer .bn-editor .md-active-block blockquote {
+  border: 0;
+  padding-left: 0;
+}

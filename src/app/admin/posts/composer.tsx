@@ -3,6 +3,7 @@ import { BlockNoteEditor, type PartialBlock } from "@blocknote/core";
 import { zh } from "@blocknote/core/locales";
 import "@blocknote/core/style.css";
 import { useEffect, useRef, useState } from "react";
+import { markdownPreview } from "@/modules/editor/markdown-preview";
 import SlashMenu from "./slash-menu";
 import Library, { upload, formats, type Picture } from "../media/library";
 import { blocks, type ContentBlock } from "@/modules/editor/blocks";
@@ -29,6 +30,7 @@ export default function Composer({
   const [editor] = useState(() =>
     BlockNoteEditor.create({
       dictionary: zh,
+      extensions: [markdownPreview()],
       initialContent: initial.length ? (initial as PartialBlock[]) : undefined,
       domAttributes: {
         editor: {
@@ -114,6 +116,9 @@ export default function Composer({
     ["重做", () => editor.redo()],
     ["粗体", () => editor.toggleStyles({ bold: true })],
     ["斜体", () => editor.toggleStyles({ italic: true })],
+    ["删除线", () => editor.toggleStyles({ strike: true })],
+    ["下划线", () => editor.toggleStyles({ underline: true })],
+    ["行内代码", () => editor.toggleStyles({ code: true })],
     [
       "链接",
       () => {
