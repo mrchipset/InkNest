@@ -13,6 +13,7 @@ export default defineConfig({
   ],
   use: {
     baseURL,
+    screenshot: "only-on-failure",
     channel: existsSync("C:/Program Files/Google/Chrome/Application/chrome.exe")
       ? "chrome"
       : undefined,
