@@ -17,13 +17,24 @@ export default async function Posts({
   const input = await searchParams;
   const trash = input.scope === "trash";
   const query = paging.safeParse(input);
-  const { page, q } = query.success ? query.data : paging.parse({});
-  const { data, meta } = browse({ page, q }, trash ? "trash" : "admin");
+  const {
+    page,
+    q,
+    type = "",
+    visibility = "",
+    status = "",
+    sort,
+  } = query.success ? query.data : paging.parse({});
+  const filters = { q, type, visibility, status, sort };
+  const { data, meta } = browse(
+    { page, ...filters },
+    trash ? "trash" : "admin",
+  );
   const url = (n: number) =>
     "?" +
     new URLSearchParams({
       scope: trash ? "trash" : "admin",
-      q,
+      ...filters,
       page: String(n),
     });
   return (
@@ -43,7 +54,7 @@ export default async function Posts({
             </Link>
           )}
         </nav>
-        <form role="search">
+        <form role="search" key={JSON.stringify(filters)}>
           <input
             name="q"
             aria-label="搜索标题"
@@ -51,8 +62,39 @@ export default async function Posts({
             defaultValue={q}
           />
           {trash && <input type="hidden" name="scope" value="trash" />}
+          <nav className="filters">
+            {Object.entries({
+              type: { "": "所有类型", ...typeLabels },
+              status: { "": "所有状态", ...statusLabels },
+              visibility: { "": "所有可见性", ...visibilityLabels },
+              sort: { desc: "最近更新", asc: "最早更新" },
+            }).map(([name, options]) => (
+              <select
+                key={name}
+                name={name}
+                aria-label={Object.values(options)[0]}
+                defaultValue={filters[name as keyof typeof filters]}
+              >
+                {Object.entries(options).map(([key, label]) => (
+                  <option value={key} key={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            ))}
+            <button>筛选</button>
+            <Link href={trash ? "/admin/posts?scope=trash" : "/admin/posts"}>
+              重置
+            </Link>
+          </nav>
         </form>
-        {!data.length && <p>{q ? "没有匹配的内容" : "这里还没有内容。"}</p>}
+        {!data.length && (
+          <p>
+            {q || type || visibility || status
+              ? "没有匹配的内容"
+              : "这里还没有内容。"}
+          </p>
+        )}
         {data.map((p) => (
           <article key={p.id}>
             <div>

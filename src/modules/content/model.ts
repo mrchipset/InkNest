@@ -32,6 +32,11 @@ export const draft = fields.partial().extend({
   status: z.literal("draft").optional(),
 });
 export const paging = z.object({
+  type: z.enum(["", "post", "page", "note"]).optional(),
+  status: z
+    .enum(["", "draft", "published", "scheduled", "archived"])
+    .optional(),
+  visibility: z.enum(["", "public", "unlisted", "private"]).optional(),
   page: z.coerce.number().int().min(1).max(1000000).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(20),
   q: z.string().trim().max(100).default(""),

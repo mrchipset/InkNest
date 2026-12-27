@@ -352,6 +352,17 @@ body:has(.writing-focus) {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.filters select {
+  font: inherit;
+  padding: 8px;
+  border: 1px solid #94aca1;
+  border-radius: 8px;
+  max-width: 100%;
+}
+.desk .filters {
+  gap: 8px;
+  margin-top: 8px;
+}
 @media (max-width: 620px) {
   .pair {
     grid-template-columns: 1fr;

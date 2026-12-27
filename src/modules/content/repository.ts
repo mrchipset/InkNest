@@ -192,6 +192,9 @@ export function list(
         ? isNotNull(posts.deletedAt)
         : isNull(posts.deletedAt),
     q ? sql`instr(lower(${title}),lower(${q})) > 0` : undefined,
+    query.status ? eq(status, query.status) : undefined,
+    query.type ? eq(type, query.type) : undefined,
+    query.visibility ? eq(visibility, query.visibility) : undefined,
   );
   const total = db.select({ n: count() }).from(posts).where(where).get()!.n;
   const rows = db
