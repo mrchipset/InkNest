@@ -473,3 +473,86 @@
 .ink .code-sample .hljs-comment {
   color: var(--dim);
 }
+.ink-bar nav {
+  min-width: 0;
+}
+.ink-bar nav a {
+  white-space: normal;
+}
+.ink-brand {
+  min-width: 0;
+}
+.ink-actions {
+  flex: none;
+  gap: 5px;
+}
+.ink-prose .katex-display {
+  overflow: auto hidden;
+  padding: 6px 0;
+}
+.ink-prose .table-scroll {
+  overscroll-behavior-inline: contain;
+}
+.ink-prose :is(td, th) {
+  min-width: 6em;
+}
+@media (max-width: 900px) {
+  .ink-outline summary {
+    margin: 0;
+    padding: 10px 14px;
+    background: var(--soft);
+  }
+  .ink-outline a {
+    padding-block: 10px;
+  }
+  .ink main {
+    padding: 24px 0 48px;
+  }
+  .ink .reading {
+    min-width: 0;
+  }
+  .ink .ink-prose {
+    font-size: 16px;
+    line-height: 1.9;
+  }
+  .ink-prose :is(ol, ul) {
+    padding-left: 1.45em;
+  }
+  .ink .reading .nested {
+    padding-left: 12px;
+  }
+  .ink-entry h3 {
+    font-size: 20px;
+  }
+  .ink-month a {
+    gap: 14px;
+  }
+}
+@media (max-width: 780px) {
+  .ink-hero .ink-wrap {
+    padding-bottom: 142px;
+  }
+  .ink-art {
+    right: -55px;
+    width: min(120vw, 550px);
+  }
+  .ink-brand {
+    max-width: calc(100% - 94px);
+  }
+  .ink-bar nav {
+    gap: 4px 23px;
+  }
+  .ink-hero p {
+    font-size: 15px;
+  }
+  .ink-stats {
+    gap: 10px;
+    font-size: 13px;
+  }
+  .ink-stats a + a {
+    padding-left: 10px;
+  }
+  .ink .ink-pages a {
+    padding: 10px 0;
+  }
+}

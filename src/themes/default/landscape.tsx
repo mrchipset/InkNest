@@ -90,7 +90,7 @@ export function Landscape() {
             <use
               key={i}
               href="#pine"
-              transform={`translate(${1000 - x} ${229 - 0.22 * (300 - x)}) scale(${((0.1 + (i % 13) * 0.007) * (300 - x)) / 43}) translate(0 -45)`}
+              transform={`translate(${1000 - x} ${241 - 0.22 * (300 - x)}) scale(${((0.1 + (i % 13) * 0.007) * (300 - x)) / 43}) translate(0 -45)`}
             />
           );
         })}
@@ -99,7 +99,7 @@ export function Landscape() {
           <use
             key={x}
             href="#pine"
-            transform={`translate(${x} ${255 - i * 2}) scale(${0.5 + i * 0.22 + (i % 3) * 0.28}) translate(0 -45)`}
+            transform={`translate(${x} ${268 - i * 3}) scale(${0.5 + i * 0.22 + (i % 3) * 0.28}) translate(0 -45)`}
           />
         ))}
         <path d="M442 256q36 6 76-1l-11 7h-52ZM477 253v-44q-5 20-22 43ZM480 219v33h12Z" />

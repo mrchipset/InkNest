@@ -5,9 +5,15 @@ export function Outline({
 }: {
   items: { id: string; label: string; level: number }[];
 }) {
+  const panel = useRef<HTMLDetailsElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState("");
   useEffect(() => {
+    const desktop = window.matchMedia("(min-width:901px)");
+    function resizePanel() {
+      if (panel.current) panel.current.open = desktop.matches;
+    }
+    resizePanel();
     const headings = items.map((i) => document.getElementById(i.id));
     const article = document.querySelector(".ink .reading");
     if (!article) return;
@@ -34,12 +40,14 @@ export function Outline({
       setActive(current);
     }
     update();
+    desktop.addEventListener("change", resizePanel);
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     const observer = new ResizeObserver(update);
     observer.observe(article);
     return () => {
       observer.disconnect();
+      desktop.removeEventListener("change", resizePanel);
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
@@ -50,12 +58,19 @@ export function Outline({
       <div ref={bar} className="ink-progress" />
       {items.length > 0 && (
         <aside className="ink-outline">
-          <details open>
+          <details ref={panel} open>
             <summary>文章目录</summary>
             <nav aria-label="文章目录">
               {items.map((i) => (
                 <a
                   key={i.id}
+                  onClick={() => {
+                    if (
+                      panel.current &&
+                      window.matchMedia("(max-width:900px)").matches
+                    )
+                      panel.current.open = false;
+                  }}
                   style={{ paddingLeft: 12 + 12 * (i.level - min) }}
                   aria-current={i.id === active ? "location" : undefined}
                   href={"#" + i.id}
