@@ -1,3 +1,9 @@
+import * as knowledge from "@/modules/knowledge/service";
+import {
+  changeCollection,
+  publicCollections,
+  publicCollection,
+} from "@/modules/knowledge/collections";
 import { saveSite } from "@/modules/themes/site";
 import { NextRequest } from "next/server";
 import { z } from "zod";
@@ -18,6 +24,12 @@ async function route(
     const query = Object.fromEntries(req.nextUrl.searchParams);
     const { method } = req;
     if (area === "public" && method === "GET") {
+      if (key === "collections") {
+        if (!sub) return success(publicCollections());
+        const row = publicCollection(sub);
+        if (!row) throw content.missing();
+        return success(row);
+      }
       if (key === "posts") {
         if (!sub) {
           const result = content.browse(query, "public");
@@ -31,6 +43,37 @@ async function route(
       throw content.missing();
     }
     const session = requireSession(req.cookies.get("cms_session")?.value);
+    if (area === "collections") {
+      return success(
+        changeCollection(
+          method,
+          key,
+          sub,
+          ["POST", "PUT", "PATCH"].includes(method)
+            ? await body(req, 32768)
+            : undefined,
+        ),
+      );
+    }
+    if (area === "knowledge") {
+      if (method === "GET") {
+        if (key === "search" && !sub) return success(knowledge.lookup(query));
+        if (key === "unresolved" && !sub)
+          return success(knowledge.unresolved());
+        if (key === "graph" && !sub)
+          return success(knowledge.graph(query.rootId, query.depth));
+        if (
+          sub &&
+          (key === "links" || key === "backlinks" || key === "connections")
+        ) {
+          const data = knowledge.connections(sub);
+          return success(key === "connections" ? data : data[key]);
+        }
+      }
+      if (method === "POST" && key === "reindex" && !sub)
+        return success(knowledge.reindex());
+      throw content.missing();
+    }
     if (area === "appearance" && !key && method === "PATCH")
       return success(await saveSite(await body(req, 16384)));
     if ((area === "categories" || area === "tags") && !sub)
@@ -75,4 +118,10 @@ async function route(
     throw content.missing();
   });
 }
-export { route as GET, route as POST, route as PATCH, route as DELETE };
+export {
+  route as GET,
+  route as POST,
+  route as PATCH,
+  route as PUT,
+  route as DELETE,
+};

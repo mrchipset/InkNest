@@ -1,0 +1,148 @@
+import { expect, it, beforeAll, afterAll } from "vitest";
+import { mkdtempSync, rmSync } from "node:fs";
+import path from "node:path";
+import { tmpdir } from "node:os";
+import { database } from "@/core/database";
+import { maintain } from "@/core/database/maintenance";
+import { users } from "@/core/database/schema";
+import { create, modify } from "@/modules/content/service";
+import { catalog, search } from "@/modules/content/catalog";
+import {
+  connections,
+  lookup,
+  graph,
+  unresolved,
+  reindex,
+} from "@/modules/knowledge/service";
+import {
+  changeCollection,
+  publicCollection,
+  collection,
+} from "@/modules/knowledge/collections";
+import { publicHits } from "@/modules/knowledge/search";
+import { references } from "@/modules/knowledge/text";
+const root = mkdtempSync(path.join(tmpdir(), "knowledge-"));
+const author = crypto.randomUUID();
+beforeAll(async () => {
+  Object.assign(process.env, {
+    APP_URL: "https://example.org",
+    APP_SECRET: "d".repeat(64),
+    DATA_DIR: root,
+    DATABASE_URL: "file:" + path.join(root, "test.sqlite"),
+  });
+  await maintain("db:migrate");
+  database()
+    .insert(users)
+    .values({
+      id: author,
+      username: "tester",
+      displayName: "Test",
+      passwordHash: "fixture",
+      createdAt: 1,
+      updatedAt: 1,
+    })
+    .run();
+});
+afterAll(() => {
+  database().$client.close();
+  rmSync(root, { recursive: true, force: true });
+});
+const note = (title: string, body = "") =>
+  create(author, {
+    title,
+    type: "note",
+    contentJson: [{ type: "paragraph", content: body }],
+  });
+it("parses nested links across styles, ignoring code, escapes and explicit URLs", () => {
+  expect(
+    references([
+      { type: "codeBlock", content: "[[skip]]" },
+      {
+        type: "paragraph",
+        content: [
+          { type: "text", text: "[[no]]", styles: { code: true } },
+          { type: "text", text: "[[A", styles: { bold: true } },
+          { type: "text", text: "bc|caption]]", styles: {} },
+        ],
+        children: [
+          { type: "paragraph", content: "[[abc]] \\[[ignored]] [[二]]" },
+        ],
+      },
+    ]),
+  ).toEqual([
+    { key: "abc", label: "Abc" },
+    { key: "二", label: "二" },
+  ]);
+});
+it("resolves both directions after edits, ambiguity, renames, trash and restoration", () => {
+  const a = note("笔记 A", "[[笔记 B|别名]] [[missing]]");
+  expect(unresolved()).toHaveLength(2);
+  const b = note("笔记 B", "[[笔记 A]]");
+  expect(connections(b.id).backlinks.map((p) => p.id)).toEqual([a.id]);
+  expect(graph(a.id, 3).nodes).toHaveLength(2);
+  expect(() => graph(a.id, 4)).toThrow();
+  const duplicate = note("笔记 B");
+  expect(connections(a.id).links.find((l) => l.ambiguous)?.id).toBeNull();
+  modify(duplicate.id, "delete", { version: 1 });
+  modify(a.id, "edit", {
+    version: 1,
+    contentJson: [{ type: "paragraph", content: "[[#" + b.publicId + "]]" }],
+  });
+  modify(b.id, "edit", { version: 1, title: "Renamed" });
+  expect(connections(a.id).links[0].title).toBe("Renamed");
+  modify(b.id, "delete", { version: 2 });
+  expect(connections(a.id).links[0].id).toBeNull();
+  modify(b.id, "restore", { version: 3 });
+  expect(connections(a.id).links[0].id).toBe(b.id);
+  modify(a.id, "edit", { version: 2, contentJson: [] });
+  expect(connections(b.id).backlinks).toHaveLength(0);
+});
+it("isolates FTS by visibility, supports short Chinese searches and literal quotes", () => {
+  const p = create(author, {
+    title: "Example",
+    visibility: "public",
+    contentJson: [{ type: "paragraph", content: '单独检索 "test"' }],
+  });
+  note("secret", "单独检索");
+  expect(lookup({ q: "单独检索" }).total).toBe(2);
+  expect(lookup({ q: "单独" }).total).toBe(2);
+  expect(lookup({ q: '"test"' }).total).toBe(1);
+  expect(publicHits("单独检索").size).toBe(0);
+  modify(p.id, "publish", { version: 1 });
+  expect(search(catalog().rows, "单独").map((e) => e.id)).toEqual([p.id]);
+  expect(publicHits("单独检索").size).toBe(1);
+  modify(p.id, "edit", { version: 2, visibility: "unlisted" });
+  expect(publicHits("单独检索").size).toBe(0);
+  reindex();
+  expect(publicHits("单独").size).toBe(0);
+  expect(lookup({ q: "单独" }).total).toBe(2);
+});
+it("preserves member order and filters private members out of public collections", () => {
+  const c = changeCollection("POST", undefined, undefined, {
+    title: "Books",
+    slug: "books",
+    description: "",
+    isPublic: false,
+  }) as { id: string };
+  const a = note("Personal");
+  const b = create(author, { title: "Open", visibility: "public" });
+  modify(b.id, "publish", { version: 1 });
+  changeCollection("PUT", c.id, "posts", { postIds: [b.id, a.id] });
+  expect(collection(c.id).entries.map((e) => e.id)).toEqual([b.id, a.id]);
+  expect(publicCollection("books")).toBeUndefined();
+  changeCollection("PATCH", c.id, undefined, {
+    title: "Books",
+    slug: "books",
+    description: "",
+    isPublic: true,
+  });
+  expect(publicCollection("books")?.entries).toEqual([
+    { publicId: b.publicId, title: "Open" },
+  ]);
+  expect(() =>
+    changeCollection("PUT", c.id, "posts", { postIds: [crypto.randomUUID()] }),
+  ).toThrow();
+  expect(collection(c.id).entries).toHaveLength(2);
+  changeCollection("DELETE", c.id);
+  expect(publicCollection("books")).toBeUndefined();
+});
