@@ -39,7 +39,7 @@ One `posts` model supports post/page/note. Status and visibility are separate. C
 Validate authentication, size, actual MIME and decoded format. Generate opaque storage key. Write original and variants atomically. Store relative key in DB. Resolve paths under DATA_DIR and reject traversal. Check references before deletion.
 
 ## 7. Knowledge
-Parse wikilinks after content updates, resolve targets and rebuild `knowledge_links`. Backlinks are reverse lookups. Bound graph response by root and depth. FTS5 public/private query paths must be separated.
+SQLite triggers refresh the wiki references, normalized target names and separate FTS5 indexes in the same transaction as a post change. Every connection that writes posts must call `registerKnowledge` to install `ink_document` and `ink_key`. Backlinks use the live resolution view, so creating or renaming a target updates the results without rewriting the source. The owner graph is limited to depth 3, 32 nodes and 80 edges. Public search only uses `public_fts`. Public collection members also pass the public listing filter.
 
 ## 8. AI
 Provider adapter with text generation and optional embeddings. AI optional. Explicit user action required for private-content transmission. Output must be previewed and accepted. V1 Q&A uses FTS with source citations; no vector DB.

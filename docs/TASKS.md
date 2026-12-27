@@ -101,13 +101,13 @@ Acceptance: public listings exclude private, unlisted and unpublished entries. N
 Acceptance: a clean host can build and start the project from the source archive.
 
 ## M5 — Knowledge
-- [ ] Private note type.
-- [ ] Wikilink parser/resolver.
-- [ ] Outgoing links/backlinks.
-- [ ] Unresolved links.
-- [ ] FTS5 and separated public/private search.
-- [ ] Knowledge search.
-- [ ] Bounded graph and collections.
+- [x] Private note type.
+- [x] Wikilink parser/resolver.
+- [x] Outgoing links/backlinks.
+- [x] Unresolved links.
+- [x] FTS5 and separated public/private search.
+- [x] Knowledge search.
+- [x] Bounded graph and collections.
 Acceptance: private data never leaks; backlinks update after edits.
 
 ## M6 — AI

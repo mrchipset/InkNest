@@ -15,9 +15,9 @@ UUID TEXT primary keys except integer event sequence IDs. Store UTC Unix millise
 - `media(id, original_name, storage_key UNIQUE, mime_type, size_bytes, width, height, alt_text, caption, checksum_sha256, created_at, updated_at, deleted_at)`
 - `media_variants(id, media_id FK, variant_name, storage_key UNIQUE, mime_type, size_bytes, width, height, UNIQUE(media_id, variant_name))`
 - `media_references(id, media_id FK, post_id FK, block_id, reference_type)`
-- `collections(id, title, slug UNIQUE, description, cover_media_id FK, is_public, sort_order, created_at, updated_at)`
+- `collections(id, title, slug UNIQUE, description, is_public, created_at, updated_at)`
 - `collection_posts(collection_id FK, post_id FK, sort_order, composite PK)`
-- `knowledge_links(id, source_post_id FK, target_post_id FK nullable, target_slug, link_text, link_type, is_resolved, created_at)`
+- `knowledge_links(source_id FK, target_key, label, composite PK)` and `knowledge_names(name, post_id FK, composite PK)`. The `resolved_links` view returns a target only for a unique match.
 - `settings(key PK, value_json, updated_at)`
 - `ai_providers(id, name, provider_type, base_url, model, api_key_ciphertext, enabled, config_json, created_at, updated_at)`
 - `ai_tasks(id, task_type, provider_id FK, model, status, input_hash, result_json, error_code, created_at, completed_at)`
@@ -26,7 +26,7 @@ UUID TEXT primary keys except integer event sequence IDs. Store UTC Unix millise
 - `migration_jobs(id, source_type, source_fingerprint, status, report_json, started_at, completed_at, created_at)`
 - `legacy_mappings(id, source_type, source_table, source_id, target_type, target_id, legacy_url, created_at, UNIQUE(source_type, source_table, source_id))`
 - `system_logs(id INTEGER PK, level, module, message, context_json, created_at)`
-- FTS5 virtual table for title, excerpt and body with `post_id` unindexed.
+- `knowledge_fts` and `public_fts` use SQLite FTS5 trigram tokenization for title, excerpt and body, with `public_id` as rowid. Short queries use a literal substring scan of the appropriate index.
 
 ## 3. Public ID strategy
 `public_id` is the canonical route identity, distinct from internal UUID `id` and editable `slug`.

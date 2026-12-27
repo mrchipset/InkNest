@@ -54,7 +54,7 @@ CRUD `/categories`, `/tags`, `/collections`; PUT `/collections/:id/posts` replac
 GET `/media`; POST `/media/upload`; GET/PATCH/DELETE `/media/:id`; GET `/media/:id/references`; GET `/media/:id/file`. Owner-only upload, actual file type validation, size/pixel limits, never accept filesystem paths.
 
 ## Knowledge
-GET `/knowledge/backlinks/:postId`; GET `/knowledge/links/:postId`; GET `/knowledge/graph?rootId=...&depth=...`; GET `/knowledge/search`; POST `/knowledge/reindex`. Graph depth max 3 in V1. Private nodes only in authenticated admin APIs.
+All knowledge routes require the owner session. GET `/knowledge/links/:postId`, `/knowledge/backlinks/:postId` or `/knowledge/connections/:postId` retrieves saved references by UUID. GET `/knowledge/unresolved` returns up to 100 missing or ambiguous references. GET `/knowledge/graph?rootId=...&depth=...` accepts depths 1–3 with a 32-node, 80-edge cap. GET `/knowledge/search?q=...&type=note&page=1` supports optional filters and 20 results per page. POST `/knowledge/reindex` rebuilds both indexes and links. PUT `/collections/:id/posts` accepts `{"postIds":["…"]}` in display order. Public GET `/public/collections/:slug` omits non-public members.
 
 ## AI
 Provider CRUD under `/ai/providers`; POST `/ai/summary`, `/ai/title-suggestions`, `/ai/tag-suggestions`, `/ai/rewrite`, `/ai/translate`, `/ai/ask`; GET `/ai/tasks/:id`; POST `/ai/tasks/:id/cancel`. Owner-only, rate-limited, explicit content selection. AI output requires explicit accept action. Q&A returns source IDs/excerpts.

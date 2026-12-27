@@ -11,7 +11,7 @@ English · [简体中文](./README_zh.md)
 
 InkNest is a self-hosted CMS for one person. Write public posts, publish standalone pages, and keep private notes in the same editor. Your content lives in SQLite and your images stay on your own disk.
 
-**Migration beta · M0–M4.5.** The interface is in Simplified Chinese. The [Typecho migration CLI](docs/MIGRATION.zh.md) supports SQLite snapshots, dry runs, incremental imports, verification and rollback. New entries default to private drafts.
+**Development branch · M5.** The interface is in Simplified Chinese. The [Typecho migration CLI](docs/MIGRATION.zh.md) supports SQLite snapshots, dry runs, incremental imports, verification and rollback. New entries default to private drafts.
 
 ![InkNest homepage with sample articles](docs/images/home.png)
 
@@ -22,6 +22,10 @@ InkNest is a self-hosted CMS for one person. Write public posts, publish standal
 - **Choose who can read.** Posts and pages can be public, unlisted, or private. Anyone with an unlisted link can read it. Notes are always private.
 - **Keep links stable.** A post at `/archives/1/` keeps its address when you change its title or slug.
 - **Manage images.** Paste a screenshot or drop an image into the editor. InkNest creates WebP previews and prevents deletion while a post or revision still references the file.
+
+## Knowledge base
+
+After migrating the database, open `/admin/knowledge`. Write `[[Title]]`, `[[slug|label]]` or `[[#42]]` in the editor. Saved references appear alongside backlinks. Create missing notes, explore up to three levels of connections and organize ordered collections. Public collections at `/collections` include only published public posts. Admin and public search use separate SQLite FTS5 indexes.
 
 ## Public site
 
