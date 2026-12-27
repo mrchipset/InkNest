@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { cache } from "react";
-import { notFound } from "next/navigation";
+import { notFound,permanentRedirect } from "next/navigation";
+import {legacyTarget} from "@/modules/content/repository";
+import {numberId,pathFor} from "@/modules/content/model";
 import { readPublic } from "@/modules/content/service";
 import { Reader } from "../../reader";
 export const dynamic = "force-dynamic";
@@ -20,8 +22,14 @@ export async function generateMetadata({ params }: Props) {
   };
 }
 export default async function Article({ params }: Props) {
-  const row = lookup((await params).publicId);
-  if (!row) notFound();
+  const {publicId}=await params;
+  const row = lookup(publicId);
+  if (!row) {
+    const id=numberId.safeParse(publicId);
+    const target=id.success&&legacyTarget(pathFor(id.data));
+    if(target)permanentRedirect(pathFor(target));
+    notFound();
+  }
   return (
     <main className="book">
       <header>

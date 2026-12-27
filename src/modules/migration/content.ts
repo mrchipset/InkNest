@@ -21,6 +21,22 @@ export function content(
   if (!owner)
     throw Error("Initialize the InkNest administrator before importing");
   const base = new URL(plan.source.site + "/");
+  if (
+    plan.source.postPattern !== "/archives/[cid:digital]/" ||
+    plan.source.pagePattern !== "/[slug].html" ||
+    base.pathname !== "/"
+  )
+    throw Error(
+      "Unsupported Typecho permalink layout. Inspect the source before importing.",
+    );
+  const reserved = new Set(
+    plan.db
+      .select({ id: posts.publicId })
+      .from(posts)
+      .all()
+      .map((p) => p.id),
+  );
+  const aliases = new Set<string>();
   const routes = new Map<string, string>();
   for (const e of plan.source.entries) {
     const legacy = e.type === "page" ? "/" + e.slug + ".html" : pathFor(e.cid);
@@ -105,7 +121,17 @@ export function content(
       contentJson,
       contentSchemaVersion: 2,
     };
-    const legacy = type === "post" ? pathFor(cid) : "/" + slug + ".html";
+    let legacy: string | null =
+      type === "post" ? pathFor(cid) : "/" + slug + ".html";
+    if (type === "post" && publicId !== cid && reserved.has(cid)) {
+      warn("Existing InkNest URL retained; use " + pathFor(publicId));
+      legacy = null;
+    }
+    if (legacy) {
+      if (aliases.has(legacy))
+        plan.errors.push("Duplicate legacy path " + legacy);
+      aliases.add(legacy);
+    }
     plan.add(
       "post",
       cid,

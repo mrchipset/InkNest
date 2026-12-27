@@ -17,6 +17,7 @@ import { revisions, refs } from "@/core/database/schema";
 import { database } from "@/core/database";
 import {
   posts,
+  migrationMappings,
   publicIds,
   categories,
   tags,
@@ -163,6 +164,31 @@ export function published(id: number) {
     .from(posts)
     .where(and(visible(true), eq(posts.publicId, id)))
     .get();
+}
+export function legacyTarget(path: string) {
+  const db = database();
+  const match = /^\/archives\/(\d+)\/$/.exec(path);
+  if (
+    match &&
+    db
+      .select({ id: posts.id })
+      .from(posts)
+      .where(eq(posts.publicId, Number(match[1])))
+      .get()
+  )
+    return;
+  return db
+    .select({ id: posts.publicId })
+    .from(migrationMappings)
+    .innerJoin(posts, eq(posts.id, migrationMappings.targetId))
+    .where(
+      and(
+        eq(migrationMappings.kind, "post"),
+        eq(migrationMappings.legacyPath, path),
+        visible(true),
+      ),
+    )
+    .get()?.id;
 }
 export function list(
   query: z.infer<typeof paging>,
