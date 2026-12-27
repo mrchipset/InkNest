@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+import { Mode } from "./mode";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Settings } from "./manifest";
@@ -19,7 +21,7 @@ export function Brand({ site }: { site: Settings }) {
     </Link>
   );
 }
-export function Shell({
+export async function Shell({
   site,
   active,
   children,
@@ -46,6 +48,7 @@ export function Shell({
             ))}
           </nav>
           <div className="ink-actions">
+            <Mode initial={(await cookies()).get("ink_mode")?.value} />
             <Link href="/search" aria-label="搜索文章" className="ink-icon">
               <svg
                 width="21"
