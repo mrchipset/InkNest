@@ -1,3 +1,6 @@
+import pathTools from "node:path";
+import { readFile, mkdir, writeFile } from "node:fs/promises";
+import { unzipSync, strFromU8 } from "fflate";
 import { checkEditor } from "./editor";
 import {
   expect,
@@ -144,6 +147,7 @@ export async function checkContent(
     for (const endpoint of [
       "knowledge/search",
       "knowledge/unresolved",
+      "knowledge/tree",
       "knowledge/graph",
       "collections",
     ]) {
@@ -218,6 +222,69 @@ export async function checkContent(
     expect(
       (await guest.get("/api/v1/public/collections/demo-set")).status(),
     ).toBe(404);
+  });
+  await test.step("complete wiki references and exchange private Markdown", async () => {
+    await page.goto("/admin/posts/new?note=");
+    const editor = page.getByLabel("正文", { exact: true });
+    await editor.click();
+    await page.keyboard.insertText("[[测试知识目标");
+    await expect(page.getByRole("listbox", { name: "笔记链接" })).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(editor).toContainText(/\[\[#\d+\|测试知识目标\]\]/);
+    await page.getByLabel("标题", { exact: true }).fill("补全笔记");
+    await page.getByRole("button", { name: "保存草稿" }).click();
+    await expect(page.locator(".kb-links")).toContainText("测试知识目标");
+    await page.goto("/admin/knowledge?view=transfer");
+    await page.getByLabel("批量选择 Markdown 文件").setInputFiles(
+      ["Alpha", "Beta"].map((name) => ({
+        name: name + ".md",
+        mimeType: "text/markdown",
+        buffer: Buffer.from(name === "Alpha" ? "[[Beta|参考]]" : "测试正文"),
+      })),
+    );
+    await expect(page.getByRole("status")).toContainText("已导入 2 篇", {
+      timeout: 15000,
+    });
+    const vault = test.info().outputPath("Vault");
+    for (const [sub, file, body] of [
+      ["Books", "Reading.md", "[[../Notes/Private.md|原文]]"],
+      ["Notes", "Private.md", "Vault 目录测试"],
+      [".obsidian", "Hidden.md", "不导入配置"],
+    ]) {
+      await mkdir(pathTools.join(vault, sub), { recursive: true });
+      await writeFile(pathTools.join(vault, sub, file), body);
+    }
+    await page.bringToFront();
+    await page.getByLabel("导入 Obsidian Vault 目录").setInputFiles(vault);
+    await expect(page.getByText(/将导入 2 篇私密笔记/)).toBeVisible();
+    await page.getByRole("button", { name: "确认导入目录" }).click();
+    await expect(page.getByRole("status")).toContainText(
+      "已导入 2 篇，跳过 0 篇",
+      { timeout: 15000 },
+    );
+    const download = page.waitForEvent("download");
+    await page.getByText("导出全部笔记 ZIP").click();
+    const zip = unzipSync(await readFile(await (await download).path()));
+    expect(strFromU8(zip["Books/Reading.md"])).toContain(
+      "[[Notes/Private|原文]]",
+    );
+    expect(Object.keys(zip).some((s) => s.includes("Hidden"))).toBe(false);
+    expect(strFromU8(zip["Alpha.md"])).toContain("[[Beta|参考]]");
+    expect(strFromU8(zip["补全笔记.md"])).toContain("测试知识目标");
+    await page.getByRole("link", { name: "全局图谱" }).click();
+    await expect(page.locator(".kb-map ol")).toContainText("Alpha");
+    await page.getByRole("link", { name: "笔记目录" }).click();
+    await expect(page.locator(".kb-folder").first()).toContainText("Beta");
+    const source = page.locator(".kb-row").filter({ hasText: "Beta" });
+    const target = page.locator("summary").filter({ hasText: "Books" });
+    await source.dragTo(target);
+    await expect(page.getByRole("status")).toHaveText("目录已更新");
+    await page.reload();
+    await expect(
+      page.locator(".kb-folder").filter({
+        has: page.locator(":scope > summary", { hasText: "Books" }),
+      }),
+    ).toContainText("Beta");
   });
   await page.goto("/admin");
 }

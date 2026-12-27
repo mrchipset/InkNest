@@ -6,7 +6,7 @@ test("owner authentication, publication, permalink stability and private access"
   request,
   baseURL,
 }) => {
-  test.setTimeout(120000);
+  test.setTimeout(180000);
   const prefix = "/api/v1/auth/";
   const headers = { origin: baseURL!, "x-cms-request": "1" };
   const username = "owner",
