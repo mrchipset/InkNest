@@ -27,10 +27,12 @@ function safe(value: string) {
 }
 export default function Transfer() {
   const router = useRouter();
+  const [pending, review] = useState<File[]>([]);
   const [busy, set] = useState(false),
     [status, say] = useState(""),
     [errors, report] = useState<string[]>([]);
   async function run(task: () => Promise<void>) {
+    review([]);
     set(true);
     report([]);
     say("准备中…");
@@ -185,21 +187,27 @@ export default function Transfer() {
           onChange={(e) => {
             const files = Array.from(e.target.files ?? []).filter(eligible);
             e.target.value = "";
+            review(files);
+            report([]);
+            say("");
             if (!files.length) {
               say("目录中没有可导入的 Markdown 文件");
               return;
             }
-            if (
-              confirm(
-                "将 " +
-                  files.length +
-                  " 篇 Markdown 导入为私密笔记？不导入隐藏目录、附件或插件配置。",
-              )
-            )
-              void run(() => load(files));
           }}
         />
       </label>
+      {pending.length > 0 && (
+        <div className="kb-query">
+          <p>
+            将导入 {pending.length} 篇私密笔记。已排除隐藏目录、附件和插件配置。
+          </p>
+          <button onClick={() => void run(() => load(pending))}>
+            确认导入目录
+          </button>
+          <button onClick={() => review([])}>取消导入</button>
+        </div>
+      )}
       <small>保留子目录。YAML 属性以代码块保留，章节链接定位到笔记。</small>
       <button onClick={() => void run(download)}>导出全部笔记 ZIP</button>
       <p role="status">{status}</p>
