@@ -286,6 +286,26 @@ footer {
 .composer:focus-within {
   outline: 2px solid #54967f;
 }
+dialog {
+  border: 1px solid #bfd2ca;
+  border-radius: 12px;
+  max-width: 94vw;
+  color: inherit;
+}
+dialog::backdrop {
+  background: #10291f66;
+}
+.source-dialog {
+  width: 900px;
+}
+.editor .source-dialog textarea {
+  height: 55vh;
+  font:
+    15px/1.7 ui-monospace,
+    monospace;
+  margin-bottom: 16px;
+  tab-size: 2;
+}
 .editor .outline {
   display: grid;
   gap: 2px;

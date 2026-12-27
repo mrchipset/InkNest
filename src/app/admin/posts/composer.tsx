@@ -25,6 +25,16 @@ export default function Composer({
 }: Props) {
   const imageInput = useRef<HTMLInputElement>(null);
   const host = useRef<HTMLDivElement>(null);
+  const sourceDialog = useRef<HTMLDialogElement>(null);
+  const original = useRef("");
+  const [source, setSource] = useState("");
+  const [sourceError, setSourceError] = useState("");
+  useEffect(() => {
+    if (source === original.current) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [source]);
   const [progress, setProgress] = useState<number | null>(null);
   const [problem, setProblem] = useState("");
   const [library, setLibrary] = useState(false);
@@ -103,9 +113,32 @@ export default function Composer({
       setProblem((e as Error).message);
     }
   }
-  function download() {
+  function closeSource() {
+    setSource(original.current);
+    sourceDialog.current?.close();
+  }
+  function applySource() {
+    try {
+      if (source !== original.current) {
+        if (source.length > 1000000) throw Error("Markdown 过大");
+        const parsed = editor.tryParseMarkdownToBlocks(
+          preserveCalloutLines(source),
+        );
+        if (!blocks.safeParse(parsed).success)
+          throw Error("含不支持的格式或外部图片，原稿已保留");
+        editor.replaceBlocks(
+          editor.document,
+          parsed.length ? parsed : [{ type: "paragraph" }],
+        );
+      }
+      closeSource();
+    } catch (e) {
+      setSourceError((e as Error).message);
+    }
+  }
+  function download(text = editor.blocksToMarkdownLossy()) {
     const url = URL.createObjectURL(
-      new Blob([editor.blocksToMarkdownLossy()], {
+      new Blob([text], {
         type: "text/markdown;charset=utf-8",
       }),
     );
@@ -271,10 +304,57 @@ export default function Composer({
             }}
           />
         </label>
-        <button type="button" onClick={download}>
+        <button
+          type="button"
+          onClick={() => {
+            original.current = editor.blocksToMarkdownLossy();
+            setSource(original.current);
+            setSourceError("");
+            sourceDialog.current?.showModal();
+          }}
+        >
+          Markdown 源码
+        </button>
+        <button type="button" onClick={() => download()}>
           导出 Markdown
         </button>
       </nav>
+      <dialog
+        ref={sourceDialog}
+        className="source-dialog"
+        aria-label="Markdown 源码"
+        onCancel={(e) => {
+          e.preventDefault();
+          if (source === original.current || confirm("丢弃源码修改？"))
+            closeSource();
+        }}
+      >
+        <strong>Markdown 源码</strong>
+        <p>
+          源码修改不会自动保存。应用后将重新解析全文，颜色、折叠列表、图片尺寸和合并单元格等格式可能丢失，可撤销。
+        </p>
+        <textarea
+          spellCheck={false}
+          aria-label="编辑 Markdown 源码"
+          value={source}
+          onChange={(e) => setSource(e.target.value)}
+        />
+        {sourceError && <p role="alert">{sourceError}</p>}
+        <nav>
+          <button type="button" onClick={applySource}>
+            应用并返回实时预览
+          </button>
+          <button type="button" onClick={() => download(source)}>
+            下载源码
+          </button>
+          <button
+            type="button"
+            onClick={() => sourceDialog.current?.requestClose()}
+          >
+            取消
+          </button>
+        </nav>
+      </dialog>
       {library && <Library choose={picture} />}
       {outline && <Outline editor={editor} />}
       {progress !== null && (
