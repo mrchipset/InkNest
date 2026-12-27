@@ -1,6 +1,7 @@
 "use client";
 import type { BlockNoteEditor } from "@blocknote/core";
 import { callouts } from "@/modules/editor/callouts";
+import { diagrams } from "@/modules/editor/diagram";
 import {
   SuggestionMenu,
   filterSuggestionItems,
@@ -95,6 +96,27 @@ function Options({
     aliases: ["media", "图片", "library"],
     onItemClick: library,
   });
+  for (const { language, title, aliases, example } of diagrams) {
+    commands.push({
+      key: "code_block",
+      title,
+      aliases: [language, ...aliases],
+      onItemClick: () => {
+        const { block } = editor.getTextCursorPosition();
+        const code = {
+          type: "codeBlock" as const,
+          props: { language },
+          content: example,
+        };
+        const target =
+          block.type === "paragraph" && !block.content.length
+            ? editor.updateBlock(block, code)
+            : editor.insertBlocks([code], block, "after")[0];
+        editor.setTextCursorPosition(target, "end");
+        editor.focus();
+      },
+    });
+  }
   for (const [type, label, , , ...aliases] of callouts) {
     commands.push({
       key: "quote",

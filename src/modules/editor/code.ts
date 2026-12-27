@@ -1,4 +1,5 @@
 import { common, createLowlight } from "lowlight";
+import { diagrams, renderDiagram } from "./diagram";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { Decoration, type EditorView } from "@tiptap/pm/view";
 const highlighter = createLowlight(common);
@@ -45,6 +46,7 @@ function controls(
   select.setAttribute("aria-label", "代码语言");
   for (const lang of new Set([
     "text",
+    ...diagrams.map((d) => d.language),
     ...highlighter.listLanguages().sort(),
     language,
   ]))
@@ -81,7 +83,27 @@ function controls(
 }
 export function codeDecorations(node: PMNode, pos: number) {
   const language = node.attrs.language || "text";
+  let cancel: (() => void) | undefined;
   return [
+    ...(diagrams.some((d) => d.language === language)
+      ? [
+          Decoration.widget(
+            pos + node.nodeSize - 1,
+            () => {
+              const el = document.createElement("span");
+              el.className = "diagram";
+              cancel = renderDiagram(el, language, node.textContent);
+              return el;
+            },
+            {
+              key: "preview:" + language + ":" + node.textContent,
+              side: 3,
+              ignoreSelection: true,
+              destroy: () => cancel?.(),
+            },
+          ),
+        ]
+      : []),
     Decoration.widget(
       pos + 1,
       (view, getPos) => controls(view, getPos, language),

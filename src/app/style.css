@@ -450,6 +450,17 @@ dialog::backdrop {
   margin: 1.5rem 0;
   text-align: center;
 }
+.diagram {
+  display: block;
+  overflow: auto;
+  padding: 12px;
+  max-width: 100%;
+  white-space: pre-wrap;
+  background: white;
+  color: #193730;
+  border-radius: 6px;
+  margin: 10px 0;
+}
 .reading .zoom-image {
   padding: 0;
   background: none;

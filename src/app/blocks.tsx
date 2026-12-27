@@ -1,6 +1,8 @@
 import type { ContentBlock, Inline } from "@/modules/editor/blocks";
 import { splitCallout } from "@/modules/editor/callouts";
 import ImageZoom from "./image-zoom";
+import Diagram from "./diagram";
+import { diagrams } from "@/modules/editor/diagram";
 import { createElement, type ReactNode } from "react";
 function renderText(item: Extract<Inline[number], { type: "text" }>) {
   let text: ReactNode = item.text;
@@ -60,6 +62,21 @@ function body(b: ContentBlock) {
       return <blockquote>{text}</blockquote>;
     }
     case "codeBlock":
+      if (p?.language && diagrams.some((d) => d.language === p.language)) {
+        const source =
+          typeof c === "string"
+            ? c
+            : Array.isArray(c)
+              ? c
+                  .map((t) =>
+                    t.type === "text"
+                      ? t.text
+                      : t.content.map((i) => i.text).join(""),
+                  )
+                  .join("")
+              : "";
+        return <Diagram language={p.language} source={source} />;
+      }
       return (
         <pre>
           <code>{text}</code>
