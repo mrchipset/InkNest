@@ -32,7 +32,7 @@ export async function backup(db: Database.Database) {
 export async function commit(plan: Plan, version: unknown) {
   const { sqlite, db, source } = plan;
   const runId = randomUUID();
-  const report = { ...plan.report(), runId, backup: await backup(sqlite) };
+  const report = { runId, backup: await backup(sqlite), ...plan.report() };
   const created: string[] = [];
   db.insert(migrationRuns)
     .values({

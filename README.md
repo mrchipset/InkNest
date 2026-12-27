@@ -6,7 +6,7 @@ English · [简体中文](./README_zh.md)
 
 InkNest is a self-hosted CMS for one person. Write public posts, publish standalone pages, and keep private notes in the same editor. Your content lives in SQLite and your images stay on your own disk.
 
-**Alpha · M0–M3 complete.** The interface is currently in Simplified Chinese. Typecho import is the next milestone.
+**Migration beta · M0–M4.** The interface is in Simplified Chinese. The [Typecho migration CLI](docs/MIGRATION.zh.md) supports SQLite snapshots, dry runs, incremental imports, verification and rollback. New entries default to private drafts.
 
 ## What you can do
 

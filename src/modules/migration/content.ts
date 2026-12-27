@@ -1,10 +1,13 @@
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
+import { flatten, imageId } from "../editor/blocks";
 import {
   users,
   posts,
   postCategories,
   postTags,
   publicIds,
+  migrationMappings,
+  refs,
 } from "@/core/database/schema";
 import { syncImages } from "../media/repository";
 import { draft, pathFor } from "../content/model";
@@ -37,6 +40,14 @@ export function content(
       .map((p) => p.id),
   );
   const aliases = new Set<string>();
+  const mapped = new Map(
+    plan.db
+      .select()
+      .from(migrationMappings)
+      .all()
+      .filter((m) => m.legacyPath)
+      .map((m) => [m.legacyPath, m.targetId]),
+  );
   const routes = new Map<string, string>();
   for (const e of plan.source.entries) {
     const legacy = e.type === "page" ? "/" + e.slug + ".html" : pathFor(e.cid);
@@ -78,6 +89,20 @@ export function content(
       return link.href;
     }
     const contentJson = convert(entry.body, resolve, warn);
+    if (plan.options.action === "verify") {
+      const expected = flatten(contentJson)
+        .flatMap((b) => imageId(b.props?.url) ?? [])
+        .sort();
+      const actual = plan.db
+        .select({ mediaId: refs.mediaId })
+        .from(refs)
+        .where(and(eq(refs.postId, id), isNull(refs.revisionId)))
+        .all()
+        .map((r) => r.mediaId)
+        .sort();
+      if (expected.join(",") !== actual.join(","))
+        plan.errors.push("Image reference mismatch: " + cid);
+    }
     const prev = plan.previous("post", cid);
     const old = prev
       ? plan.db.select().from(posts).where(eq(posts.id, id)).get()
@@ -128,7 +153,10 @@ export function content(
       legacy = null;
     }
     if (legacy) {
-      if (aliases.has(legacy))
+      if (
+        aliases.has(legacy) ||
+        (mapped.has(legacy) && mapped.get(legacy) !== id)
+      )
         plan.errors.push("Duplicate legacy path " + legacy);
       aliases.add(legacy);
     }

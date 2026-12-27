@@ -1,6 +1,7 @@
 import { browse } from "@/modules/content/service";
 import { pathFor } from "@/modules/content/model";
 import { z } from "zod";
+import Link from "next/link";
 export const dynamic = "force-dynamic";
 export default async function Home({
   searchParams,
@@ -19,9 +20,9 @@ export default async function Home({
     <main className="book">
       <header>
         <b aria-hidden="true">P</b>Personal CMS
-        <a className="end" href="/admin">
+        <Link className="end" href="/admin" prefetch={false}>
           管理
-        </a>
+        </Link>
       </header>
       <h1>文章</h1>
       {!data.length && <p>暂无公开文章。</p>}

@@ -109,6 +109,20 @@ export function readTypecho(directory: string): Source {
         's:4:"' + name + '";a:\\d+:\\{s:3:"url";s:\\d+:"([^"]+)"',
       ).exec(routing)?.[1] ?? fallback;
     const result: Source = {
+      tablePrefix: p,
+      authors: names.includes(p + "users")
+        ? z
+            .array(z.object({ uid: id, name: z.string() }))
+            .parse(
+              db
+                .prepare(
+                  "SELECT uid,coalesce(screenName,name,'') AS name FROM " +
+                    p +
+                    "users",
+                )
+                .all(),
+            )
+        : [],
       id: cfg.sourceId ?? "typecho:" + url.host + url.pathname,
       site,
       uploads: inside(root, cfg.uploads),

@@ -63,15 +63,16 @@ Acceptance: write, paste image, autosave, preview and publish without broken med
 - [x] Show keyboard shortcuts in the editor.
 
 ## M4 — Typecho migration
-- [ ] Inspect Typecho SQLite prefix and permalink config.
-- [ ] Read-only source adapter.
-- [ ] Map contents, categories, tags and relations.
-- [ ] Map comments if in scope.
-- [ ] Preserve user metadata; do not blindly reuse password hashes.
-- [ ] Copy attachments and rewrite references.
-- [ ] Preserve numeric cid as public ID where possible.
-- [ ] Preserve exact legacy URL; dry-run and report.
-- [ ] Idempotent import and redirects only for changed paths.
+- [x] Inspect Typecho SQLite prefix and permalink config.
+- [x] Read-only source adapter.
+- [x] Map contents, categories, tags and relations.
+- [x] Report excluded comments. Comment storage is outside this release.
+- [x] Record author IDs and display names without importing credentials.
+- [x] Copy supported attachments and rewrite references.
+- [x] Preserve numeric cid as public ID where possible.
+- [x] Preserve legacy URLs where available and report collisions in dry runs.
+- [x] Idempotent import and redirects only for changed paths.
+- [x] Verify mappings and rehearse rollback on a separate database.
 Acceptance: source untouched; sampled old URLs resolve exactly; counts and unresolved items reported.
 
 ## M5 — Knowledge

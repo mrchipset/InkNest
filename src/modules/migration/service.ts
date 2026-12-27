@@ -8,6 +8,7 @@ import { attachments } from "./attachments";
 import { content } from "./content";
 import { commit } from "./commit";
 import { rollback } from "./rollback";
+import { check } from "@/core/database";
 export async function run(options: Options): Promise<Report> {
   if (options.action === "rollback")
     return rollback(options.run!, options["dry-run"]);
@@ -15,6 +16,9 @@ export async function run(options: Options): Promise<Report> {
     const s = readTypecho(options.source!);
     return {
       sourceId: s.id,
+      tablePrefix: s.tablePrefix,
+      categories: s.terms.filter((t) => t.kind === "category").length,
+      tags: s.terms.filter((t) => t.kind === "tag").length,
       site: s.site,
       postPattern: s.postPattern,
       pagePattern: s.pagePattern,
@@ -37,6 +41,15 @@ export async function run(options: Options): Promise<Report> {
     });
     try {
       db.pragma("foreign_keys=ON");
+      if (
+        !db
+          .prepare(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='migration_runs'",
+          )
+          .get()
+      )
+        throw Error("Run pnpm db:migrate first");
+      if (options.action === "verify") check(db);
       const version = db.pragma("data_version", { simple: true });
       const plan = new Plan(db, readTypecho(options.source), options);
       const terms = taxonomy(plan);

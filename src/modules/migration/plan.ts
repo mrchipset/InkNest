@@ -202,6 +202,10 @@ export class Plan {
       publicIds: Object.fromEntries(
         [...this.ids].map(([k, v]) => [k, v.publicId]),
       ),
+      authors: this.source.authors,
+      authorIds: Object.fromEntries(
+        this.source.entries.map((e) => [e.cid, e.authorId]),
+      ),
     };
   }
 }

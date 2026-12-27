@@ -19,6 +19,8 @@ export const options = z
   );
 export type Options = z.infer<typeof options>;
 export type Source = {
+  tablePrefix: string;
+  authors: { uid: number; name: string }[];
   id: string;
   site: string;
   uploads: string;

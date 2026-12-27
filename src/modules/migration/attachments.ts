@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { statSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { config } from "@/core/config";
+import { eq } from "drizzle-orm";
 import { media, variants, importedFiles } from "@/core/database/schema";
 import { mediaURL } from "../editor/blocks";
 import { decode } from "../media/service";
@@ -59,9 +60,21 @@ export async function attachments(plan: Plan) {
       const id = prev?.targetId ?? match?.id ?? randomUUID();
       if (match) {
         const dir = inside(root, "uploads/" + id);
+        const sizes = plan.db
+          .select()
+          .from(variants)
+          .where(eq(variants.mediaId, id))
+          .all();
         if (
           hash(readFileSync(inside(dir, "original"))) !== checksum ||
-          !["display", "thumb"].every((k) => statSync(inside(dir, k)).size > 0)
+          !["display", "thumb"].every((k) =>
+            sizes.some(
+              (s) =>
+                s.name === k &&
+                s.storageKey === id + "/" + k &&
+                statSync(inside(dir, k)).size === s.sizeBytes,
+            ),
+          )
         )
           plan.errors.push("Damaged media: " + a.cid);
         plan.add("image", a.cid, id, src, () => {}, false);
