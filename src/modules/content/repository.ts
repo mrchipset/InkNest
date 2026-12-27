@@ -216,7 +216,7 @@ export function list(
       ? visible(false)
       : scope === "trash"
         ? isNotNull(posts.deletedAt)
-        : isNull(posts.deletedAt),
+        : and(isNull(posts.deletedAt), inArray(type, ["page", "post"])),
     q ? sql`instr(lower(${title}),lower(${q})) > 0` : undefined,
     query.status ? eq(status, query.status) : undefined,
     query.type ? eq(type, query.type) : undefined,
@@ -339,6 +339,7 @@ export function publishDue() {
   const db = database();
   const due = and(
     eq(posts.status, "scheduled"),
+    inArray(posts.type, ["page", "post"]),
     isNull(posts.deletedAt),
     lte(posts.scheduledAt, Date.now()),
   );

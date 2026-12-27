@@ -1,9 +1,5 @@
 import * as knowledge from "@/modules/knowledge/service";
-import {
-  changeCollection,
-  publicCollections,
-  publicCollection,
-} from "@/modules/knowledge/collections";
+import { changeCollection } from "@/modules/knowledge/collections";
 import { saveSite } from "@/modules/themes/site";
 import { NextRequest } from "next/server";
 import { z } from "zod";
@@ -24,12 +20,6 @@ async function route(
     const query = Object.fromEntries(req.nextUrl.searchParams);
     const { method } = req;
     if (area === "public" && method === "GET") {
-      if (key === "collections") {
-        if (!sub) return success(publicCollections());
-        const row = publicCollection(sub);
-        if (!row) throw content.missing();
-        return success(row);
-      }
       if (key === "posts") {
         if (!sub) {
           const result = content.browse(query, "public");

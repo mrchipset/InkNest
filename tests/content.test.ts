@@ -106,9 +106,15 @@ it("prevents private notes and private taxonomy from leaking", () => {
     title: "secret",
     tagIds: [tag.id],
   });
-  cms.modify(p.id, "publish", { version: 1 });
+  expect(() => cms.modify(p.id, "publish", { version: 1 })).toThrow(/不能发布/);
   expect(() =>
-    cms.modify(p.id, "edit", { version: 2, visibility: "unlisted" }),
+    cms.modify(p.id, "schedule", {
+      version: 1,
+      scheduledAt: Date.now() + 60000,
+    }),
+  ).toThrow(/不能发布/);
+  expect(() =>
+    cms.modify(p.id, "edit", { version: 1, visibility: "unlisted" }),
   ).toThrow();
   expect(cms.readPublic(String(p.publicId))).toBeUndefined();
   expect(cms.browse({ q: "secret" }, "public").data).toHaveLength(0);

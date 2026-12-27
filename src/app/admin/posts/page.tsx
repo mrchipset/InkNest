@@ -64,7 +64,10 @@ export default async function Posts({
           {trash && <input type="hidden" name="scope" value="trash" />}
           <nav className="filters">
             {Object.entries({
-              type: { "": "所有类型", ...typeLabels },
+              type: {
+                "": "所有类型",
+                ...(trash ? typeLabels : { post: "文章", page: "页面" }),
+              },
               status: { "": "所有状态", ...statusLabels },
               visibility: { "": "所有可见性", ...visibilityLabels },
               sort: { desc: "最近更新", asc: "最早更新" },

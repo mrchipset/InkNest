@@ -219,8 +219,8 @@ function Workspace({
       contentSchemaVersion: 2,
       categoryIds: data.getAll("categories"),
       tagIds: data.getAll("tags"),
-      seoTitle: data.get("seoTitle"),
-      seoDescription: data.get("seoDescription"),
+      seoTitle: data.get("seoTitle") ?? "",
+      seoDescription: data.get("seoDescription") ?? "",
     };
   }, [type]);
   const save = useCallback(async () => {
@@ -338,7 +338,12 @@ function Workspace({
         { version: post.version },
       );
       if (remove)
-        window.location.assign(new URL("/admin/posts", window.location.origin));
+        window.location.assign(
+          new URL(
+            type === "note" ? "/admin/knowledge" : "/admin/posts",
+            window.location.origin,
+          ),
+        );
       else location.reload();
     } catch (e) {
       setError((e as Error).message);
@@ -393,15 +398,17 @@ function Workspace({
               内容类型
               <select
                 name="kind"
-                disabled={!!post || saving}
+                disabled={!!post || saving || type === "note"}
                 value={type}
                 onChange={(e) => setType(e.target.value as typeof type)}
               >
-                {Object.entries(typeLabels).map(([key, value]) => (
-                  <option key={key} value={key}>
-                    {value}
-                  </option>
-                ))}
+                {Object.entries(typeLabels)
+                  .filter(([k]) => type === "note" || k !== "note")
+                  .map(([key, value]) => (
+                    <option key={key} value={key}>
+                      {value}
+                    </option>
+                  ))}
               </select>
             </label>
             <label>
@@ -469,25 +476,27 @@ function Workspace({
               selected={initial?.tagIds ?? []}
             />
           </div>
-          <details>
-            <summary>搜索引擎信息</summary>
-            <label>
-              SEO 标题
-              <input
-                name="seoTitle"
-                maxLength={200}
-                defaultValue={initial?.seoTitle}
-              />
-            </label>
-            <label>
-              SEO 描述
-              <input
-                name="seoDescription"
-                maxLength={500}
-                defaultValue={initial?.seoDescription}
-              />
-            </label>
-          </details>
+          {type !== "note" && (
+            <details>
+              <summary>搜索引擎信息</summary>
+              <label>
+                SEO 标题
+                <input
+                  name="seoTitle"
+                  maxLength={200}
+                  defaultValue={initial?.seoTitle}
+                />
+              </label>
+              <label>
+                SEO 描述
+                <input
+                  name="seoDescription"
+                  maxLength={500}
+                  defaultValue={initial?.seoDescription}
+                />
+              </label>
+            </details>
+          )}
           {post?.status === "published" && <p>保存后立即更新已发布内容。</p>}
           <small role="status" className="save-state">
             {conflict
@@ -514,19 +523,21 @@ function Workspace({
             </button>
             {post && (
               <>
-                <button
-                  type="button"
-                  disabled={blocked || dirty}
-                  onClick={() =>
-                    act(post.status === "published" ? "unpublish" : "publish")
-                  }
-                >
-                  {post.status === "published"
-                    ? "撤回草稿"
-                    : post.visibility === "private"
-                      ? "发布（仅自己可见）"
-                      : "发布"}
-                </button>
+                {type !== "note" && (
+                  <button
+                    type="button"
+                    disabled={blocked || dirty}
+                    onClick={() =>
+                      act(post.status === "published" ? "unpublish" : "publish")
+                    }
+                  >
+                    {post.status === "published"
+                      ? "撤回草稿"
+                      : post.visibility === "private"
+                        ? "发布（仅自己可见）"
+                        : "发布"}
+                  </button>
+                )}
                 <button
                   type="button"
                   className="danger end"

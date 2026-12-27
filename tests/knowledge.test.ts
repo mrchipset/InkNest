@@ -15,11 +15,7 @@ import {
   reindex,
   wikiTargets,
 } from "@/modules/knowledge/service";
-import {
-  changeCollection,
-  publicCollection,
-  collection,
-} from "@/modules/knowledge/collections";
+import { changeCollection, collection } from "@/modules/knowledge/collections";
 import { publicHits } from "@/modules/knowledge/search";
 import { references } from "@/modules/knowledge/text";
 const root = mkdtempSync(path.join(tmpdir(), "knowledge-"));
@@ -118,7 +114,7 @@ it("isolates FTS by visibility, supports short Chinese searches and literal quot
   expect(publicHits("单独").size).toBe(0);
   expect(lookup({ q: "单独" }).total).toBe(2);
 });
-it("preserves member order and filters private members out of public collections", () => {
+it("preserves member order and rejects public collections", () => {
   const c = changeCollection("POST", undefined, undefined, {
     title: "Books",
     slug: "books",
@@ -130,22 +126,20 @@ it("preserves member order and filters private members out of public collections
   modify(b.id, "publish", { version: 1 });
   changeCollection("PUT", c.id, "posts", { postIds: [b.id, a.id] });
   expect(collection(c.id).entries.map((e) => e.id)).toEqual([b.id, a.id]);
-  expect(publicCollection("books")).toBeUndefined();
-  changeCollection("PATCH", c.id, undefined, {
-    title: "Books",
-    slug: "books",
-    description: "",
-    isPublic: true,
-  });
-  expect(publicCollection("books")?.entries).toEqual([
-    { publicId: b.publicId, title: "Open" },
-  ]);
+  expect(() =>
+    changeCollection("PATCH", c.id, undefined, {
+      title: "Books",
+      slug: "books",
+      description: "",
+      isPublic: true,
+    }),
+  ).toThrow();
   expect(() =>
     changeCollection("PUT", c.id, "posts", { postIds: [crypto.randomUUID()] }),
   ).toThrow();
   expect(collection(c.id).entries).toHaveLength(2);
   changeCollection("DELETE", c.id);
-  expect(publicCollection("books")).toBeUndefined();
+  expect(() => collection(c.id)).toThrow();
 });
 it("only turns a public reference into a link while the target is public", () => {
   const a = note("source-note", "[[guide|阅读]]");

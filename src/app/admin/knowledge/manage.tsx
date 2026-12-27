@@ -77,7 +77,6 @@ export function CollectionEditor({
               title: data.get("title"),
               slug: data.get("slug"),
               description: data.get("description"),
-              isPublic: data.has("isPublic"),
             });
             if (initial) {
               router.refresh();
@@ -119,28 +118,12 @@ export function CollectionEditor({
             defaultValue={initial?.description}
           />
         </label>
-        <label>
-          <input
-            type="checkbox"
-            name="isPublic"
-            defaultChecked={initial?.isPublic}
-          />{" "}
-          公开集合名称、简介和已发布的公开文章
-        </label>
+        <small>仅登录后可见</small>
         <button>{initial ? "保存集合设置" : "创建集合"}</button>
       </form>
       {initial && (
         <>
           <nav>
-            {initial.isPublic && (
-              <a
-                href={"/collections?slug=" + encodeURIComponent(initial.slug)}
-                target="_blank"
-                rel="noreferrer"
-              >
-                查看公开集合 ↗
-              </a>
-            )}
             <button
               className="danger end"
               onClick={() => {

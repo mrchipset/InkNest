@@ -59,6 +59,7 @@ export default async function Knowledge({
     <main className="desk kb">
       <header>
         <h1>知识库</h1>
+        <small>仅登录可见 · 笔记不可发布</small>
         <Link className="action end" href="/admin/posts/new?note=">
           ＋ 新建私密笔记
         </Link>
@@ -159,7 +160,7 @@ export default async function Knowledge({
                   href={"?view=collections&collection=" + c.id}
                   aria-current={c.id === cid ? "page" : undefined}
                 >
-                  {c.title} · {c.isPublic ? "公开" : "私密"}
+                  {c.title} · 私密
                 </Link>
               ))}
             </nav>

@@ -43,6 +43,13 @@
       "when": 1798383588276,
       "tag": "0005_collections",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798385129195,
+      "tag": "0006_private_notes",
+      "breakpoints": true
     }
   ]
 }

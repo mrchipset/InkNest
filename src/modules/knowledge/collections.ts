@@ -9,12 +9,12 @@ import {
 } from "@/core/database/schema";
 import { Failure } from "@/core/http";
 import { slug } from "../content/model";
-import { missing, publishDue, visible } from "../content/repository";
+import { missing } from "../content/repository";
 const fields = z.strictObject({
   title: z.string().trim().min(1).max(80),
   slug: slug.refine(Boolean),
   description: z.string().trim().max(500),
-  isPublic: z.boolean(),
+  isPublic: z.literal(false).default(false),
 });
 export function listCollections() {
   return database()
@@ -22,40 +22,6 @@ export function listCollections() {
     .from(collections)
     .orderBy(desc(collections.updatedAt))
     .all();
-}
-export function publicCollections() {
-  return database()
-    .select({
-      title: collections.title,
-      description: collections.description,
-      slug: collections.slug,
-    })
-    .from(collections)
-    .where(eq(collections.isPublic, true))
-    .orderBy(desc(collections.updatedAt))
-    .all();
-}
-export function publicCollection(name: string) {
-  publishDue();
-  const row = database()
-    .select()
-    .from(collections)
-    .where(and(eq(collections.slug, name), eq(collections.isPublic, true)))
-    .get();
-  if (!row) return;
-  const entries = database()
-    .select({ title: posts.title, publicId: posts.publicId })
-    .from(members)
-    .innerJoin(posts, eq(posts.id, members.postId))
-    .where(and(eq(members.collectionId, row.id), visible(false)))
-    .orderBy(asc(members.sortOrder))
-    .all();
-  return {
-    title: row.title,
-    description: row.description,
-    slug: row.slug,
-    entries,
-  };
 }
 export function collection(id: string) {
   const row = database()

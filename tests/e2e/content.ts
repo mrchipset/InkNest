@@ -123,8 +123,10 @@ export async function checkContent(
           data: { version },
         })
       ).status(),
-    ).toBe(200);
+    ).toBe(422);
     for (const url of [
+      "/collections",
+      "/api/v1/public/collections",
       "/archives/" + publicId + "/",
       "/api/v1/public/posts/" + publicId,
       "/",
@@ -179,6 +181,7 @@ export async function checkContent(
       .fill("仅供内部回顾的读书卡片");
     await page.getByRole("button", { name: "保存草稿" }).click();
     await expect(page.locator(".kb-links")).toContainText("知识来源");
+    await expect(page.getByRole("button", { name: /发布/ })).toHaveCount(0);
     await page.getByText("查看关系图").click();
     await expect(page.locator(".kb-map svg a")).toHaveCount(2);
     await page.goto("/admin/posts/" + id + "/preview");

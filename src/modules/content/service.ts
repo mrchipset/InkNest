@@ -91,6 +91,8 @@ export function modify(id: string, action: string, input: unknown) {
     readable(row.contentJson, row.contentSchemaVersion).unsupported
   )
     throw unsupported();
+  if (row.type === "note" && ["publish", "schedule"].includes(action))
+    throw new Failure(422, "PRIVATE_NOTE", "知识库笔记不能发布或定时发布");
   if (action === "edit") {
     const { version: v, categoryIds, tagIds, ...changes } = edit.parse(input);
     validateBlocks(changes.contentJson, changes.contentSchemaVersion);
