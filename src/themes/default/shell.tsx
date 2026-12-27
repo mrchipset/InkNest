@@ -45,7 +45,21 @@ export function Shell({
               </Link>
             ))}
           </nav>
-          <div className="ink-actions"></div>
+          <div className="ink-actions">
+            <Link href="/search" aria-label="搜索文章" className="ink-icon">
+              <svg
+                width="21"
+                height="21"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <circle cx="10" cy="10" r="7" />
+                <path d="M15 15l6 6" />
+              </svg>
+            </Link>
+          </div>
         </div>
       </header>
       {children}

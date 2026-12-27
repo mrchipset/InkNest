@@ -12,10 +12,23 @@ import { visible, publishDue } from "./repository";
 import { blocks, flatten, type ContentBlock } from "../editor/blocks";
 import { z } from "zod";
 
-export function plain(b: ContentBlock) {
+export function plain(b: ContentBlock): string {
   const c = b.content;
   if (typeof c === "string") return c;
-  if (!Array.isArray(c)) return "";
+  if (!c) return b.props?.caption ?? "";
+  if (!Array.isArray(c))
+    return c.rows
+      .map((row) =>
+        row.cells
+          .map((cell) =>
+            plain({
+              type: "paragraph",
+              content: Array.isArray(cell) ? cell : cell.content,
+            }),
+          )
+          .join(" "),
+      )
+      .join(" ");
   return c
     .map((i) =>
       i.type === "text" ? i.text : i.content.map((s) => s.text).join(""),
@@ -136,4 +149,28 @@ export function paginate(entries: Entry[], input: unknown) {
     ];
   });
   return { rows, page, pages, total };
+}
+export function search(entries: Entry[], query: string) {
+  const needle = query.toLowerCase();
+  const hits = new Set<string>();
+  const records = database()
+    .select({
+      id: posts.id,
+      title: posts.title,
+      excerpt: posts.excerpt,
+      body: posts.contentJson,
+    })
+    .from(posts)
+    .where(visible(false))
+    .all();
+  for (const record of records) {
+    if (
+      [record.title, record.excerpt].some((s) =>
+        s.toLowerCase().includes(needle),
+      ) ||
+      flatten(record.body).some((b) => plain(b).toLowerCase().includes(needle))
+    )
+      hits.add(record.id);
+  }
+  return entries.filter((e) => hits.has(e.id));
 }
