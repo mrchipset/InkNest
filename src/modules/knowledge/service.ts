@@ -105,12 +105,12 @@ export function connections(id: string) {
   const post = item(id);
   return { post, links: outgoing(id), backlinks: incoming(id) };
 }
-export function unresolved() {
+export function unresolved(notesOnly = false) {
   return db()
     .prepare(
       `SELECT l.label,p.title,p.id,p.public_id AS publicId,
  (SELECT count(*)>1 FROM knowledge_names n WHERE n.name=l.target_key) AS ambiguous
- FROM resolved_links l JOIN posts p ON p.id=l.source_id WHERE l.target_id IS NULL ORDER BY p.updated_at DESC,l.label LIMIT 100`,
+ FROM resolved_links l JOIN posts p ON p.id=l.source_id WHERE l.target_id IS NULL ${notesOnly ? "AND p.type='note'" : ""} ORDER BY p.updated_at DESC,l.label ${notesOnly ? "" : "LIMIT 100"}`,
     )
     .all() as {
     id: string;
@@ -207,4 +207,12 @@ export function globalGraph() {
     )
     .all() as { source: string; target: string }[];
   return { nodes, edges };
+}
+export function auditNotes() {
+  const { nodes, edges } = globalGraph();
+  const linked = new Set(edges.flatMap((e) => [e.source, e.target]));
+  return {
+    isolated: nodes.filter((n) => !linked.has(n.id)),
+    broken: unresolved(true),
+  };
 }

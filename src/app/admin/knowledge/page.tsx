@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { guard } from "../access";
 import {
+  auditNotes,
   lookup,
   connections,
   graph,
@@ -27,7 +28,9 @@ const query = z.object({
   page: z.coerce.number().int().min(1).max(100000).catch(1),
   depth: z.coerce.number().int().min(1).max(3).catch(1),
   rootId: z.uuid().optional(),
-  view: z.enum(["all", "missing", "collections", "atlas", "tree"]).catch("all"),
+  view: z
+    .enum(["all", "missing", "collections", "atlas", "tree", "audit"])
+    .catch("all"),
   collection: z.uuid().optional(),
 });
 export default async function Knowledge({
@@ -44,6 +47,7 @@ export default async function Knowledge({
     ["all", "全部内容", "/admin/knowledge"],
     ["tree", "笔记目录", "?view=tree"],
     ["atlas", "全局图谱", "?view=atlas"],
+    ["audit", "笔记检查", "?view=audit"],
     ["missing", "未解析链接", "?view=missing"],
     ["collections", "集合", "?view=collections"],
   ];
@@ -59,7 +63,8 @@ export default async function Knowledge({
   }
   const current = selected();
   const results = active === "all" ? lookup({ q, type, page }) : null;
-  const pending = active === "missing" ? unresolved() : [];
+  const report = active === "audit" ? auditNotes() : null;
+  const pending = report?.broken ?? (active === "missing" ? unresolved() : []);
   const sets = active === "collections" ? listCollections() : [];
   if (cid && !sets.some((c) => c.id === cid)) notFound();
   return (
@@ -142,10 +147,27 @@ export default async function Knowledge({
             <ConnectionsPanel data={current} />
           </>
         )}
-        {active === "missing" && (
+        {report && (
           <>
-            <h2>未解析链接</h2>
-            <p>显示最近更新的 100 条。创建目标笔记后，链接会自动关联。</p>
+            <h2>孤立笔记 · {report.isolated.length}</h2>
+            <p>没有与其他私密笔记建立有效双向链接的笔记，自引用不计入。</p>
+            {report.isolated.map((n) => (
+              <div className="kb-row" key={n.id}>
+                <Link href={"/admin/posts/" + n.id}>
+                  {n.title} · #{n.publicId}
+                </Link>
+              </div>
+            ))}
+          </>
+        )}
+        {(active === "missing" || report) && (
+          <>
+            <h2>未解析链接 · {pending.length}</h2>
+            {report ? (
+              <p>检查所有私密笔记中的缺失目标和重名引用。</p>
+            ) : (
+              <p>显示最近更新的 100 条。创建目标笔记后，链接会自动关联。</p>
+            )}
             {pending.map((p) => (
               <div className="kb-row" key={p.id + p.label}>
                 <div>

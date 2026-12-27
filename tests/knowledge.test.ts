@@ -9,6 +9,7 @@ import { users } from "@/core/database/schema";
 import { create, modify, adminPost } from "@/modules/content/service";
 import { catalog, search } from "@/modules/content/catalog";
 import {
+  auditNotes,
   globalGraph,
   connections,
   lookup,
@@ -201,4 +202,11 @@ it("moves notes and rejects cycles, duplicate paths and non-empty deletion", () 
   expect(() => organize({ action: "remove", id: b })).toThrow();
   organize({ action: "place", id: n.id, parentId: null });
   organize({ action: "remove", id: b });
+});
+it("reports self-only and dangling notes until another note connects", () => {
+  const n = note("only-self", "[[only-self]] [[not-yet]]");
+  expect(auditNotes().isolated.some((p) => p.id === n.id)).toBe(true);
+  expect(auditNotes().broken.some((p) => p.id === n.id)).toBe(true);
+  note("not-yet");
+  expect(auditNotes().isolated.some((p) => p.id === n.id)).toBe(false);
 });
