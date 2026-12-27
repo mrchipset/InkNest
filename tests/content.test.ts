@@ -1,3 +1,9 @@
+import {
+  dateLabel,
+  catalog,
+  search,
+  paginate,
+} from "@/modules/content/catalog";
 import { it, expect, beforeAll, afterAll, vi } from "vitest";
 import { mkdtempSync, rmSync } from "node:fs";
 import path from "node:path";
@@ -107,6 +113,8 @@ it("prevents private notes and private taxonomy from leaking", () => {
   expect(cms.readPublic(String(p.publicId))).toBeUndefined();
   expect(cms.browse({ q: "secret" }, "public").data).toHaveLength(0);
   expect(cms.terms("tags", true)).toHaveLength(0);
+  expect(catalog().tags).toHaveLength(0);
+  expect(search(catalog().rows, "secret")).toHaveLength(0);
 });
 it("limits unlisted and page content to direct reads", () => {
   for (const data of [
@@ -117,6 +125,7 @@ it("limits unlisted and page content to direct reads", () => {
     cms.modify(p.id, "publish", { version: 1 });
     expect(cms.readPublic(String(p.publicId))?.id).toBe(p.id);
     expect(cms.browse({ q: "direct" }, "public").data).toHaveLength(0);
+    expect(search(catalog().rows, "direct")).toHaveLength(0);
   }
 });
 it("rejects category cycles and rolls back invalid relation writes", () => {
@@ -158,5 +167,37 @@ it("does not expose a scheduled post early", () => {
     expect(cms.readPublic(String(p.publicId))?.publishedAt).toBe(scheduledAt);
   } finally {
     vi.useRealTimers();
+  }
+});
+it("searches visible text across inline formatting and paginates without changing excerpts", () => {
+  const p = cms.create(author, {
+    title: "catalog-example",
+    contentSchemaVersion: 2,
+    visibility: "public",
+    contentJson: [
+      {
+        type: "paragraph",
+        content: [
+          { type: "text", text: "墨巢", styles: {} },
+          { type: "text", text: "TEST", styles: { italic: true } },
+        ],
+      },
+    ],
+  });
+  cms.modify(p.id, "publish", { version: 1 });
+  const hits = search(catalog().rows, "巢test");
+  expect(hits.map((e) => e.id)).toEqual([p.id]);
+  expect(paginate(hits, "-1")).toMatchObject({
+    page: 1,
+    rows: [{ blurb: "墨巢TEST" }],
+  });
+  expect(cms.adminPost(p.id).excerpt).toBe("");
+});
+it("uses the configured site timezone at month boundaries", () => {
+  vi.stubEnv("SITE_TIMEZONE", "Asia/Shanghai");
+  try {
+    expect(dateLabel(Date.parse("2026-02-28T20:00:00Z"))).toBe("2026-03-01");
+  } finally {
+    vi.unstubAllEnvs();
   }
 });

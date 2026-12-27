@@ -1,5 +1,6 @@
 import "server-only";
 import { and, desc, eq, inArray } from "drizzle-orm";
+import { config } from "@/core/config";
 import { database } from "@/core/database";
 import {
   posts,
@@ -45,8 +46,20 @@ export function readingMinutes(rows: ContentBlock[]) {
     ),
   );
 }
-export function dateLabel(time: number) {
-  return new Date(time).toISOString().slice(0, 10);
+export function dateLabel(time: number, formatter = siteDates()) {
+  return formatter.format(time);
+}
+function siteDates() {
+  return new Intl.DateTimeFormat("sv-SE", {
+    timeZone: config().SITE_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+}
+function supportedBody(record: { schema: number; body: ContentBlock[] }) {
+  if (record.schema !== 1 && record.schema !== 2) return [];
+  return blocks.safeParse(record.body).data ?? [];
 }
 export type Topic = { slug: string; name: string; count: number };
 export function catalog() {
@@ -63,9 +76,10 @@ export function catalog() {
     .where(visible(false))
     .orderBy(desc(posts.publishedAt), desc(posts.publicId))
     .all();
+  const dates = siteDates();
   const rows = entries.map((e) => ({
     ...e,
-    date: dateLabel(e.when!),
+    date: dateLabel(e.when!, dates),
     categories: [] as Topic[],
     tags: [] as Topic[],
   }));
@@ -114,6 +128,7 @@ export function paginate(entries: Entry[], input: unknown) {
           id: posts.id,
           excerpt: posts.excerpt,
           body: posts.contentJson,
+          schema: posts.contentSchemaVersion,
         })
         .from(posts)
         .where(
@@ -130,7 +145,7 @@ export function paginate(entries: Entry[], input: unknown) {
   const rows = group.flatMap((e) => {
     const record = data.find((r) => r.id === e.id);
     if (!record) return [];
-    const parsed = blocks.safeParse(record.body).data ?? [];
+    const parsed = supportedBody(record);
     const body = flatten(parsed);
     const blurb =
       record.excerpt ||
@@ -159,6 +174,7 @@ export function search(entries: Entry[], query: string) {
       title: posts.title,
       excerpt: posts.excerpt,
       body: posts.contentJson,
+      schema: posts.contentSchemaVersion,
     })
     .from(posts)
     .where(visible(false))
@@ -168,7 +184,9 @@ export function search(entries: Entry[], query: string) {
       [record.title, record.excerpt].some((s) =>
         s.toLowerCase().includes(needle),
       ) ||
-      flatten(record.body).some((b) => plain(b).toLowerCase().includes(needle))
+      flatten(supportedBody(record)).some((b) =>
+        plain(b).toLowerCase().includes(needle),
+      )
     )
       hits.add(record.id);
   }

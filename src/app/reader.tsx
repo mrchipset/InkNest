@@ -1,4 +1,4 @@
-import { readingMinutes } from "@/modules/content/catalog";
+import { dateLabel, readingMinutes } from "@/modules/content/catalog";
 import { topicsPath } from "@/themes/default/feed";
 import Link from "next/link";
 import type { ContentBlock } from "@/modules/editor/blocks";
@@ -22,10 +22,8 @@ export function Reader({
   return (
     <div className="reading">
       <div className="byline ink-meta">
-        {post.publishedAt
-          ? new Date(post.publishedAt).toISOString().slice(0, 10)
-          : "尚未发布"}{" "}
-        · {readingMinutes(post.contentJson)} 分钟阅读{" "}
+        {post.publishedAt ? dateLabel(post.publishedAt) : "尚未发布"} ·{" "}
+        {readingMinutes(post.contentJson)} 分钟阅读{" "}
         {post.categories.map((t) => (
           <Link key={t.id} href={topicsPath("categories", t.slug)}>
             {t.name}
