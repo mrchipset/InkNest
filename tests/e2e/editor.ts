@@ -409,6 +409,12 @@ export async function checkEditor(
     const item = (await response.json()).data;
     await page.goto("/admin/posts/" + item.id);
     const marker = editor.locator(".md-block");
+    const codeBlock = editor.locator('[data-content-type="codeBlock"]');
+    await expect(codeBlock).toHaveCSS("background-color", "rgb(243, 247, 245)");
+    await expect(codeBlock.locator("code")).toHaveCSS(
+      "color",
+      "rgb(24, 52, 47)",
+    );
     const checks = [
       ["粗体示例", "**粗体示例**"],
       ["删掉文字", "~~删掉文字~~"],
@@ -429,6 +435,10 @@ export async function checkEditor(
         .click({ timeout: 3000 });
       await expect(editor).toContainText(source, { timeout: 2000 });
     }
+    await expect(codeBlock.locator("code")).toHaveCSS(
+      "caret-color",
+      "rgb(18, 98, 77)",
+    );
     await editor.getByText("小图", { exact: true }).click();
     await expect(marker).toHaveText(
       "| 名称 | 大小 |\n| --- | --- |\n| **图片** | 小图 |",

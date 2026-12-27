@@ -340,6 +340,24 @@ footer {
   color: inherit;
   margin: 0;
 }
+.composer .bn-editor [data-content-type="codeBlock"] {
+  background: #f3f7f5;
+  border: 1px solid #d4e2db;
+  color: #18342f;
+  caret-color: #12624d;
+}
+.composer .bn-editor [data-content-type="codeBlock"] pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+.composer .bn-editor [data-content-type="codeBlock"] > div > select {
+  color: #365f54;
+}
+.composer .bn-editor [data-content-type="codeBlock"]:hover > div > select,
+.composer .bn-editor [data-content-type="codeBlock"] > div > select:focus {
+  opacity: 1;
+}
 .composer .bn-container {
   max-width: 100%;
   overflow: auto;
@@ -499,8 +517,7 @@ main.book.preview {
   pointer-events: none;
 }
 .composer .bn-editor .md-fence {
-  color: inherit;
-  opacity: 0.72;
+  color: #526760;
 }
 .composer .bn-editor pre.md-block {
   padding: 10px 14px;
