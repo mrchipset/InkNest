@@ -1,0 +1,19 @@
+name: Feature request / 功能建议
+description: Describe a workflow that InkNest could improve
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What problem do you face? / 希望解决什么问题？
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Suggested behavior / 期望的使用方式
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Current workaround / 现有替代方案

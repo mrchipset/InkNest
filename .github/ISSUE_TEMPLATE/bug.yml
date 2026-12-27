@@ -1,0 +1,25 @@
+name: Bug report / 问题反馈
+description: Report a reproducible problem with InkNest
+body:
+  - type: markdown
+    attributes:
+      value: Remove secrets, cookies, private posts and database files before posting. 请勿上传密钥、Cookie、私密文章或数据库。
+  - type: textarea
+    id: environment
+    attributes:
+      label: Version and environment / 版本和环境
+      description: Include the tag or commit, OS, browser and Docker or Node version.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / 复现步骤
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior / 预期和实际结果
+    validations:
+      required: true
