@@ -1,6 +1,9 @@
+import { readingMinutes } from "@/modules/content/catalog";
+import { topicsPath } from "@/themes/default/feed";
+import Link from "next/link";
 import type { ContentBlock } from "@/modules/editor/blocks";
 import { Blocks } from "./blocks";
-type Term = { name: string; id: string };
+type Term = { slug: string; name: string; id: string };
 type Article = {
   title: string;
   excerpt: string;
@@ -12,20 +15,27 @@ type Article = {
 export function Reader({ post }: { post: Article }) {
   return (
     <div className="reading">
-      <div className="byline">
+      <div className="byline ink-meta">
         {post.publishedAt
           ? new Date(post.publishedAt).toISOString().slice(0, 10)
           : "尚未发布"}{" "}
+        · {readingMinutes(post.contentJson)} 分钟阅读{" "}
         {post.categories.map((t) => (
-          <span key={t.id}>{t.name}</span>
+          <Link key={t.id} href={topicsPath("categories", t.slug)}>
+            {t.name}
+          </Link>
         ))}
       </div>
       <h1>{post.title}</h1>
       {post.excerpt && <p className="intro">{post.excerpt}</p>}
-      <Blocks rows={post.contentJson} />
-      <footer>
+      <div className="ink-prose">
+        <Blocks rows={post.contentJson} />
+      </div>
+      <footer className="ink-keywords">
         {post.tags.map((t) => (
-          <span key={t.id}>#{t.name} </span>
+          <Link key={t.id} href={topicsPath("tags", t.slug)}>
+            # {t.name}{" "}
+          </Link>
         ))}
       </footer>
     </div>
