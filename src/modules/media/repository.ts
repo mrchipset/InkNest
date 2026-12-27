@@ -8,7 +8,7 @@ type Tx = Parameters<
   Parameters<ReturnType<typeof database>["transaction"]>[0]
 >[0];
 export function syncImages(
-  tx: Tx,
+  tx: Tx | ReturnType<typeof database>,
   postId: string,
   rows: ContentBlock[],
   revisionId?: string,

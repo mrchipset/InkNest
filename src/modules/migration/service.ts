@@ -5,6 +5,8 @@ import Database from "better-sqlite3";
 import { Plan } from "./plan";
 import { taxonomy } from "./taxonomy";
 import { attachments } from "./attachments";
+import { content } from "./content";
+import { commit } from "./commit";
 export async function run(options: Options): Promise<Report> {
   if (options.action === "inspect") {
     const s = readTypecho(options.source!);
@@ -24,13 +26,25 @@ export async function run(options: Options): Promise<Report> {
       warnings: s.warnings,
     };
   }
-  if (options["dry-run"] && options.source) {
-    const db = new Database(config().file, { readonly: true });
+  if (options.source) {
+    const readOnly = options["dry-run"] || options.action === "verify";
+    const db = new Database(config().file, {
+      readonly: readOnly,
+      fileMustExist: true,
+    });
     try {
+      db.pragma("foreign_keys=ON");
+      const version = db.pragma("data_version", { simple: true });
       const plan = new Plan(db, readTypecho(options.source), options);
-      taxonomy(plan);
-      await attachments(plan);
-      return plan.report();
+      const terms = taxonomy(plan);
+      const files = await attachments(plan);
+      content(plan, terms, files);
+      for (const key of plan.mappings.keys())
+        if (!plan.seen.has(key))
+          plan.warnings.push("No longer in source; retained: " + key);
+      if (!readOnly && !plan.errors.length && plan.changes.length)
+        return await commit(plan, version);
+      return { ...plan.report(), dryRun: options["dry-run"] };
     } finally {
       db.close();
     }

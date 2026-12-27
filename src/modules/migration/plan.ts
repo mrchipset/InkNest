@@ -16,7 +16,7 @@ import {
 } from "@/core/database/schema";
 import type { Options, Source } from "./model";
 
-export type DB = ReturnType<typeof drizzle>;
+export type DB = ReturnType<typeof drizzle<Record<string, never>>>;
 export type Mapping = typeof migrationMappings.$inferSelect;
 export type Kind = "post" | "category" | "tag" | "image" | "file";
 export const hash = (data: unknown) =>
