@@ -63,6 +63,42 @@ export async function checkContent(
       canonicalUrl: origin + path,
     });
     expect(await (await guest.get("/")).text()).toContain("改名后");
+    await test.step("customize the public site and browse on mobile", async () => {
+      expect(
+        (
+          await guest.patch("/api/v1/appearance", { headers, data: {} })
+        ).status(),
+      ).toBe(401);
+      const reader = await page.context().newPage();
+      try {
+        await reader.goto("/admin/appearance");
+        await reader.getByLabel("站点名称").fill("Test Nest");
+        await reader.getByText("保存外观").click();
+        await expect(reader.getByRole("status")).toHaveText("外观设置已保存");
+        await reader.setViewportSize({ width: 390, height: 844 });
+        await reader.goto("/");
+        await expect(reader.locator(".ink-brand")).toHaveText("Test Nest");
+        const mode = reader.locator(".ink-actions button");
+        await mode.click();
+        await mode.click();
+        await reader.reload();
+        await expect(mode).toHaveAttribute("data-mode", "dark");
+        await mode.click();
+        await expect(mode).toHaveAttribute("data-mode", "system");
+        await reader.getByLabel("搜索文章").click();
+        await reader.getByLabel("关键词").fill("一段文字");
+        await reader.getByRole("button", { name: "搜索" }).click();
+        await reader.getByRole("link", { name: "改名后" }).click();
+        await expect(reader.locator(".reading h1")).toHaveText("改名后");
+        expect(
+          await reader.evaluate(() => document.documentElement.scrollWidth),
+        ).toBe(390);
+        await reader.locator(".reading .ink-meta a").first().click();
+        await expect(reader.locator(".ink-entry h3")).toHaveText("改名后");
+      } finally {
+        await reader.close();
+      }
+    });
     await page.getByText("撤回草稿").click();
     await expect(page.getByText("草稿 · #1")).toBeVisible();
     expect((await guest.get(path)).status()).toBe(404);

@@ -575,6 +575,13 @@ export async function checkEditor(
     await page.goto(post.canonicalUrl);
     await expect(keyword).toHaveText("const");
     await expect(keyword).toHaveCSS("color", "rgb(129, 56, 153)");
+    const mode = page.locator(".ink-actions button");
+    await mode.click();
+    await mode.click();
+    await expect(keyword).toHaveCSS("color", "rgb(227, 169, 255)");
+    await expect(sample).toHaveCSS("background-color", "rgb(16, 25, 24)");
+    await mode.click();
+    await expect(keyword).toHaveCSS("color", "rgb(129, 56, 153)");
     expect(await sample.locator("code").textContent()).toBe(source);
     await expect(sample.locator("script")).toHaveCount(0);
     await expect(

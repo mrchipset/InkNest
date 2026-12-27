@@ -1,3 +1,4 @@
+import { siteSettings, saveSite, logoBytes } from "@/modules/themes/site";
 import { it, expect, beforeAll, afterAll } from "vitest";
 import { mkdtempSync, readdirSync, rmSync } from "node:fs";
 import path from "node:path";
@@ -187,4 +188,21 @@ it("preserves unsupported stored blocks and prevents accidental replacement", ()
       .pluck()
       .get(p.id),
   ).toBe(source);
+});
+it("copies only a thumbnail for the logo and rejects invalid menu changes", async () => {
+  const initial = siteSettings(),
+    pic = await picture();
+  await saveSite({ ...initial, logo: pic.url });
+  expect(logoBytes()).toEqual((await media.file(pic.id, "thumb", true)).data);
+  await expect(media.file(pic.id, "display", false)).rejects.toMatchObject({
+    status: 404,
+  });
+  for (const href of ["javascript:alert(1)", "//invalid.test", "https://"]) {
+    await expect(
+      saveSite({ ...initial, menu: [{ label: "bad", href }] }),
+    ).rejects.toThrow();
+  }
+  expect(siteSettings().logo).toBe(pic.url);
+  await saveSite(initial);
+  expect(logoBytes().length).toBe(0);
 });
