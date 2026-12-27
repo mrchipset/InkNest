@@ -4,9 +4,16 @@
 
 [English](./README.md) · 简体中文
 
+[![CI](https://github.com/mrchipset/InkNest/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mrchipset/InkNest/actions/workflows/ci.yml)
+[![MIT 许可](https://img.shields.io/badge/license-MIT-176653)](LICENSE)
+
+[Docker 部署](docs/DEPLOYMENT.zh.md) · [版本发布](https://github.com/mrchipset/InkNest/releases) · [参与贡献](CONTRIBUTING.md)
+
 InkNest 是一款可自托管的个人内容管理系统。你可以用同一个编辑器写博客、发布独立页面，也可以把不想公开的想法留在私人笔记里。正文存入 SQLite，图片保存在自己的磁盘上。
 
 **当前为迁移测试版，已完成 M0–M4.5。** [Typecho 导入工具](docs/MIGRATION.zh.md) 支持 SQLite 快照、模拟迁移、增量导入、验证及批次回滚。新内容默认导入为私密草稿。
+
+![InkNest 首页及示例文章](docs/images/home.png)
 
 ## 主要功能
 
@@ -23,6 +30,13 @@ InkNest 是一款可自托管的个人内容管理系统。你可以用同一个
 进入 `/admin/appearance` 修改站名、首页标题、简介、Logo 和导航。保存 Logo 时系统会公开一份缩略图副本。要取消展示，请在这里恢复默认图标并保存。
 
 [主题定制指南](docs/THEMES.zh.md) 从添加「关于我」导航开始，演示如何修改深浅色配色、制作纯文字横幅，以及如何维护独立的主题目录。
+
+<details>
+<summary>查看文章阅读页</summary>
+
+![带文章目录和 Markdown 代码示例的阅读页](docs/images/reader.png)
+
+</details>
 
 ## 本地启动
 
@@ -44,6 +58,8 @@ pnpm dev
 试着[新建一篇文章](http://localhost:3000/admin/posts/new)，将可见性设为**公开**，输入标题和正文。看到“已保存”后点击**发布**，就能在[网站首页](http://localhost:3000/)看到文章。修改已发布的文章时，需要手动保存才会更新线上内容。
 
 ## 部署与备份
+
+使用容器部署时请参阅 [Docker Compose 指南](docs/DEPLOYMENT.zh.md)，了解首次启动、持久化卷、版本升级和数据恢复。
 
 InkNest 采用 Next.js App Router、TypeScript、Drizzle ORM、SQLite、BlockNote 和 Sharp，部署时运行一个常驻 Node.js 进程。
 

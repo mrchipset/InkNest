@@ -4,9 +4,16 @@
 
 English · [简体中文](./README_zh.md)
 
+[![CI](https://github.com/mrchipset/InkNest/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mrchipset/InkNest/actions/workflows/ci.yml)
+[![License MIT](https://img.shields.io/badge/license-MIT-176653)](LICENSE)
+
+[Docker deployment](docs/DEPLOYMENT.md) · [Releases](https://github.com/mrchipset/InkNest/releases) · [Contributing](CONTRIBUTING.md)
+
 InkNest is a self-hosted CMS for one person. Write public posts, publish standalone pages, and keep private notes in the same editor. Your content lives in SQLite and your images stay on your own disk.
 
 **Migration beta · M0–M4.5.** The interface is in Simplified Chinese. The [Typecho migration CLI](docs/MIGRATION.zh.md) supports SQLite snapshots, dry runs, incremental imports, verification and rollback. New entries default to private drafts.
+
+![InkNest homepage with sample articles](docs/images/home.png)
 
 ## What you can do
 
@@ -23,6 +30,13 @@ Browse monthly archives at `/archives`, explore `/categories` and `/tags`, or se
 Open `/admin/appearance` to change the name, homepage title, introduction, logo and navigation. Saving a logo publishes a copy of its thumbnail. Clear it here to remove the public copy.
 
 [Customize your theme](docs/THEMES.md) with a sample menu, light and dark palettes, a text-only banner or your own component directory.
+
+<details>
+<summary>Preview the article reader</summary>
+
+![Reader with an outline and a Markdown code sample](docs/images/reader.png)
+
+</details>
 
 ## Run locally
 
@@ -44,6 +58,8 @@ Open [the admin page](http://localhost:3000/admin) and enter the setup code prin
 To publish your first post, open [the editor](http://localhost:3000/admin/posts/new), choose **公开** (public), enter a title and some text, and wait for **已保存** (saved). Select **发布** (publish) and visit [your homepage](http://localhost:3000/). Edits to published posts require an explicit save.
 
 ## Hosting and backups
+
+For a container deployment, follow the [Docker Compose guide](docs/DEPLOYMENT.md). It covers initial setup, the named volume, version upgrades and recovery.
 
 InkNest runs as a single Node.js process using Next.js App Router, TypeScript, Drizzle ORM, SQLite, BlockNote, and Sharp.
 
