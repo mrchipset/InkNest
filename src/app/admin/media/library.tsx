@@ -35,6 +35,7 @@ export default function Library({
     [q, setQ] = useState(""),
     [refresh, setRefresh] = useState(0);
   const [items, setItems] = useState<Picture[]>([]);
+  const [compact, setCompact] = useState(false);
   const [total, setTotal] = useState(0),
     [message, setMessage] = useState(""),
     [progress, setProgress] = useState<number | null>(null);
@@ -93,6 +94,20 @@ export default function Library({
   return (
     <div className="library">
       <nav>
+        <button
+          type="button"
+          aria-pressed={!compact}
+          onClick={() => setCompact(false)}
+        >
+          网格视图
+        </button>
+        <button
+          type="button"
+          aria-pressed={compact}
+          onClick={() => setCompact(true)}
+        >
+          列表视图
+        </button>
         <input
           aria-label="按文件名查找"
           type="search"
@@ -133,7 +148,7 @@ export default function Library({
       </nav>
       {progress !== null && <progress value={progress} max="100" />}
       <p role="status">{message}</p>
-      <div className="grid">
+      <div className={compact ? "media-list" : "grid"}>
         {items.map((pic) => (
           <div key={pic.id} className="pic">
             {/* eslint-disable-next-line @next/next/no-img-element */}
