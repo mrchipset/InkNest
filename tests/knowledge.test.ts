@@ -1,3 +1,4 @@
+import { organize, tree } from "@/modules/knowledge/folders";
 import { expect, it, beforeAll, afterAll } from "vitest";
 import { mkdtempSync, rmSync } from "node:fs";
 import path from "node:path";
@@ -186,4 +187,18 @@ it("renames references atomically in notes alone and keeps explicit aliases", ()
     modify(ref.id, "edit", { version: 1, title: "stale" }),
   ).toThrow();
   expect(connections(ref.id).links[0].id).toBe(n.id);
+});
+it("moves notes and rejects cycles, duplicate paths and non-empty deletion", () => {
+  const a = organize({ action: "create", name: "A", parentId: null }).id;
+  const b = organize({ action: "create", name: "B", parentId: a }).id;
+  expect(() => organize({ action: "move", id: a, parentId: b })).toThrow();
+  expect(() =>
+    organize({ action: "create", name: "A", parentId: null }),
+  ).toThrow();
+  const n = note("folder test");
+  organize({ action: "place", id: n.id, parentId: b });
+  expect(tree().notes.find((p) => p.id === n.id)?.parentId).toBe(b);
+  expect(() => organize({ action: "remove", id: b })).toThrow();
+  organize({ action: "place", id: n.id, parentId: null });
+  organize({ action: "remove", id: b });
 });

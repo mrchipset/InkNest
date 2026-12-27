@@ -147,3 +147,30 @@
     padding: 16px;
   }
 }
+.kb-folder {
+  border-left: 2px solid #65998b50;
+  padding-left: 14px;
+  margin-top: 10px;
+  min-width: 260px;
+}
+.kb-folder summary {
+  padding: 8px;
+  background: #578d8010;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.kb-folder summary:has(button:hover) {
+  background: #578d8020;
+}
+.kb-folder [draggable="true"] {
+  cursor: grab;
+}
+.kb-folder button {
+  margin: 0 0 0 8px;
+  width: auto;
+  padding: 5px 9px;
+  font-size: 13px;
+}
+.kb-manage:has(.kb-folder) {
+  overflow: auto;
+}

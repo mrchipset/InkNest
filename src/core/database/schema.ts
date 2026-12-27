@@ -276,3 +276,29 @@ export const collectionPosts = sqliteTable(
     index("collections_by_post").on(t.postId),
   ],
 );
+export const noteFolders = sqliteTable(
+  "note_folders",
+  {
+    id: text().primaryKey(),
+    name: text().notNull(),
+    parentId: text("parent_id").references(
+      (): AnySQLiteColumn => noteFolders.id,
+      { onDelete: "restrict" },
+    ),
+  },
+  (t) => [
+    uniqueIndex("note_folder_path").on(sql`coalesce(${t.parentId},'')`, t.name),
+  ],
+);
+export const noteLocations = sqliteTable(
+  "note_locations",
+  {
+    postId: text("post_id")
+      .primaryKey()
+      .references(() => posts.id, { onDelete: "cascade" }),
+    folderId: text("folder_id")
+      .notNull()
+      .references(() => noteFolders.id, { onDelete: "cascade" }),
+  },
+  (t) => [index("notes_in_folder").on(t.folderId)],
+);

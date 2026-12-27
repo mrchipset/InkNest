@@ -1,3 +1,4 @@
+import { tree, organize } from "@/modules/knowledge/folders";
 import * as knowledge from "@/modules/knowledge/service";
 import { changeCollection } from "@/modules/knowledge/collections";
 import { saveSite } from "@/modules/themes/site";
@@ -46,6 +47,10 @@ async function route(
       );
     }
     if (area === "knowledge") {
+      if (key === "tree" && !sub) {
+        if (method === "GET") return success(tree());
+        if (method === "POST") return success(organize(await body(req)));
+      }
       if (method === "GET") {
         if (key === "search" && !sub) return success(knowledge.lookup(query));
         if (key === "unresolved" && !sub)
