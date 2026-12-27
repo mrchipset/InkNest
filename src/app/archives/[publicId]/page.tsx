@@ -1,3 +1,5 @@
+import { Neighbors } from "@/themes/default/neighbors";
+import { catalog } from "@/modules/content/catalog";
 import { Outline } from "@/themes/default/outline";
 import { flatten } from "@/modules/editor/blocks";
 import { plain } from "@/modules/content/catalog";
@@ -35,6 +37,8 @@ export default async function Article({ params }: Props) {
     if (target) permanentRedirect(pathFor(target));
     notFound();
   }
+  const entries =
+    row.type === "post" && row.visibility === "public" ? catalog().rows : [];
   const headings = flatten(row.contentJson).filter(
     (b) => b.type === "heading" && plain(b).trim(),
   );
@@ -52,6 +56,7 @@ export default async function Article({ params }: Props) {
             ← 文章归档
           </Link>
           <Reader post={row} ids={ids} />
+          <Neighbors entries={entries} id={row.publicId} />
         </div>
         <Outline items={items} />
       </main>

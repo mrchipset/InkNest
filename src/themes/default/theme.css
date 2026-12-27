@@ -427,3 +427,16 @@
 .ink .ink-icon:hover {
   background: var(--tint);
 }
+.ink-neighbors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  align-items: stretch;
+}
+.ink-neighbors a {
+  padding: 16px 20px;
+  background: var(--soft);
+  border-radius: 10px;
+}
+.ink-neighbors small {
+  margin-bottom: 6px;
+}
