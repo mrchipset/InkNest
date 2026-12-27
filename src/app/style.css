@@ -544,3 +544,61 @@ main.book.preview {
   border: 0;
   padding-left: 0;
 }
+
+.callout[data-tone="blue"] {
+  --tone: #2464ae;
+}
+.callout[data-tone="teal"] {
+  --tone: #08746f;
+}
+.callout[data-tone="green"] {
+  --tone: #19733e;
+}
+.callout[data-tone="amber"] {
+  --tone: #985400;
+}
+.callout[data-tone="red"] {
+  --tone: #b32637;
+}
+.callout[data-tone="purple"] {
+  --tone: #7544a8;
+}
+.callout[data-tone="gray"] {
+  --tone: #546276;
+}
+.reading .callout,
+.composer .bn-editor .callout {
+  margin: 0.65em 0;
+  padding: 0.7em 1em;
+  background: color-mix(in srgb, var(--tone) 7%, white);
+  border-left: 4px solid var(--tone);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.composer .bn-editor .callout blockquote {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  font-style: normal;
+  color: inherit;
+}
+.callout-title {
+  color: var(--tone);
+  font-weight: 650;
+}
+.composer .callout::before {
+  content: attr(data-icon);
+  color: var(--tone);
+  font-weight: 700;
+  margin-right: 0.55em;
+}
+.callout-icon {
+  margin-right: 0.55em;
+}
+.callout-body {
+  white-space: pre-wrap;
+}
+.callout-syntax {
+  display: none;
+}

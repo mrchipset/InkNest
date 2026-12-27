@@ -1,5 +1,6 @@
 "use client";
 import type { BlockNoteEditor } from "@blocknote/core";
+import { callouts } from "@/modules/editor/callouts";
 import {
   SuggestionMenu,
   filterSuggestionItems,
@@ -94,6 +95,24 @@ function Options({
     aliases: ["media", "图片", "library"],
     onItemClick: library,
   });
+  for (const [type, label, , , ...aliases] of callouts) {
+    commands.push({
+      key: "quote",
+      title: label + "提示块",
+      badge: "[!" + type + "]",
+      aliases: ["callout", type, ...aliases],
+      onItemClick: () => {
+        const { block } = editor.getTextCursorPosition();
+        const box = { type: "quote" as const, content: "[!" + type + "] " };
+        const target =
+          block.type === "paragraph" && !block.content.length
+            ? editor.updateBlock(block, box)
+            : editor.insertBlocks([box], block, "after")[0];
+        editor.setTextCursorPosition(target, "end");
+        editor.focus();
+      },
+    });
+  }
   const items = filterSuggestionItems(commands, state.query.trim());
   function choose(item: DefaultSuggestionItem) {
     menu.clearQuery();

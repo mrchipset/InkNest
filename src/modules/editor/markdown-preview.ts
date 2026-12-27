@@ -3,6 +3,61 @@ import type { ResolvedPos, Node as PMNode } from "@tiptap/pm/model";
 import { NodeSelection, Plugin, type EditorState } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { backticks, imageSource, inlineTokens, tableSource } from "./markdown";
+import { callout } from "./callouts";
+
+function quoteText(node: PMNode) {
+  return node.textBetween(0, node.content.size, "", "\n");
+}
+
+function calloutDecorations({ doc, selection }: EditorState, focused: boolean) {
+  const result: Decoration[] = [];
+  doc.descendants((node, pos) => {
+    if (node.type.name !== "quote") return !node.isTextblock;
+    const box = callout(quoteText(node));
+    if (!box) return false;
+    const start = pos + 1;
+    const active = focused && selection.$from.parent === node;
+    result.push(
+      Decoration.node(pos, pos + node.nodeSize, {
+        class: "callout",
+        "data-tone": box.tone,
+        "data-icon": box.icon,
+      }),
+    );
+    if (!active && box.start === box.end)
+      result.push(
+        Decoration.widget(
+          start,
+          () => {
+            const el = document.createElement("span");
+            el.className = "callout-title";
+            el.textContent = box.label;
+            return el;
+          },
+          { key: "label:" + box.label, side: -1, marks: [] },
+        ),
+      );
+    if (!active)
+      result.push(
+        Decoration.inline(start, start + box.start, {
+          class: "callout-syntax",
+        }),
+      );
+    if (box.end > box.start)
+      result.push(
+        Decoration.inline(start + box.start, start + box.end, {
+          class: "callout-title",
+        }),
+      );
+    if (active)
+      node.forEach((child, offset) => {
+        if (child.type.name === "hardBreak")
+          result.push(marker(start + offset + 1, -2, "> ", "prefix"));
+      });
+    return false;
+  });
+  return result;
+}
 
 function marker(position: number, side: number, text: string, kind = "inline") {
   return Decoration.widget(
@@ -60,17 +115,18 @@ function blockSource(node: PMNode) {
   }
 }
 
-function decorations({ selection, doc }: EditorState) {
+function decorations(state: EditorState, focused: boolean) {
+  const { selection, doc } = state;
   const { $from, to } = selection;
-  const result: Decoration[] = [];
+  const result = calloutDecorations(state, focused);
+  if (!focused) return DecorationSet.create(doc, result);
   if (selection instanceof NodeSelection) {
     const node = selection.node;
     const source = blockSource(
       node.type.name === "blockContainer" ? (node.firstChild ?? node) : node,
     );
-    return source
-      ? DecorationSet.create(doc, [marker(to, 1, source, "block")])
-      : null;
+    if (source) result.push(marker(to, 1, source, "block"));
+    return DecorationSet.create(doc, result);
   }
   for (let d = $from.depth; d > 0; d--) {
     const node = $from.node(d);
@@ -129,6 +185,21 @@ export const markdownPreview = createExtension(() => ({
   key: "markdownPreview",
   prosemirrorPlugins: [
     new Plugin<boolean>({
+      // BlockNote already converts "> " to a quote. Accept the compact form too.
+      appendTransaction(transactions, _, state) {
+        if (!transactions.some((tr) => tr.docChanged)) return;
+        const { $from } = state.selection;
+        if ($from.parent.type.name !== "paragraph") return;
+        const text = $from.parent.textContent;
+        if (!text.startsWith(">") || !callout(text.slice(1).trimStart()))
+          return;
+        return state.tr
+          .delete(
+            $from.start(),
+            $from.start() + /^>[ \t]*/.exec(text)![0].length,
+          )
+          .setNodeMarkup($from.before(), state.schema.nodes.quote);
+      },
       state: {
         init: () => false,
         apply(tr, focused) {
@@ -137,6 +208,34 @@ export const markdownPreview = createExtension(() => ({
         },
       },
       props: {
+        handleKeyDown(view, event) {
+          if (
+            event.key !== "Enter" ||
+            event.isComposing ||
+            event.shiftKey ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.altKey
+          )
+            return false;
+          const { selection, tr, schema } = view.state;
+          const { $from } = selection;
+          if (!selection.empty || $from.parent.type.name !== "quote")
+            return false;
+          const text = quoteText($from.parent);
+          if (
+            !callout(text) ||
+            text.includes("\n") ||
+            $from.parentOffset !== text.length
+          )
+            return false;
+          view.dispatch(
+            tr
+              .replaceSelectionWith(schema.nodes.hardBreak.create())
+              .scrollIntoView(),
+          );
+          return true;
+        },
         handleClickOn(view, _pos, node, nodePos, event, direct) {
           if (
             !direct ||
@@ -153,7 +252,7 @@ export const markdownPreview = createExtension(() => ({
           return true;
         },
         decorations(state) {
-          return this.getState(state) ? decorations(state) : null;
+          return decorations(state, !!this.getState(state));
         },
       },
     }),

@@ -1,4 +1,5 @@
 import type { ContentBlock, Inline } from "@/modules/editor/blocks";
+import { splitCallout } from "@/modules/editor/callouts";
 import { createElement, type ReactNode } from "react";
 function renderText(item: Extract<Inline[number], { type: "text" }>) {
   let text: ReactNode = item.text;
@@ -31,8 +32,25 @@ function body(b: ContentBlock) {
       return <p className="paragraph">{text || "\u00a0"}</p>;
     case "heading":
       return createElement("h" + (p?.level ?? 2), null, text);
-    case "quote":
+    case "quote": {
+      const box =
+        (typeof c === "string" || Array.isArray(c)) && splitCallout(c);
+      if (box)
+        return (
+          <aside className="callout" data-tone={box.tone}>
+            <div className="callout-title">
+              <span aria-hidden="true" className="callout-icon">
+                {box.icon}
+              </span>
+              {box.title.length ? rich(box.title) : box.label}
+            </div>
+            {box.body.length > 0 && (
+              <div className="callout-body">{rich(box.body)}</div>
+            )}
+          </aside>
+        );
       return <blockquote>{text}</blockquote>;
+    }
     case "codeBlock":
       return (
         <pre>

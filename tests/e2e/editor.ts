@@ -54,6 +54,71 @@ export async function checkEditor(
     await expect(editor).toContainText("/abc");
     await page.evaluate(() => sessionStorage.removeItem("cms-draft:new"));
   });
+  await test.step("callouts support compact syntax, title, body and slash commands", async () => {
+    await page.goto("/admin/posts/new");
+    await editor.click();
+    await page.keyboard.type(">[!danger] Backup");
+    const box = editor.locator('.callout[data-tone="red"]');
+    await expect(box).toContainText("> [!danger] Backup", { timeout: 2000 });
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("Save first");
+    await expect(box).toContainText("Save first", { timeout: 2000 });
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("/tip");
+    await page.keyboard.press("Enter");
+    await expect(editor.locator('.callout[data-tone="teal"]')).toHaveCount(1, {
+      timeout: 2000,
+    });
+    await title.fill("提示块测试");
+    await expect(box.locator(".callout-syntax")).toBeHidden();
+    await expect(page.getByText(/已保存 · v/)).toBeVisible({ timeout: 7000 });
+    const preview = await api.get(page.url() + "/preview");
+    expect(await preview.text()).toContain(
+      'class="callout-body"><span>Save first</span>',
+    );
+    await page.reload();
+    await expect(box.locator(".callout-title")).toHaveText("Backup");
+    await box.locator(".callout-title").click();
+    await expect(box).toContainText("> [!danger]");
+    await title.focus();
+    await expect(
+      editor.locator('.callout[data-tone="teal"] .callout-title'),
+    ).toHaveText("技巧");
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.locator('input[accept=".md,.markdown"]').setInputFiles({
+      name: "notes.md",
+      mimeType: "text/markdown",
+      buffer: Buffer.from("> [!warning] Warning\n> **Read** this"),
+    });
+    const warning = editor.locator('.callout[data-tone="amber"]');
+    await expect(warning.locator(".callout-title")).toHaveText("Warning");
+    await expect(warning.locator("strong")).toHaveText("Read");
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name: "导出 Markdown" }).click();
+    const content = await (await download).createReadStream();
+    let md = "";
+    for await (const chunk of content) md += chunk;
+    expect(md).toContain("> [!warning] Warning");
+    expect(md).toContain("> **Read** this");
+    await page.goto("/admin/posts/new");
+    await editor.click();
+    await editor.evaluate((el) => {
+      const data = new DataTransfer();
+      data.setData("text/plain", ">[!note] Notes\n> First line\n> Second line");
+      el.dispatchEvent(
+        new ClipboardEvent("paste", {
+          clipboardData: data,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    });
+    await title.focus();
+    const note = editor.locator('.callout[data-tone="blue"]');
+    await expect(note.locator(".callout-title")).toHaveText("Notes");
+    await expect(note).toContainText("Second line");
+    await page.evaluate(() => sessionStorage.removeItem("cms-draft:new"));
+  });
   await test.step("paste and drop images, autosave, preview, publish, withdraw", async () => {
     await page.goto("/admin/posts/new");
     await title.fill("图文草稿");
@@ -250,8 +315,20 @@ export async function checkEditor(
     await expect(marks).toHaveCount(4);
     await page.keyboard.press("End");
     await expect(marks).toHaveCount(0);
-    for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowLeft");
+    for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowLeft");
+    // Wait for the closing marker to render before moving inside the word.
+    await expect(marks).toHaveCount(2);
+    await page.keyboard.press("ArrowLeft");
     await expect(editor).toContainText("普通 *其他* 后文");
+    // Chromium delivers selectionchange on the next frame. Allow ProseMirror
+    // to record the new caret before moving focus to another field.
+    await editor.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+    expect(await editor.evaluate(() => getSelection()?.anchorOffset)).toBe(1);
     await title.focus();
     await expect(marks).toHaveCount(0);
     await expect(page.getByText("已保存 · v1")).toBeVisible();

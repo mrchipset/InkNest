@@ -4,6 +4,7 @@ import { zh } from "@blocknote/core/locales";
 import "@blocknote/core/style.css";
 import { useEffect, useRef, useState } from "react";
 import { markdownPreview } from "@/modules/editor/markdown-preview";
+import { callout, preserveCalloutLines } from "@/modules/editor/callouts";
 import SlashMenu from "./slash-menu";
 import Library, { upload, formats, type Picture } from "../media/library";
 import { blocks, type ContentBlock } from "@/modules/editor/blocks";
@@ -88,7 +89,9 @@ export default function Composer({
     try {
       if (file.size > 1024 * 1024) throw Error("Markdown 文件过大");
       const text = await file.text();
-      const parsed = editor.tryParseMarkdownToBlocks(text);
+      const parsed = editor.tryParseMarkdownToBlocks(
+        preserveCalloutLines(text),
+      );
       if (!blocks.safeParse(parsed).success)
         throw Error("含不支持的块或外部图片，请先将图片上传到媒体库");
       if (confirm("用导入的 Markdown 替换编辑区正文？可通过撤销还原。")) {
@@ -157,6 +160,31 @@ export default function Composer({
           e.preventDefault();
           e.stopPropagation();
           void files(e.clipboardData.files);
+          return;
+        }
+        const text = e.clipboardData.getData("text/plain");
+        if (
+          !locked &&
+          text.length <= 100000 &&
+          /^>/.test(text) &&
+          callout(text.slice(1).trimStart())
+        ) {
+          const { block } = editor.getTextCursorPosition();
+          if (
+            block.type !== "paragraph" ||
+            block.content.length ||
+            block.children.length ||
+            editor.getSelection()
+          )
+            return;
+          const parsed = editor.tryParseMarkdownToBlocks(
+            preserveCalloutLines(text),
+          );
+          if (parsed[0]?.type !== "quote" || !blocks.safeParse(parsed).success)
+            return;
+          e.preventDefault();
+          e.stopPropagation();
+          editor.replaceBlocks([block], parsed);
         }
       }}
       onDragOver={(e) => {

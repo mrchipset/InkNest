@@ -66,3 +66,19 @@ E2E 使用独立数据库和 3197 端口，Windows 检测到标准路径的 Chro
 - 备份时请同时保存 DATA_DIR/uploads 和 SQLite 快照。当前 backup:create 仅保存数据库。M8 再实现整站打包。
 
 浏览器测试默认启动生产构建。可设置 E2E_DEV=1 后执行 pnpm test:e2e，使用开发服务器和独立测试库。
+
+### 在教程中插入提示块
+
+在空段落输入 `/callout` 选择类型，或直接输入 `>[!danger] 操作前请备份`。标题写完按 Enter 开始正文，Shift + Enter 在块内换行，正文末尾按 Enter 退出。留空标题会显示对应的中文名称。光标进入提示块时可以直接修改方括号里的类型。
+
+也可以将下面的 Markdown 粘贴到空段落。
+
+```markdown
+> [!warning] 升级之前
+> 请先备份 **数据库** 和上传目录。
+
+> [!tip]
+> 在测试环境中先验证备份能否恢复。
+```
+
+支持 `note`、`info`、`tip`、`success`、`warning`、`danger`、`abstract`、`todo`、`question`、`failure`、`bug`、`example` 和 `quote`。不同提示块之间请留一个空行。
