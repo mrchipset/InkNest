@@ -6,6 +6,7 @@ const routes = [
   ["/admin/posts/new", "写文章"],
   ["/admin/media", "媒体库"],
   ["/admin/posts?scope=trash", "回收站"],
+  ["/admin/appearance", "站点外观"],
   ["/admin", "账号与会话"],
   ["/", "查看站点 ↗"],
 ];

@@ -16,11 +16,18 @@ export const manifest = {
             .string()
             .trim()
             .max(300)
-            .regex(/^(?:\/(?![\/\\])|https:\/\/)[^\s\\]*$/),
+            .refine((value) => {
+              if (/[\s\\]/.test(value)) return false;
+              if (value.startsWith("/")) return !value.startsWith("//");
+              return (
+                value.startsWith("https://") && z.url().safeParse(value).success
+              );
+            }),
         }),
       )
       .min(1)
-      .max(8),
+      .max(8)
+      .refine((menu) => new Set(menu.map((i) => i.href)).size === menu.length),
   }),
 };
 export type Settings = z.infer<typeof manifest.settings>;

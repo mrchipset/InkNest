@@ -1,3 +1,4 @@
+import { saveSite } from "@/modules/themes/site";
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { body, handle, success } from "@/core/http";
@@ -30,6 +31,8 @@ async function route(
       throw content.missing();
     }
     const session = requireSession(req.cookies.get("cms_session")?.value);
+    if (area === "appearance" && !key && method === "PATCH")
+      return success(await saveSite(await body(req, 16384)));
     if ((area === "categories" || area === "tags") && !sub)
       return success(
         content.taxonomy(

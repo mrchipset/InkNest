@@ -7,16 +7,27 @@ import "./theme.css";
 export function Brand({ site }: { site: Settings }) {
   return (
     <Link className="ink-brand" prefetch={false} href="/">
-      <svg
-        viewBox="0 0 40 40"
-        width="38"
-        height="38"
-        aria-hidden="true"
-        fill="currentColor"
-      >
-        <path d="M2 9 18 17 36 3 28 23 20 27 14 36 15 24ZM3 20l10 6-1 6-9-5zm17 11 7-5 10-2-3 6-13 5z" />
-        <path d="m19 20 11-10-10 14z" fill="var(--paper)" />
-      </svg>
+      {site.logo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={"/api/v1/site-logo?v=" + site.logo.split("/")[4]}
+          alt=""
+          width="38"
+          height="38"
+          style={{ objectFit: "contain" }}
+        />
+      ) : (
+        <svg
+          viewBox="0 0 40 40"
+          width="38"
+          height="38"
+          aria-hidden="true"
+          fill="currentColor"
+        >
+          <path d="M2 9 18 17 36 3 28 23 20 27 14 36 15 24ZM3 20l10 6-1 6-9-5zm17 11 7-5 10-2-3 6-13 5z" />
+          <path d="m19 20 11-10-10 14z" fill="var(--paper)" />
+        </svg>
+      )}
       {site.name}
     </Link>
   );
