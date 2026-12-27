@@ -1,3 +1,4 @@
+import { wikiTargets } from "@/modules/knowledge/service";
 import { dateLabel, readingMinutes } from "@/modules/content/catalog";
 import { topicsPath } from "@/themes/default/feed";
 import Link from "next/link";
@@ -5,6 +6,7 @@ import type { ContentBlock } from "@/modules/editor/blocks";
 import { Blocks } from "./blocks";
 type Term = { slug: string; name: string; id: string };
 type Article = {
+  id: string;
   title: string;
   excerpt: string;
   publishedAt: number | null;
@@ -15,8 +17,10 @@ type Article = {
 export function Reader({
   post,
   ids,
+  preview = false,
 }: {
   post: Article;
+  preview?: boolean;
   ids?: Map<ContentBlock, string>;
 }) {
   return (
@@ -33,7 +37,11 @@ export function Reader({
       <h1>{post.title}</h1>
       {post.excerpt && <p className="intro">{post.excerpt}</p>}
       <div className="ink-prose">
-        <Blocks ids={ids} rows={post.contentJson} />
+        <Blocks
+          targets={wikiTargets(post.id, preview)}
+          ids={ids}
+          rows={post.contentJson}
+        />
       </div>
       <footer className="ink-keywords">
         {post.tags.map((t) => (

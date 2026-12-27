@@ -13,6 +13,7 @@ import {
   graph,
   unresolved,
   reindex,
+  wikiTargets,
 } from "@/modules/knowledge/service";
 import {
   changeCollection,
@@ -145,4 +146,31 @@ it("preserves member order and filters private members out of public collections
   expect(collection(c.id).entries).toHaveLength(2);
   changeCollection("DELETE", c.id);
   expect(publicCollection("books")).toBeUndefined();
+});
+it("only turns a public reference into a link while the target is public", () => {
+  const a = note("source-note", "[[guide|阅读]]");
+  const b = create(author, {
+    title: "目标",
+    slug: "guide",
+    visibility: "private",
+  });
+  modify(b.id, "publish", { version: 1 });
+  expect(wikiTargets(a.id, true).get("guide")).toBe("/admin/posts/" + b.id);
+  expect(wikiTargets(a.id, false).size).toBe(0);
+  modify(b.id, "edit", { visibility: "public", version: 2 });
+  expect(wikiTargets(a.id, false).get("guide")).toBe(
+    "/archives/" + b.publicId + "/",
+  );
+  modify(b.id, "edit", { visibility: "unlisted", version: 3 });
+  expect(wikiTargets(a.id, false).size).toBe(0);
+});
+it("bounds graph fanout and handles ordinary search without filters", () => {
+  const center = note("central");
+  for (let n = 0; n < 34; n++) note("child" + n, "[[central]]");
+  const result = graph(center.id, 3);
+  expect(result.truncated).toBe(true);
+  expect(result.nodes).toHaveLength(32);
+  expect(result.edges).toHaveLength(31);
+  expect(lookup({}).rows).toHaveLength(20);
+  expect(lookup({ type: "note", page: 2 }).rows.length).toBeGreaterThan(0);
 });

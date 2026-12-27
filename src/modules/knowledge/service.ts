@@ -174,3 +174,24 @@ export function reindex() {
     })
     .immediate();
 }
+export function wikiTargets(id: string, preview: boolean) {
+  const sql = preview
+    ? "SELECT target_key AS name,target_id AS id FROM resolved_links WHERE source_id=? AND target_id IS NOT NULL"
+    : `SELECT l.target_key AS name,min(p.public_id) AS id FROM knowledge_links l
+ JOIN knowledge_names n ON n.name=l.target_key
+ JOIN posts p ON p.id=n.post_id
+ WHERE l.source_id=? AND p.visibility='public' AND p.status='published' AND p.type IN ('post','page')
+ AND p.published_at<=? AND p.deleted_at IS NULL GROUP BY l.target_key HAVING count(*)=1`;
+  const rows = db()
+    .prepare(sql)
+    .all(...(preview ? [id] : [id, Date.now()])) as {
+    name: string;
+    id: string | number;
+  }[];
+  return new Map(
+    rows.map((r) => [
+      r.name,
+      preview ? "/admin/posts/" + r.id : "/archives/" + r.id + "/",
+    ]),
+  );
+}

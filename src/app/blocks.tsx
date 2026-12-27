@@ -1,3 +1,26 @@
+import { normalizeTarget, wikiMatches } from "@/modules/knowledge/wiki";
+type Targets = Map<string, string>;
+function wiki(text: string, targets?: Targets) {
+  if (!targets || !text.includes("[[")) return text;
+  const parts: ReactNode[] = [];
+  let start = 0;
+  for (const match of wikiMatches(text)) {
+    const label = match[2]?.trim() || match[1].trim();
+    const url = targets.get(normalizeTarget(match[1]));
+    parts.push(
+      text.slice(start, match.index),
+      url ? (
+        <a key={match.index} href={url}>
+          {label}
+        </a>
+      ) : (
+        label
+      ),
+    );
+    start = match.index + match[0].length;
+  }
+  return [...parts, text.slice(start)];
+}
 import type { ContentBlock, Inline } from "@/modules/editor/blocks";
 import { splitCallout } from "@/modules/editor/callouts";
 import ImageZoom from "./image-zoom";
@@ -6,8 +29,11 @@ import CodeSample from "./code-sample";
 import { highlight } from "@/modules/editor/highlight";
 import { diagrams } from "@/modules/editor/diagram";
 import { createElement, type ReactNode } from "react";
-function renderText(item: Extract<Inline[number], { type: "text" }>) {
-  let text: ReactNode = item.text;
+function renderText(
+  item: Extract<Inline[number], { type: "text" }>,
+  targets?: Targets,
+) {
+  let text: ReactNode = item.styles.code ? item.text : wiki(item.text, targets);
   const s = item.styles;
   if (s.code) text = <code>{text}</code>;
   if (s.bold) text = <strong>{text}</strong>;
@@ -16,7 +42,7 @@ function renderText(item: Extract<Inline[number], { type: "text" }>) {
   if (s.underline) text = <u>{text}</u>;
   return text;
 }
-function rich(content: Inline) {
+function rich(content: Inline, targets?: Targets) {
   return content.map((item, i) =>
     item.type === "link" ? (
       <a key={i} href={item.href} rel="noreferrer">
@@ -25,13 +51,18 @@ function rich(content: Inline) {
         ))}
       </a>
     ) : (
-      <span key={i}>{renderText(item)}</span>
+      <span key={i}>{renderText(item, targets)}</span>
     ),
   );
 }
-function body(b: ContentBlock, id?: string) {
+function body(b: ContentBlock, id?: string, targets?: Targets) {
   const { content: c, props: p } = b;
-  const text = typeof c === "string" ? c : Array.isArray(c) ? rich(c) : null;
+  const text =
+    typeof c === "string"
+      ? wiki(c, targets)
+      : Array.isArray(c)
+        ? rich(c, targets)
+        : null;
   switch (b.type) {
     case "paragraph":
       return <p className="paragraph">{text || "\u00a0"}</p>;
@@ -53,10 +84,10 @@ function body(b: ContentBlock, id?: string) {
               <span aria-hidden="true" className="callout-icon">
                 {box.icon}
               </span>
-              {box.title.length ? rich(box.title) : box.label}
+              {box.title.length ? rich(box.title, targets) : box.label}
             </Title>
             {box.body.length > 0 && (
-              <div className="callout-body">{rich(box.body)}</div>
+              <div className="callout-body">{rich(box.body, targets)}</div>
             )}
           </Box>
         );
@@ -128,7 +159,7 @@ function body(b: ContentBlock, id?: string) {
                         ? "th"
                         : "td";
                     return Array.isArray(cell) ? (
-                      <Tag key={j}>{rich(cell)}</Tag>
+                      <Tag key={j}>{rich(cell, targets)}</Tag>
                     ) : (
                       <Tag
                         key={j}
@@ -136,7 +167,7 @@ function body(b: ContentBlock, id?: string) {
                         rowSpan={cell.props.rowspan}
                         style={{ textAlign: cell.props.textAlignment }}
                       >
-                        {rich(cell.content)}
+                        {rich(cell.content, targets)}
                       </Tag>
                     );
                   })}
@@ -164,8 +195,10 @@ function body(b: ContentBlock, id?: string) {
 export function Blocks({
   rows,
   ids,
+  targets,
 }: {
   rows: ContentBlock[];
+  targets?: Targets;
   ids?: Map<ContentBlock, string>;
 }) {
   const output: ReactNode[] = [];
@@ -179,8 +212,8 @@ export function Blocks({
         const item = rows[i++];
         items.push(
           <li key={i}>
-            {body(item)}
-            <Blocks ids={ids} rows={item.children ?? []} />
+            {body(item, undefined, targets)}
+            <Blocks targets={targets} ids={ids} rows={item.children ?? []} />
           </li>,
         );
       }
@@ -192,10 +225,10 @@ export function Blocks({
     } else {
       output.push(
         <div key={i++} style={{ textAlign: b.props?.textAlignment }}>
-          {body(b, ids?.get(b))}
+          {body(b, ids?.get(b), targets)}
           {b.children?.length ? (
             <div className="nested">
-              <Blocks ids={ids} rows={b.children} />
+              <Blocks targets={targets} ids={ids} rows={b.children} />
             </div>
           ) : null}
         </div>,

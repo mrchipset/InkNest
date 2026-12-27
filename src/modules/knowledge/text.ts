@@ -1,3 +1,4 @@
+import { normalizeTarget, wikiMatches } from "./wiki";
 import type Database from "better-sqlite3";
 import {
   blocks,
@@ -30,15 +31,10 @@ export function plain(b: ContentBlock): string {
     .join("");
 }
 
-export function normalizeTarget(text: string) {
-  return text.normalize("NFKC").trim().toLowerCase();
-}
 export function references(rows: ContentBlock[]) {
   const links = new Map<string, string>();
   function scan(text: string) {
-    for (const match of text.matchAll(
-      /(?<![\\\[])\[\[([^\[\]\n|]{1,200})(?:\|[^\[\]\n]{1,200})?\]\](?!\])/gu,
-    )) {
+    for (const match of wikiMatches(text)) {
       const value = match[1].trim(),
         key = normalizeTarget(value);
       if (key && !links.has(key)) links.set(key, value);
