@@ -1,5 +1,5 @@
 "use client";
-import { useRef, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 export default function ImageZoom({
   url,
   caption,
@@ -10,13 +10,17 @@ export default function ImageZoom({
   children?: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
   return (
     <>
       <button
         type="button"
         className={children ? "zoom-image" : "zoom-button"}
         aria-label="放大图片"
-        onClick={() => ref.current?.showModal()}
+        onClick={() => {
+          setOpen(true);
+          ref.current?.showModal();
+        }}
       >
         {children ?? "放大图片"}
       </button>
@@ -24,11 +28,12 @@ export default function ImageZoom({
         className="zoom-view"
         ref={ref}
         aria-label="图片预览"
+        onClose={() => setOpen(false)}
         onClick={() => ref.current?.close()}
       >
         <button type="button">关闭预览</button>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={url} alt={caption} />
+        {open && <img src={url} alt={caption} />}
       </dialog>
     </>
   );
