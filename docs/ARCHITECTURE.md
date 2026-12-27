@@ -45,6 +45,8 @@ Parse wikilinks after content updates, resolve targets and rebuild `knowledge_li
 Provider adapter with text generation and optional embeddings. AI optional. Explicit user action required for private-content transmission. Output must be previewed and accepted. V1 Q&A uses FTS with source citations; no vector DB.
 
 ## 9. Themes/plugins
+M4.5 imports one theme from `src/themes/default/` at build time. Appearance settings are stored in `DATA_DIR/site.json`. See the [theme guide](THEMES.md) for the current implementation and customization steps.
+
 Themes are presentation packages with manifests and schema-driven settings. No DB/secrets access. V1 plugins are trusted local extensions only; do not dynamically execute arbitrary uploaded code. Hooks: `content.beforeCreate`, `content.afterCreate`, `content.beforeUpdate`, `content.afterPublish`, `media.afterUpload`.
 
 ## 10. Analytics

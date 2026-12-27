@@ -22,6 +22,8 @@ Browse monthly archives at `/archives`, explore `/categories` and `/tags`, or se
 
 Open `/admin/appearance` to change the name, homepage title, introduction, logo and navigation. Saving a logo publishes a copy of its thumbnail. Clear it here to remove the public copy.
 
+[Customize your theme](docs/THEMES.md) with a sample menu, light and dark palettes, a text-only banner or your own component directory.
+
 ## Run locally
 
 Use **Node.js 22.23.3** and **pnpm 10.19.0**. For a fresh installation, clone the repository and run the setup commands.
