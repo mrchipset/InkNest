@@ -28,22 +28,6 @@ export default async function Posts({
     });
   return (
     <main className="desk">
-      <header>
-        <Link href="/admin/media">媒体库</Link>
-        <Link prefetch={false} href="/admin">
-          ← 账号
-        </Link>
-        <Link prefetch={false} href="/">
-          查看站点
-        </Link>
-        <Link
-          prefetch={false}
-          className="end"
-          href={trash ? "/admin/posts" : "?scope=trash"}
-        >
-          {trash ? "返回内容" : "回收站"}
-        </Link>
-      </header>
       <section>
         <nav>
           <h1>

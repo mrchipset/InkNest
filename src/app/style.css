@@ -127,6 +127,60 @@ main.book {
 .end {
   margin-left: auto;
 }
+.admin-shell {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  min-height: 100vh;
+}
+.admin-main {
+  min-width: 0;
+}
+.admin-shell .admin-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  position: sticky;
+  top: 0;
+  align-self: start;
+  padding: 40px 14px;
+  gap: 6px;
+}
+.admin-menu strong {
+  padding: 8px 12px;
+  font-size: 22px;
+  letter-spacing: -0.04em;
+}
+.admin-menu a {
+  padding: 9px 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 550;
+}
+.admin-menu a:hover,
+.admin-menu a[aria-current] {
+  background: #4b99752b;
+}
+@media (max-width: 900px) {
+  .admin-shell {
+    display: block;
+  }
+  .admin-shell .admin-menu {
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 4% 4px;
+  }
+  .admin-menu strong {
+    width: 100%;
+  }
+  .admin-menu a {
+    font-size: 14px;
+    padding: 6px;
+  }
+  .admin-main main {
+    margin-top: 18px;
+  }
+}
 nav,
 .terms {
   display: flex;

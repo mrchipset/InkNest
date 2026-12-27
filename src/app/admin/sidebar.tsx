@@ -1,0 +1,34 @@
+"use client";
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+const routes = [
+  ["/admin/posts", "内容管理"],
+  ["/admin/posts/new", "写文章"],
+  ["/admin/media", "媒体库"],
+  ["/admin/posts?scope=trash", "回收站"],
+  ["/admin", "账号与会话"],
+  ["/", "查看站点 ↗"],
+];
+export default function Sidebar() {
+  const path = usePathname(),
+    params = useSearchParams();
+  const active =
+    path === "/admin/posts" && params.get("scope") === "trash"
+      ? path + "?scope=trash"
+      : path;
+  return (
+    <nav className="admin-menu" aria-label="后台导航">
+      <strong>InkNest</strong>
+      {routes.map(([href, label]) => (
+        <Link
+          key={href}
+          prefetch={false}
+          href={href}
+          aria-current={active === href ? "page" : undefined}
+        >
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
