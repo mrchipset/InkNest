@@ -1,4 +1,4 @@
-import { organize, tree } from "@/modules/knowledge/folders";
+import { organize, tree, importNote } from "@/modules/knowledge/folders";
 import { expect, it, beforeAll, afterAll } from "vitest";
 import { mkdtempSync, rmSync } from "node:fs";
 import path from "node:path";
@@ -209,4 +209,16 @@ it("reports self-only and dangling notes until another note connects", () => {
   expect(auditNotes().broken.some((p) => p.id === n.id)).toBe(true);
   note("not-yet");
   expect(auditNotes().isolated.some((p) => p.id === n.id)).toBe(false);
+});
+it("imports only private notes without replacing existing files", () => {
+  const file = { title: "Imported", path: ["Vault", "books"], contentJson: [] };
+  const n = importNote(author, file);
+  expect(adminPost(n.id)).toMatchObject({
+    type: "note",
+    visibility: "private",
+    status: "draft",
+  });
+  expect(() => importNote(author, file)).toThrow(/同名/);
+  expect(() => importNote(author, { ...file, path: [".."] })).toThrow();
+  expect(() => importNote(author, { ...file, visibility: "public" })).toThrow();
 });

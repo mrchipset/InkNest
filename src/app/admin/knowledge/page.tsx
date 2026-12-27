@@ -16,6 +16,7 @@ import { Failure } from "@/core/http";
 import { ConnectionsPanel, CreateTarget } from "./links";
 import Folders from "./folders";
 import { tree } from "@/modules/knowledge/folders";
+import Transfer from "./transfer";
 import Atlas from "./atlas";
 import { globalGraph } from "@/modules/knowledge/service";
 import Graph from "./graph";
@@ -29,7 +30,15 @@ const query = z.object({
   depth: z.coerce.number().int().min(1).max(3).catch(1),
   rootId: z.uuid().optional(),
   view: z
-    .enum(["all", "missing", "collections", "atlas", "tree", "audit"])
+    .enum([
+      "all",
+      "missing",
+      "collections",
+      "atlas",
+      "tree",
+      "audit",
+      "transfer",
+    ])
     .catch("all"),
   collection: z.uuid().optional(),
 });
@@ -45,6 +54,7 @@ export default async function Knowledge({
   const active = rootId ? "graph" : view;
   const tabs = [
     ["all", "全部内容", "/admin/knowledge"],
+    ["transfer", "导入导出", "?view=transfer"],
     ["tree", "笔记目录", "?view=tree"],
     ["atlas", "全局图谱", "?view=atlas"],
     ["audit", "笔记检查", "?view=audit"],
@@ -135,6 +145,7 @@ export default async function Knowledge({
             <Reindex />
           </>
         )}
+        {active === "transfer" && <Transfer />}
         {active === "tree" && <Folders data={tree()} />}
         {active === "atlas" && <Atlas data={globalGraph()} />}
         {current && (

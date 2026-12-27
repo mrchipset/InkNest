@@ -35,6 +35,7 @@
     "beautiful-mermaid": "^1.1.3",
     "better-sqlite3": "12",
     "drizzle-orm": "0.45",
+    "fflate": "0.8.4",
     "hast-util-from-html": "2.1.0",
     "katex": "~0.16.47",
     "lowlight": "^3.3.0",

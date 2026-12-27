@@ -1,4 +1,6 @@
 import "server-only";
+import { create } from "../content/service";
+import { blocks } from "../editor/blocks";
 import { database } from "@/core/database";
 import { Failure } from "@/core/http";
 import { missing } from "../content/repository";
@@ -116,6 +118,44 @@ export function organize(raw: unknown) {
         )
         .run(id, parentId, title);
       return { id };
+    })
+    .immediate();
+}
+export function importNote(author: string, raw: unknown) {
+  const input = z
+    .strictObject({
+      title: z.string().trim().min(1).max(200),
+      path: z.array(name).max(32),
+      contentJson: blocks,
+    })
+    .parse(raw);
+  return db()
+    .transaction(() => {
+      let parentId: string | null = null;
+      for (const name of input.path) {
+        const found = folders().find(
+          (f) => f.parentId === parentId && f.name === name,
+        );
+        parentId =
+          found?.id ?? organize({ action: "create", name, parentId }).id;
+      }
+      if (
+        db()
+          .prepare(
+            "SELECT 1 FROM posts p LEFT JOIN note_locations l ON l.post_id=p.id WHERE p.type='note' AND deleted_at IS NULL AND l.folder_id IS ? AND ink_key(title)=ink_key(?)",
+          )
+          .get(parentId, input.title)
+      )
+        invalid("同目录已存在同名笔记");
+      const note = create(author, {
+        title: input.title,
+        type: "note",
+        visibility: "private",
+        contentSchemaVersion: 2,
+        contentJson: input.contentJson,
+      });
+      if (parentId) organize({ action: "place", id: note.id, parentId });
+      return { id: note.id, publicId: note.publicId };
     })
     .immediate();
 }
