@@ -83,6 +83,10 @@ export type Change = {
   write: (db: DB) => void;
 };
 export class Plan {
+  images = new Map<
+    string,
+    { original: Buffer; display: Buffer; thumb: Buffer }
+  >();
   db: DB;
   mappings = new Map<string, Mapping>();
   changes: Change[] = [];

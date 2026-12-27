@@ -4,6 +4,7 @@ import { config } from "@/core/config";
 import Database from "better-sqlite3";
 import { Plan } from "./plan";
 import { taxonomy } from "./taxonomy";
+import { attachments } from "./attachments";
 export async function run(options: Options): Promise<Report> {
   if (options.action === "inspect") {
     const s = readTypecho(options.source!);
@@ -28,6 +29,7 @@ export async function run(options: Options): Promise<Report> {
     try {
       const plan = new Plan(db, readTypecho(options.source), options);
       taxonomy(plan);
+      await attachments(plan);
       return plan.report();
     } finally {
       db.close();

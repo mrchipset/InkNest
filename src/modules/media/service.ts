@@ -72,14 +72,18 @@ export async function parseUpload(req: Request) {
   if (file.size > max) throw new Failure(413, "TOO_LARGE", "文件超过上传限制");
   return file;
 }
-async function decode(bytes: Buffer, mime: string) {
+export async function decode(bytes: Buffer, mime: string, offline = false) {
   const input = sharp(bytes, { limitInputPixels: 40000000, failOn: "error" });
   const info = await input.metadata();
   const format = z.enum(["jpeg", "png", "webp", "gif"]).parse(info.format);
   const actual = formats[format];
   if (
     mime !== actual ||
-    info.width * info.height * (info.pages ?? 1) > 40000000
+    info.width * info.height > 40000000 ||
+    info.width * info.height * (info.pages ?? 1) >
+      (offline && format === "gif" && (info.pages ?? 1) <= 100
+        ? 120000000
+        : 40000000)
   )
     throw invalid();
   const outputs = [];

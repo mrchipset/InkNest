@@ -340,6 +340,19 @@ export function publicImage(id: string) {
     .limit(1)
     .get();
 }
+export function publicDownload(url: string) {
+  return !!database()
+    .select({ id: posts.id })
+    .from(posts)
+    .where(
+      and(
+        visible(true),
+        sql`EXISTS (SELECT 1 FROM json_tree(${posts.contentJson}) WHERE key='href' AND value=${url})`,
+      ),
+    )
+    .limit(1)
+    .get();
+}
 export function history(id: string) {
   return database()
     .select({
