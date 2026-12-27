@@ -19,6 +19,12 @@ export async function checkEditor(
     await page.goto("/admin/posts/new");
     await editor.click();
     const menu = page.getByRole("listbox", { name: "插入命令" });
+    await page.keyboard.press("F1");
+    await expect(
+      page.getByRole("dialog", { name: "快捷键帮助" }),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await editor.click();
     await page.keyboard.type("/");
     await expect(menu).toBeVisible({ timeout: 2500 });
     await page.keyboard.press("ArrowDown");
@@ -60,6 +66,9 @@ export async function checkEditor(
     await page.keyboard.type("media");
     await menu.getByRole("option", { name: "媒体库" }).click();
     await expect(page.getByLabel("按文件名查找")).toBeVisible();
+    await page.getByRole("button", { name: "列表视图" }).click();
+    await expect(page.locator(".media-list")).toHaveCount(1);
+    await page.getByRole("button", { name: "网格视图" }).click();
     await page.getByRole("button", { name: "媒体库", exact: true }).click();
     await editor.click();
     await page.keyboard.type("/abc");
@@ -502,10 +511,39 @@ export async function checkEditor(
     await expect(marker).toHaveText("---");
     await editor.getByText("普通文字", { exact: true }).click();
     await expect(editor.locator(".md-marker")).toHaveCount(0);
-    await expect(page.getByText("已保存 · v2")).toBeVisible({ timeout: 7000 });
+    // Separate table and image edits can span multiple autosave intervals.
+    await expect(page.getByText(/已保存 · v([2-9]|\d{2,})$/)).toBeVisible({
+      timeout: 7000,
+    });
     const doc = (await (await api.get("/api/v1/posts/" + item.id)).json()).data
       .contentJson;
     expect(JSON.stringify(doc)).not.toMatch(/\*\*|~~|\| --- |<u>|## /);
     expect(JSON.stringify(doc)).toContain("小图片");
+    expect(doc).toContainEqual(
+      expect.objectContaining({
+        type: "image",
+        props: expect.objectContaining({ previewWidth: 320 }),
+      }),
+    );
+    expect(JSON.stringify(doc)).toContain('"textAlignment":"center"');
+  });
+  await test.step("filter drafts, trash selected items and restore from trash", async () => {
+    await page.goto("/admin/posts");
+    await page.getByRole("button", { name: "深色模式" }).click();
+    await expect(page.locator("html")).toHaveClass(/admin-dark/);
+    await page.getByRole("button", { name: "浅色模式" }).click();
+    await page.getByLabel("搜索标题").fill("全部格式");
+    await page.getByLabel("所有状态").selectOption("draft");
+    await page.getByRole("button", { name: "筛选" }).click();
+    await expect(page.locator("article")).toHaveCount(1);
+    await page.getByLabel("本页全选").check();
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: /批量移入回收站/ }).click();
+    await expect(page.locator("article")).toHaveCount(0);
+    await page.goto("/admin/posts?scope=trash");
+    await page.getByLabel("选择 全部格式").check();
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: /批量恢复到草稿/ }).click();
+    await expect(page.getByLabel("选择 全部格式")).toHaveCount(0);
   });
 }
