@@ -619,3 +619,40 @@ main.book.preview {
 .callout-syntax {
   display: none;
 }
+.composer .bn-editor [data-content-type="codeBlock"] > pre {
+  padding: 46px 16px 16px;
+}
+.code-controls {
+  position: absolute;
+  inset: 5px 10px auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+.editor .code-controls :is(select, button) {
+  font: 13px/1.5 system-ui;
+  width: auto;
+  margin: 0;
+  padding: 3px 8px;
+  color: #245646;
+  background: #fff;
+  border: 1px solid #bad1c6;
+  border-radius: 6px;
+}
+.composer :is(.hljs-keyword, .hljs-built_in, .hljs-tag) {
+  color: #813899;
+}
+.composer :is(.hljs-string, .hljs-attr, .hljs-regexp) {
+  color: #06664e;
+}
+.composer :is(.hljs-number, .hljs-literal, .hljs-variable) {
+  color: #9c461f;
+}
+.composer :is(.hljs-title, .hljs-name, .hljs-type) {
+  color: #205ca5;
+}
+.composer .hljs-comment {
+  color: #586b62;
+  font-style: italic;
+}

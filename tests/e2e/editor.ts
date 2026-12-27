@@ -410,6 +410,11 @@ export async function checkEditor(
     await page.goto("/admin/posts/" + item.id);
     const marker = editor.locator(".md-block");
     const codeBlock = editor.locator('[data-content-type="codeBlock"]');
+    await expect(codeBlock.locator(".hljs-keyword")).toHaveText("const");
+    await expect(
+      codeBlock.getByRole("button", { name: "复制代码" }),
+    ).toBeVisible();
+    await expect(codeBlock.getByLabel("代码语言")).toHaveValue("js");
     await expect(codeBlock).toHaveCSS("background-color", "rgb(243, 247, 245)");
     await expect(codeBlock.locator("code")).toHaveCSS(
       "color",
@@ -426,7 +431,7 @@ export async function checkEditor(
       ["第二项", "2. 第二项"],
       ["已完成", "- [x] 已完成"],
       ["引文", "> 引文"],
-      ["const n = 1", "```js\nconst n = 1\n```"],
+      ["const", "```js\nconst n = 1\n```"],
     ];
     for (const [label, source] of checks) {
       await editor

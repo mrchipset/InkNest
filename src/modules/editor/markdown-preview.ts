@@ -3,15 +3,18 @@ import type { ResolvedPos, Node as PMNode } from "@tiptap/pm/model";
 import { NodeSelection, Plugin, type EditorState } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { backticks, imageSource, inlineTokens, tableSource } from "./markdown";
+import { codeDecorations } from "./code";
 import { callout } from "./callouts";
 
 function quoteText(node: PMNode) {
   return node.textBetween(0, node.content.size, "", "\n");
 }
 
-function calloutDecorations({ doc, selection }: EditorState, focused: boolean) {
+function blockDecorations({ doc, selection }: EditorState, focused: boolean) {
   const result: Decoration[] = [];
   doc.descendants((node, pos) => {
+    if (node.type.name === "codeBlock")
+      result.push(...codeDecorations(node, pos));
     if (node.type.name !== "quote") return !node.isTextblock;
     const box = callout(quoteText(node));
     if (!box) return false;
@@ -118,7 +121,7 @@ function blockSource(node: PMNode) {
 function decorations(state: EditorState, focused: boolean) {
   const { selection, doc } = state;
   const { $from, to } = selection;
-  const result = calloutDecorations(state, focused);
+  const result = blockDecorations(state, focused);
   if (!focused) return DecorationSet.create(doc, result);
   if (selection instanceof NodeSelection) {
     const node = selection.node;
