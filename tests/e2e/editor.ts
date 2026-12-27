@@ -68,6 +68,24 @@ export async function checkEditor(
     await expect(editor).toContainText("/abc");
     await page.evaluate(() => sessionStorage.removeItem("cms-draft:new"));
   });
+  await test.step("render formulas and flowcharts from Markdown", async () => {
+    await page.goto("/admin/posts/new");
+    await editor.click();
+    await page.getByRole("button", { name: "Markdown 源码" }).click();
+    await page
+      .getByLabel("编辑 Markdown 源码")
+      .fill("```math\nx^2\n```\n\n```mermaid\nflowchart LR\nA --> B\n```");
+    await page.getByRole("button", { name: "应用并返回实时预览" }).click();
+    await expect(editor.locator(".katex")).toHaveCount(1);
+    await expect
+      .poll(() =>
+        editor
+          .locator(".diagram img")
+          .evaluate((img: HTMLImageElement) => img.naturalWidth),
+      )
+      .toBeGreaterThan(0);
+    await page.evaluate(() => sessionStorage.removeItem("cms-draft:new"));
+  });
   await test.step("callouts support compact syntax, title, body and slash commands", async () => {
     await page.goto("/admin/posts/new");
     await editor.click();
