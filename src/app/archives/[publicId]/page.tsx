@@ -1,3 +1,4 @@
+import { Related } from "@/themes/default/related";
 import { Neighbors } from "@/themes/default/neighbors";
 import { catalog } from "@/modules/content/catalog";
 import { Outline } from "@/themes/default/outline";
@@ -57,6 +58,7 @@ export default async function Article({ params }: Props) {
           </Link>
           <Reader post={row} ids={ids} />
           <Neighbors entries={entries} id={row.publicId} />
+          <Related entries={entries} id={row.publicId} />
         </div>
         <Outline items={items} />
       </main>
