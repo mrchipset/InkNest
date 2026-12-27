@@ -195,3 +195,16 @@ export function wikiTargets(id: string, preview: boolean) {
     ]),
   );
 }
+export function globalGraph() {
+  const nodes = db()
+    .prepare(
+      "SELECT id,title,public_id as publicId FROM posts WHERE type='note' AND deleted_at IS NULL ORDER BY public_id",
+    )
+    .all() as Pick<Item, "id" | "title" | "publicId">[];
+  const edges = db()
+    .prepare(
+      `SELECT DISTINCT source_id AS source,target_id AS target FROM resolved_links l JOIN posts a ON a.id=l.source_id JOIN posts b ON b.id=l.target_id WHERE a.type='note' AND b.type='note' AND a.id<>b.id`,
+    )
+    .all() as { source: string; target: string }[];
+  return { nodes, edges };
+}

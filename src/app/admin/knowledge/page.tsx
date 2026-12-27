@@ -13,6 +13,8 @@ import { listCollections, collection } from "@/modules/knowledge/collections";
 import { typeLabels, visibilityLabels } from "@/modules/content/model";
 import { Failure } from "@/core/http";
 import { ConnectionsPanel, CreateTarget } from "./links";
+import Atlas from "./atlas";
+import { globalGraph } from "@/modules/knowledge/service";
 import Graph from "./graph";
 import { CollectionEditor, Reindex } from "./manage";
 import "./knowledge.css";
@@ -23,7 +25,7 @@ const query = z.object({
   page: z.coerce.number().int().min(1).max(100000).catch(1),
   depth: z.coerce.number().int().min(1).max(3).catch(1),
   rootId: z.uuid().optional(),
-  view: z.enum(["all", "missing", "collections"]).catch("all"),
+  view: z.enum(["all", "missing", "collections", "atlas"]).catch("all"),
   collection: z.uuid().optional(),
 });
 export default async function Knowledge({
@@ -38,6 +40,7 @@ export default async function Knowledge({
   const active = rootId ? "graph" : view;
   const tabs = [
     ["all", "全部内容", "/admin/knowledge"],
+    ["atlas", "全局图谱", "?view=atlas"],
     ["missing", "未解析链接", "?view=missing"],
     ["collections", "集合", "?view=collections"],
   ];
@@ -124,6 +127,7 @@ export default async function Knowledge({
             <Reindex />
           </>
         )}
+        {active === "atlas" && <Atlas data={globalGraph()} />}
         {current && (
           <>
             <h2>{current.post.title}</h2>

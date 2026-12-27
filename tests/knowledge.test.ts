@@ -8,6 +8,7 @@ import { users } from "@/core/database/schema";
 import { create, modify, adminPost } from "@/modules/content/service";
 import { catalog, search } from "@/modules/content/catalog";
 import {
+  globalGraph,
   connections,
   lookup,
   graph,
@@ -76,6 +77,7 @@ it("resolves both directions after edits, ambiguity, renames, trash and restorat
   expect(unresolved()).toHaveLength(2);
   const b = note("笔记 B", "[[笔记 A]]");
   expect(connections(b.id).backlinks.map((p) => p.id)).toEqual([a.id]);
+  expect(globalGraph().edges).toContainEqual({ source: a.id, target: b.id });
   expect(graph(a.id, 3).nodes).toHaveLength(2);
   expect(() => graph(a.id, 4)).toThrow();
   const duplicate = note("笔记 B");
