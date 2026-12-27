@@ -113,7 +113,7 @@ export default function WikiMenu({ editor }: { editor: BlockNoteEditor }) {
     }
     el.addEventListener("keydown", key, true);
     return () => el.removeEventListener("keydown", key, true);
-  }, [menu]);
+  }, [menu, editor]);
   return menu
     ? createPortal(
         <div

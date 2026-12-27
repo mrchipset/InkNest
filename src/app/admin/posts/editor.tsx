@@ -176,7 +176,12 @@ function Workspace({
   }, [focus]);
   const initial = copy?.data ?? original;
   const [type, setType] = useState(
-    initial?.type ?? (note !== undefined ? "note" : "post"),
+    original?.type ??
+      (note !== undefined
+        ? "note"
+        : initial?.type === "page"
+          ? "page"
+          : "post"),
   );
   const [busy, setBusy] = useState(false),
     [saving, setSaving] = useState(false);
@@ -438,8 +443,9 @@ function Workspace({
           </label>
           <h2 className="caption">正文</h2>
           <small>
-            用 [[标题]]、[[别名|显示文字]] 或 [[#编号]]
-            关联内容。公开正文中的文字对访客可见。
+            {type === "note"
+              ? "仅登录可见，不能发布。输入 [[ 搜索笔记，用方向键选择，按 Enter 插入。"
+              : "用 [[标题]]、[[别名|显示文字]] 或 [[#编号]] 关联内容。公开正文中的文字对访客可见。"}
           </small>
           <Composer
             notes={type === "note"}

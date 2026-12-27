@@ -25,7 +25,7 @@ import "./knowledge.css";
 export const metadata = { title: "知识库 · InkNest" };
 const query = z.object({
   q: z.string().max(100).catch(""),
-  type: z.enum(["", "post", "note", "page"]).catch(""),
+  type: z.enum(["", "post", "note", "page"]).catch("note"),
   page: z.coerce.number().int().min(1).max(100000).catch(1),
   depth: z.coerce.number().int().min(1).max(3).catch(1),
   rootId: z.uuid().optional(),
@@ -53,7 +53,7 @@ export default async function Knowledge({
   const { q, type, page, depth, rootId, view, collection: cid } = parsed.data;
   const active = rootId ? "graph" : view;
   const tabs = [
-    ["all", "全部内容", "/admin/knowledge"],
+    ["all", "笔记搜索", "/admin/knowledge"],
     ["transfer", "导入导出", "?view=transfer"],
     ["tree", "笔记目录", "?view=tree"],
     ["atlas", "全局图谱", "?view=atlas"],
@@ -119,7 +119,12 @@ export default async function Knowledge({
               </select>
               <button>搜索</button>
             </form>
-            <p>共 {results.total} 条 · 包含草稿和私密内容</p>
+            <p>
+              共 {results.total} 条 ·{" "}
+              {type === "note"
+                ? "私密笔记"
+                : "后台检索，文章和页面仍按各自可见性展示"}
+            </p>
             {results.rows.map((p) => (
               <div className="kb-row" key={p.id}>
                 <div>
