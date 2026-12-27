@@ -381,3 +381,21 @@
     max-height: 30vh;
   }
 }
+.ink-month {
+  margin-top: 36px;
+}
+.ink-month h2 {
+  font-size: 19px;
+  color: var(--accent);
+}
+.ink-month a {
+  display: flex;
+  gap: 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.ink-month time {
+  flex: none;
+  color: var(--dim);
+  font-size: 14px;
+}
