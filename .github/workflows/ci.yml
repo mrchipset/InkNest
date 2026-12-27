@@ -43,3 +43,14 @@ jobs:
             .playwright/test-results/**/*.png
           if-no-files-found: ignore
           retention-days: 5
+
+  container:
+    if: github.ref_type != 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build -t inknest:test .
+      - run: bash scripts/docker-smoke.sh inknest:test

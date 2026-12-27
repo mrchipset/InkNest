@@ -1,0 +1,17 @@
+services:
+  inknest:
+    image: ${INKNEST_IMAGE:-ghcr.io/mrchipset/inknest:0.4.5-beta}
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${INKNEST_PORT:-3000}:3000"
+    environment:
+      APP_URL: ${APP_URL:?Set APP_URL to the public origin}
+      APP_SECRET: ${APP_SECRET:?Set a persistent 64-character hexadecimal APP_SECRET}
+      SITE_TIMEZONE: ${SITE_TIMEZONE:-UTC}
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-20971520}
+    volumes:
+      - inknest-data:/data
+
+volumes:
+  inknest-data:
