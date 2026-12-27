@@ -4,6 +4,8 @@
 
 从旧站导入文章、分类和媒体请参照 [Typecho 迁移指南](MIGRATION.zh.md)。
 
+使用容器运行时请先阅读 [Docker Compose 部署、升级与恢复](DEPLOYMENT.zh.md)。下文的本地启动步骤适用于源码开发。
+
 ## 安装与首次启动
 
 使用 Node.js 22.23.3 和 pnpm 10.19.0。在仓库根目录执行以下命令。

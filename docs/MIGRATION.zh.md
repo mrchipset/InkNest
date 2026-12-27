@@ -1,6 +1,6 @@
 # 从 Typecho 导入 InkNest
 
-当前 CLI 支持部署在域名根目录的 Typecho SQLite 站点。文章路径为 `/archives/[cid:digital]/`，独立页面为 `/[slug].html`。其他路由需先适配。源数据库以只读方式打开。迁移工具和运行时依赖随仓库提供，需要安装开发依赖中的 tsx。只部署 Next.js 构建产物时，请在带完整依赖的维护环境中挂载同一套目标数据运行命令。
+当前 CLI 支持部署在域名根目录的 Typecho SQLite 站点。文章路径为 `/archives/[cid:digital]/`，独立页面为 `/[slug].html`。其他路由需先适配。源数据库以只读方式打开。迁移工具和运行时依赖随仓库提供，运行时依赖中已包含 tsx。使用 Docker 时参见[部署指南](DEPLOYMENT.zh.md)中的只读挂载示例。只部署 Next.js 构建产物时，请在带完整依赖的维护环境中挂载同一套目标数据运行命令。
 
 ## 1. 分开准备源站和目标站
 
