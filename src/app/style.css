@@ -286,6 +286,25 @@ footer {
 .composer:focus-within {
   outline: 2px solid #54967f;
 }
+.editor .outline {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 10px;
+  background: #f5f8f6;
+  max-height: 35vh;
+  overflow: auto;
+}
+.outline button {
+  background: transparent;
+  color: #215645;
+  text-align: left;
+  padding: 4px;
+  overflow-wrap: anywhere;
+}
+.outline button:hover {
+  background: #dfeee5;
+}
 .editor .tools {
   padding: 9px;
   background: #eff5f2;

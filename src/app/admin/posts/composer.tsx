@@ -28,6 +28,7 @@ export default function Composer({
   const [progress, setProgress] = useState<number | null>(null);
   const [problem, setProblem] = useState("");
   const [library, setLibrary] = useState(false);
+  const [outline, setOutline] = useState(false);
   const [editor] = useState(() =>
     BlockNoteEditor.create({
       dictionary: zh,
@@ -199,6 +200,13 @@ export default function Composer({
       }}
     >
       <nav className="tools" aria-label="正文工具">
+        <button
+          type="button"
+          aria-expanded={outline}
+          onClick={() => setOutline(!outline)}
+        >
+          大纲
+        </button>
         <select
           aria-label="块类型"
           value=""
@@ -268,6 +276,7 @@ export default function Composer({
         </button>
       </nav>
       {library && <Library choose={picture} />}
+      {outline && <Outline editor={editor} />}
       {progress !== null && (
         <small>
           上传中 {progress}% <progress value={progress} max={100} />
@@ -281,5 +290,47 @@ export default function Composer({
       />
       <div className="bn-container" ref={host} />
     </div>
+  );
+}
+
+function Outline({ editor }: { editor: BlockNoteEditor }) {
+  const [rows, setRows] = useState(() => editor.document);
+  useEffect(() => editor.onChange((e) => setRows(e.document)), [editor]);
+  function headings(blocks: typeof rows): typeof rows {
+    return blocks.flatMap((b) => [
+      ...(b.type === "heading" ? [b] : []),
+      ...headings(b.children),
+    ]);
+  }
+  const entries = headings(rows);
+  return (
+    <nav aria-label="文章大纲" className="outline">
+      {!entries.length && <small>插入标题后会在这里显示目录</small>}
+      {entries.map(
+        (b) =>
+          b.type === "heading" && (
+            <button
+              key={b.id}
+              type="button"
+              style={{ paddingLeft: b.props.level * 14 }}
+              onClick={() => {
+                editor.setTextCursorPosition(b.id, "start");
+                editor.focus();
+                editor.domElement
+                  ?.querySelector('[data-id="' + CSS.escape(b.id) + '"]')
+                  ?.scrollIntoView({ block: "center" });
+              }}
+            >
+              {b.content
+                .map((t) =>
+                  t.type === "text"
+                    ? t.text
+                    : t.content.map((s) => s.text).join(""),
+                )
+                .join("") || "未命名标题"}
+            </button>
+          ),
+      )}
+    </nav>
   );
 }
