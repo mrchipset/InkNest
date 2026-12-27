@@ -1,3 +1,4 @@
+import Hover from "./hover";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -57,6 +58,7 @@ export default async function Knowledge({
   if (cid && !sets.some((c) => c.id === cid)) notFound();
   return (
     <main className="desk kb">
+      <Hover />
       <header>
         <h1>知识库</h1>
         <small>仅登录可见 · 笔记不可发布</small>

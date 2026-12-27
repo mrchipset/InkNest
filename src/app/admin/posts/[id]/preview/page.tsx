@@ -1,3 +1,4 @@
+import Hover from "../../../knowledge/hover";
 import Width from "./width";
 import { guard, loadPost } from "../../../access";
 import { Reader } from "../../../../reader";
@@ -13,6 +14,7 @@ export default async function Preview({
       <header>
         <a href={"/admin/posts/" + post.id}>← 返回编辑</a>仅管理员预览
       </header>
+      <Hover />
       <Width>
         <Reader preview post={post} />
       </Width>

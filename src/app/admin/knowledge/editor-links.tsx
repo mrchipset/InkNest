@@ -1,4 +1,5 @@
 "use client";
+import Hover from "./hover";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { ConnectionsPanel, type Connections } from "./links";
@@ -20,6 +21,7 @@ export default function EditorLinks({ id }: { id: string }) {
   }, [id]);
   return (
     <details className="kb-editor" open>
+      <Hover />
       <summary>知识关联 · 已保存版本</summary>
       {data && <ConnectionsPanel data={data} />}
       {error && <small>关联加载失败，请刷新重试。</small>}

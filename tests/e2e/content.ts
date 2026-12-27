@@ -188,6 +188,8 @@ export async function checkContent(
     await expect(
       page.getByRole("link", { name: "参考", exact: true }),
     ).toBeVisible();
+    await page.getByRole("link", { name: "参考", exact: true }).hover();
+    await expect(page.getByRole("tooltip")).toContainText("读书卡片");
     await page.goto("/admin/knowledge");
     await page.getByLabel("知识库关键词").fill("读书卡片");
     await page.getByRole("button", { name: "搜索" }).click();
