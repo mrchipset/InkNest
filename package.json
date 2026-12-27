@@ -17,6 +17,10 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --conditions=react-server scripts/manage.ts db:migrate",
     "db:check": "tsx --conditions=react-server scripts/manage.ts db:check",
+    "migration:inspect": "tsx --conditions=react-server scripts/migrate-content.ts inspect",
+    "migration:import": "tsx --conditions=react-server scripts/migrate-content.ts import",
+    "migration:verify": "tsx --conditions=react-server scripts/migrate-content.ts verify",
+    "migration:rollback": "tsx --conditions=react-server scripts/migrate-content.ts rollback",
     "backup:create": "tsx --conditions=react-server scripts/manage.ts backup:create",
     "owner:setup": "tsx --conditions=react-server scripts/manage.ts owner:setup",
     "env:init": "tsx --conditions=react-server scripts/manage.ts env:init"
