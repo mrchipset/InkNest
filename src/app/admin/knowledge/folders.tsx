@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState, type DragEvent, type ReactNode } from "react";
+import { useRef, useState, type DragEvent, type ReactNode } from "react";
 import type { tree, Folder } from "@/modules/knowledge/folders";
 import { send } from "../posts/send";
 type Move = { id: string; action: "move" | "place" };
@@ -10,6 +10,7 @@ export default function Folders({
   data: ReturnType<typeof tree>;
 }) {
   const router = useRouter();
+  const dragging = useRef<Move | null>(null);
   const [moving, select] = useState<Move>(),
     [message, say] = useState(""),
     [busy, setBusy] = useState(false);
@@ -29,7 +30,7 @@ export default function Folders({
   }
   function drag(e: DragEvent, m: Move) {
     e.dataTransfer.setData("application/x-inknest", JSON.stringify(m));
-    select(m);
+    dragging.current = m;
   }
   function branch(f?: Folder): ReactNode {
     const parentId = f?.id ?? null;
@@ -41,8 +42,13 @@ export default function Folders({
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             e.preventDefault();
-            if (moving && e.dataTransfer.getData("application/x-inknest"))
-              void run({ ...moving, parentId });
+            const source = dragging.current;
+            if (
+              source &&
+              e.dataTransfer.getData("application/x-inknest") ===
+                JSON.stringify(source)
+            )
+              void run({ ...source, parentId });
           }}
         >
           <strong
@@ -112,7 +118,13 @@ export default function Folders({
   return (
     <>
       <p>拖动笔记或目录到目标目录名，也可以点「移动」后选择「移到这里」。</p>
-      <fieldset disabled={busy} className="kb-manage">
+      <fieldset
+        onDragEnd={() => {
+          dragging.current = null;
+        }}
+        disabled={busy}
+        className="kb-manage"
+      >
         {moving && <button onClick={() => select(undefined)}>取消移动</button>}
         <span role="status">{message}</span>
         {branch()}
