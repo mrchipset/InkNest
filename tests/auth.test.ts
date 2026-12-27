@@ -67,7 +67,7 @@ it("reapplies migrations safely and restores snapshot on separate connection", a
     expect(restored.select().from(users).get()?.username).toBe(data.username);
     expect(
       restored.$client.prepare("SELECT * FROM __drizzle_migrations").all(),
-    ).toHaveLength(3);
+    ).toHaveLength(4);
   } finally {
     restored.$client.close();
   }
