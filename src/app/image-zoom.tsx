@@ -17,6 +17,9 @@ export default function ImageZoom({
         type="button"
         className={children ? "zoom-image" : "zoom-button"}
         aria-label="放大图片"
+        onMouseDown={(e) => {
+          if (!children) e.preventDefault();
+        }}
         onClick={() => {
           setOpen(true);
           ref.current?.showModal();
