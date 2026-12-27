@@ -3,6 +3,7 @@ import { readTypecho } from "./typecho";
 import { config } from "@/core/config";
 import Database from "better-sqlite3";
 import { Plan } from "./plan";
+import { taxonomy } from "./taxonomy";
 export async function run(options: Options): Promise<Report> {
   if (options.action === "inspect") {
     const s = readTypecho(options.source!);
@@ -26,6 +27,7 @@ export async function run(options: Options): Promise<Report> {
     const db = new Database(config().file, { readonly: true });
     try {
       const plan = new Plan(db, readTypecho(options.source), options);
+      taxonomy(plan);
       return plan.report();
     } finally {
       db.close();
