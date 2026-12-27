@@ -1,5 +1,8 @@
 import type { Options, Report } from "./model";
 import { readTypecho } from "./typecho";
+import { config } from "@/core/config";
+import Database from "better-sqlite3";
+import { Plan } from "./plan";
 export async function run(options: Options): Promise<Report> {
   if (options.action === "inspect") {
     const s = readTypecho(options.source!);
@@ -18,6 +21,15 @@ export async function run(options: Options): Promise<Report> {
       errors: [],
       warnings: s.warnings,
     };
+  }
+  if (options["dry-run"] && options.source) {
+    const db = new Database(config().file, { readonly: true });
+    try {
+      const plan = new Plan(db, readTypecho(options.source), options);
+      return plan.report();
+    } finally {
+      db.close();
+    }
   }
   throw Error("Unsupported migration action: " + options.action);
 }
