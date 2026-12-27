@@ -103,6 +103,7 @@ function body(b: ContentBlock) {
                         key={j}
                         colSpan={cell.props.colspan}
                         rowSpan={cell.props.rowspan}
+                        style={{ textAlign: cell.props.textAlignment }}
                       >
                         {rich(cell.content)}
                       </Tag>

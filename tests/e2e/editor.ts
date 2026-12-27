@@ -465,6 +465,14 @@ export async function checkEditor(
     await page.keyboard.press("End");
     await page.keyboard.insertText("片");
     await expect(marker).toContainText("小图片");
+    await page.getByRole("button", { name: "居中对齐" }).click();
+    await expect(
+      editor.locator('td[data-text-alignment="center"]'),
+    ).toHaveCount(1);
+    await page.getByRole("button", { name: "下方插入行" }).click();
+    await expect(editor.locator("tr")).toHaveCount(3);
+    await page.getByRole("button", { name: "右侧插入列" }).click();
+    await expect(editor.locator("tr").first().locator("td,th")).toHaveCount(3);
     await editor.locator("img").click();
     await expect(marker).toHaveText("![样图](" + url + ")");
     await page.getByRole("button", { name: "放大图片" }).click();

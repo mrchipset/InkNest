@@ -7,6 +7,16 @@ import { markdownPreview } from "@/modules/editor/markdown-preview";
 import { callout, preserveCalloutLines } from "@/modules/editor/callouts";
 import SlashMenu from "./slash-menu";
 import ImageZoom from "../../image-zoom";
+import {
+  addRowAfter,
+  addColumnAfter,
+  deleteColumn,
+  deleteRow,
+  setCellAttr,
+  isInTable,
+  findTable,
+  TableMap,
+} from "@tiptap/pm/tables";
 import Library, { upload, formats, type Picture } from "../media/library";
 import { blocks, type ContentBlock } from "@/modules/editor/blocks";
 
@@ -371,6 +381,7 @@ export default function Composer({
       />
       <div className="bn-container" ref={host} />
       <ImageTools editor={editor} />
+      <TableTools editor={editor} />
       <Statistics editor={editor} />
     </div>
   );
@@ -403,6 +414,51 @@ function Statistics({ editor }: { editor: BlockNoteEditor }) {
   );
 }
 
+function TableTools({ editor }: { editor: BlockNoteEditor }) {
+  const [size, setSize] = useState<{ width: number; height: number }>();
+  useEffect(() => {
+    const update = () => {
+      const state = editor.prosemirrorState;
+      const table = isInTable(state) && findTable(state.selection.$from);
+      setSize(table ? TableMap.get(table.node) : undefined);
+    };
+    const a = editor.onSelectionChange(update),
+      b = editor.onChange(update);
+    return () => {
+      a();
+      b();
+    };
+  }, [editor]);
+  if (!size) return null;
+  const actions: [string, typeof addRowAfter, boolean?][] = [
+    ["下方插入行", addRowAfter, size.height >= 500],
+    ["右侧插入列", addColumnAfter, size.width >= 64],
+    ["删除行", deleteRow, size.height <= 1],
+    ["删除列", deleteColumn, size.width <= 1],
+    ["左对齐", setCellAttr("textAlignment", "left")],
+    ["居中对齐", setCellAttr("textAlignment", "center")],
+    ["右对齐", setCellAttr("textAlignment", "right")],
+  ];
+  return (
+    <nav aria-label="表格工具" className="tools">
+      {actions.map(([label, cmd, disabled]) => (
+        <button
+          type="button"
+          key={label}
+          disabled={disabled}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            const view = editor.prosemirrorView;
+            cmd(view.state, view.dispatch);
+            view.focus();
+          }}
+        >
+          {label}
+        </button>
+      ))}
+    </nav>
+  );
+}
 function ImageTools({ editor }: { editor: BlockNoteEditor }) {
   const [picture, setPicture] = useState<{
     id: string;
