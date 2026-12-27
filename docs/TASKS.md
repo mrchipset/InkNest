@@ -89,6 +89,19 @@ Acceptance: source untouched; sampled old URLs resolve exactly; counts and unres
 - [x] Configure the site identity, logo and navigation in the admin.
 Acceptance: public listings exclude private, unlisted and unpublished entries. Numeric permalinks and legacy redirects remain stable.
 
+## M4.6 — Packaging and release automation
+- [x] Reuse CI checks on branches, pull requests and release tags.
+- [x] Retain failed Playwright reports and screenshots for five days.
+- [x] Build a non-root Linux image with the management and migration CLIs.
+- [x] Test Compose startup and volume persistence across container recreation.
+- [x] Configure versioned GHCR publishing after validation.
+- [x] Automate GitHub releases with a pinned image digest and deployment files.
+- [x] Document deployment, upgrades, backups and recovery in both languages.
+- [x] Add the MIT license, a contribution guide and issue forms.
+- [x] Add badges and screenshots built from demo content.
+- [ ] Verify the published v0.4.5-beta pre-release and anonymous GHCR pull.
+Acceptance: a clean host can pull the tagged image and bring up the site with the matching Compose file.
+
 ## M5 — Knowledge
 - [ ] Private note type.
 - [ ] Wikilink parser/resolver.
