@@ -32,9 +32,14 @@ export default function View({
         } catch {
           /* Storage blocked: use a per-view random value. */
         }
-        const referrer = document.referrer
-          ? new URL(document.referrer).origin
-          : undefined;
+        // Client-side navigations keep the original document.referrer.
+        const first = performance.getEntriesByType("navigation")[0];
+        const entry =
+          !first || new URL(first.name).pathname === location.pathname;
+        const referrer =
+          entry && document.referrer
+            ? new URL(document.referrer).origin
+            : undefined;
         void fetch("/api/v1/analytics/collect", {
           method: "POST",
           credentials: "same-origin",

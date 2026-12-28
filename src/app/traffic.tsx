@@ -11,6 +11,7 @@ import {
 import View from "./view";
 
 export async function Traffic({ page }: { page: number | string }) {
+  let day: string;
   try {
     const h = await headers();
     if (excluded(h)) return null;
@@ -32,8 +33,9 @@ export async function Traffic({ page }: { page: number | string }) {
       return null;
     }
     if (!preferences().enabled) return null;
-    return <View page={key} day={dayOf()} />;
+    day = dayOf();
   } catch {
     return null;
   }
+  return <View page={page} day={day} />;
 }
