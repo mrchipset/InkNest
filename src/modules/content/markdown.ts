@@ -1,5 +1,6 @@
 import type { ContentBlock, Inline } from "../editor/blocks";
 import { plain } from "../knowledge/text";
+import { info } from "../reading/code";
 import { wikiMatches, normalizeTarget } from "../knowledge/wiki";
 
 const escape = (s: string) =>
@@ -82,7 +83,7 @@ export function markdownBody(
         fence = ticks(source, 3);
       return (
         fence +
-        (p?.language ?? "").replace(/[^\w+#.-]/g, "") +
+        (p?.language ? info(p.language).fence : "") +
         "\n" +
         source +
         "\n" +

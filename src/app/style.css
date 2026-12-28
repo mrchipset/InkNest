@@ -876,6 +876,10 @@ main.book.preview {
   user-select: none;
 }
 .editor .code-controls :is(select, button) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 12em;
+  white-space: nowrap;
   font: 13px/1.5 system-ui;
   width: auto;
   margin: 0;

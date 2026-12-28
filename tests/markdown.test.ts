@@ -1,5 +1,15 @@
 import { expect, it } from "vitest";
 import { markdownBody } from "@/modules/content/markdown";
+import { exportFences, restoreFences } from "@/modules/reading/fences";
+it("round trips filename, emphasized lines and tabs without leaking fence markup into code", () => {
+  const fence = "```ts file=demo.ts {2} group=example\nhello\n```";
+  const rows: ContentBlock[] = [{ type: "codeBlock", content: "hello" }];
+  restoreFences(fence, rows);
+  expect(exportFences("```ts\nhello\n```", rows)).toEqual(fence);
+  expect(
+    markdownBody(rows, "https://example.org", new Set(), new Map()),
+  ).toEqual(fence);
+});
 import type { ContentBlock } from "@/modules/editor/blocks";
 const text = (value: string) => [
   { type: "text" as const, text: value, styles: {} },

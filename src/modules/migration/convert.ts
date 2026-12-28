@@ -1,4 +1,5 @@
 import { unified } from "unified";
+import { restoreFences } from "../reading/fences";
 import parse from "remark-parse";
 import gfm from "remark-gfm";
 import html from "remark-rehype";
@@ -230,5 +231,7 @@ export function convert(
     return out;
   }
   output.push(...group(root.children));
+  if (/^\s*<!--markdown-->/.test(input))
+    restoreFences(input.replace(/^\s*<!--markdown-->/, ""), output);
   return blocks.parse(output);
 }

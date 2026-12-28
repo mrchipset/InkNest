@@ -4,6 +4,7 @@ import { zh } from "@blocknote/core/locales";
 import "@blocknote/core/style.css";
 import { useEffect, useRef, useState } from "react";
 import { markdownPreview } from "@/modules/editor/markdown-preview";
+import { restoreFences, exportFences } from "@/modules/reading/fences";
 import { callout, preserveCalloutLines } from "@/modules/editor/callouts";
 import WikiMenu from "../knowledge/wiki-menu";
 import SlashMenu from "./slash-menu";
@@ -118,6 +119,7 @@ export default function Composer({
       const parsed = editor.tryParseMarkdownToBlocks(
         preserveCalloutLines(text),
       );
+      restoreFences(text, parsed);
       if (!blocks.safeParse(parsed).success)
         throw Error("含不支持的块或外部图片，请先将图片上传到媒体库");
       if (confirm("用导入的 Markdown 替换编辑区正文？可通过撤销还原。")) {
@@ -139,6 +141,7 @@ export default function Composer({
         const parsed = editor.tryParseMarkdownToBlocks(
           preserveCalloutLines(source),
         );
+        restoreFences(source, parsed);
         if (!blocks.safeParse(parsed).success)
           throw Error("含不支持的格式或外部图片，原稿已保留");
         editor.replaceBlocks(
@@ -151,7 +154,10 @@ export default function Composer({
       setSourceError((e as Error).message);
     }
   }
-  function download(text = editor.blocksToMarkdownLossy()) {
+  function markdownSource() {
+    return exportFences(editor.blocksToMarkdownLossy(), editor.document);
+  }
+  function download(text = markdownSource()) {
     const url = URL.createObjectURL(
       new Blob([text], {
         type: "text/markdown;charset=utf-8",
@@ -329,7 +335,7 @@ export default function Composer({
         <button
           type="button"
           onClick={() => {
-            original.current = editor.blocksToMarkdownLossy();
+            original.current = markdownSource();
             setSource(original.current);
             setSourceError("");
             sourceDialog.current?.showModal();
