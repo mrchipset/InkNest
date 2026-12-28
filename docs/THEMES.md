@@ -21,6 +21,8 @@ Sign in and open [Appearance on localhost](http://localhost:3000/admin/appearanc
 3. Click **添加导航** (add link) and use **上移** (move up) to reorder links. Keep 1–8 items with labels up to 16 characters and unique destinations up to 300 characters. Use a single leading slash for local paths or `https://` for external links. Avoid whitespace and backslashes.
 4. Click **保存外观** (save), wait for **外观设置已保存**, then open **查看首页** (view homepage). Check each link in a signed-out window.
 
+Under **网站备案**, enter the complete ICP and public security filing numbers as plain text (up to 64 characters each). The footer links each number to its lookup service. The public security link uses the digits from the filing number. Clear either field and save to hide it. Existing configurations default to empty fields.
+
 For example, publish a public About page and copy its permalink. If its ID is 42, your menu could look like this.
 
 | Label | Destination |

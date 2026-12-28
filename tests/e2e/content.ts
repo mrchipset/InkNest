@@ -76,11 +76,26 @@ export async function checkContent(
       try {
         await reader.goto("/admin/appearance");
         await reader.getByLabel("站点名称").fill("Test Nest");
+        await reader.getByLabel("ICP备案号").fill("京ICP备12345678号-1");
+        await reader
+          .getByLabel("公安备案号")
+          .fill("京公网安备 11000000000000 号");
         await reader.getByText("保存外观").click();
         await expect(reader.getByRole("status")).toHaveText("外观设置已保存");
         await reader.setViewportSize({ width: 390, height: 844 });
         await reader.goto("/");
         await expect(reader.locator(".ink-brand")).toHaveText("Test Nest");
+        const filings = reader.locator(".ink-filings");
+        await expect(filings.getByText("京ICP备12345678号-1")).toHaveAttribute(
+          "href",
+          "https://beian.miit.gov.cn/",
+        );
+        await expect(
+          filings.getByText("京公网安备 11000000000000 号"),
+        ).toHaveAttribute(
+          "href",
+          "https://beian.mps.gov.cn/#/query/webSearch?code=11000000000000",
+        );
         const mode = reader.locator(".ink-actions button");
         await mode.click();
         await mode.click();
@@ -98,6 +113,16 @@ export async function checkContent(
         ).toBe(390);
         await reader.locator(".reading .ink-meta a").first().click();
         await expect(reader.locator(".ink-entry h3")).toHaveText("改名后");
+        await reader.goto("/admin/appearance");
+        await expect(reader.getByLabel("ICP备案号")).toHaveValue(
+          "京ICP备12345678号-1",
+        );
+        await reader.getByLabel("ICP备案号").fill("");
+        await reader.getByLabel("公安备案号").fill("");
+        await reader.getByText("保存外观").click();
+        await expect(reader.getByRole("status")).toHaveText("外观设置已保存");
+        await reader.goto("/");
+        await expect(filings).toHaveCount(0);
       } finally {
         await reader.close();
       }

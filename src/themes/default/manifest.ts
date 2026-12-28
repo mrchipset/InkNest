@@ -7,6 +7,8 @@ export const manifest = {
     name: z.string().trim().min(1).max(36),
     title: z.string().trim().min(1).max(50),
     description: z.string().trim().max(140),
+    icpFiling: z.string().trim().max(64).default(""),
+    policeFiling: z.string().trim().max(64).default(""),
     logo: z.string().regex(/^$|^\/api\/v1\/media\/[a-f\d-]{36}\/file$/),
     menu: z
       .array(
@@ -35,6 +37,8 @@ export const defaults: Settings = {
   name: "InkNest",
   title: "墨巢手记",
   description: "记录开发实践、技术探索与日常思考。",
+  icpFiling: "",
+  policeFiling: "",
   logo: "",
   menu: [
     { label: "首页", href: "/" },

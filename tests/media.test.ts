@@ -206,3 +206,28 @@ it("copies only a thumbnail for the logo and rejects invalid menu changes", asyn
   await saveSite(initial);
   expect(logoBytes().length).toBe(0);
 });
+it("defaults legacy appearance settings to empty filing numbers and stores them independently", async () => {
+  const initial = siteSettings();
+  const legacy = {
+    name: initial.name,
+    title: initial.title,
+    description: initial.description,
+    logo: initial.logo,
+    menu: initial.menu,
+  };
+  await saveSite(legacy);
+  expect(siteSettings()).toMatchObject({ icpFiling: "", policeFiling: "" });
+  await saveSite({
+    ...legacy,
+    icpFiling: " 京ICP备12345678号-1 ",
+    policeFiling: "   ",
+  });
+  expect(siteSettings()).toMatchObject({
+    icpFiling: "京ICP备12345678号-1",
+    policeFiling: "",
+  });
+  await expect(
+    saveSite({ ...legacy, policeFiling: "1".repeat(65) }),
+  ).rejects.toThrow();
+  await saveSite(initial);
+});

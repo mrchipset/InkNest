@@ -42,6 +42,7 @@ export async function Shell({
   active: string;
   children: ReactNode;
 }) {
+  const code = site.policeFiling.normalize("NFKC").replace(/\D/g, "");
   return (
     <div className="ink" data-theme="ink">
       <header className="ink-bar">
@@ -83,6 +84,31 @@ export async function Shell({
           <span>
             © {new Date().getFullYear()} {site.name}
           </span>
+          {(site.icpFiling || site.policeFiling) && (
+            <div className="ink-filings">
+              {site.icpFiling && (
+                <a
+                  href="https://beian.miit.gov.cn/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {site.icpFiling}
+                </a>
+              )}
+              {site.policeFiling && (
+                <a
+                  href={
+                    "https://beian.mps.gov.cn/#/query/webSearch" +
+                    (code ? "?code=" + code : "")
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {site.policeFiling}
+                </a>
+              )}
+            </div>
+          )}
           <Link href="/admin" prefetch={false}>
             站点管理
           </Link>

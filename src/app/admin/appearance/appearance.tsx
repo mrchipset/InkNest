@@ -33,6 +33,30 @@ export default function Appearance({ initial }: { initial: Settings }) {
             />
           </label>
         ))}
+        <h2>网站备案</h2>
+        <p>
+          填写完整备案号后，前台页脚会显示对应的查询链接。两项均可留空，清空后保存即可隐藏。
+        </p>
+        <div className="pair">
+          <label>
+            ICP备案号
+            <input
+              maxLength={64}
+              value={site.icpFiling}
+              placeholder="例如 京ICP备12345678号-1"
+              onChange={(e) => change({ icpFiling: e.target.value })}
+            />
+          </label>
+          <label>
+            公安备案号
+            <input
+              maxLength={64}
+              value={site.policeFiling}
+              placeholder="例如 京公网安备 11000000000000 号"
+              onChange={(e) => change({ policeFiling: e.target.value })}
+            />
+          </label>
+        </div>
         <h2>Logo</h2>
         <p>
           保存后将公开所选图片的缩略图副本。删除媒体库原图不会移除站点 Logo。

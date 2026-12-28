@@ -103,7 +103,23 @@
 }
 .ink-foot .ink-wrap {
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 16px;
+}
+.ink-filings {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .ink-filings {
+    order: 1;
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
 }
 .ink :is(h1, h2, h3) {
   text-wrap: pretty;
