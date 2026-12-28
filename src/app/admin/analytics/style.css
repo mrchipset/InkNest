@@ -1,0 +1,242 @@
+.traffic-board {
+  --jade: #11735c;
+  --amber: #b66316;
+  --line: #86a19645;
+  width: min(1120px, 92%);
+  margin: 54px auto 88px;
+  font-variant-numeric: tabular-nums;
+}
+.admin-dark .traffic-board {
+  --jade: #68d7b3;
+  --amber: #f5bc6f;
+}
+.traffic-board section {
+  padding: 21px 23px;
+  border-radius: 15px;
+  min-width: 0;
+}
+.traffic-board h1 {
+  margin: 0;
+  font-size: 29px;
+  letter-spacing: -0.04em;
+}
+.traffic-board h2 {
+  font-size: 17px;
+  margin: 0;
+}
+.traffic-board .running {
+  color: var(--jade);
+}
+.traffic-board .paused {
+  color: var(--amber);
+}
+.dash-row,
+.traffic-board form,
+.formats div,
+.legend,
+.ticks {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.traffic-board .seg {
+  display: flex;
+  gap: 3px;
+  background: #7799881a;
+  padding: 4px;
+  border-radius: 11px;
+  flex-wrap: wrap;
+}
+.traffic-board .seg :is(a, button) {
+  display: block;
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 550;
+  text-decoration: none;
+  background: none;
+  color: inherit;
+  border-radius: 8px;
+}
+.traffic-board .seg :is([aria-current], [aria-pressed="true"]) {
+  background: #12624d;
+  color: white;
+}
+.traffic-board .seg :is(a, button):hover {
+  box-shadow: inset 0 0 0 1px var(--jade);
+}
+.traffic-board .kpis,
+.traffic-board .rankings {
+  display: grid;
+  gap: 15px;
+  margin: 18px 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.traffic-board .kpis {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.traffic-board .kpis strong {
+  display: block;
+  color: var(--jade);
+  font-size: clamp(28px, 3vw, 40px);
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+.traffic-board .kpis section:nth-child(n + 3) strong {
+  color: var(--amber);
+}
+.traffic-board .kpis small {
+  font-size: 14px;
+}
+.traffic-board .legend,
+.traffic-board .formats div {
+  justify-content: flex-start;
+  margin: 15px 0;
+  gap: 10px 23px;
+  font-size: 14px;
+}
+.traffic-board .legend span:before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background: var(--jade);
+  border-radius: 50%;
+  margin-right: 7px;
+}
+.traffic-board .legend span + span:before {
+  background: var(--amber);
+}
+.traffic-board .plot {
+  position: relative;
+  margin: 0 9px 0 44px;
+}
+.traffic-board .plot svg {
+  display: block;
+  width: 100%;
+  height: 190px;
+  overflow: visible;
+}
+.traffic-board .plot small {
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 5px;
+}
+.traffic-board .plot small + small {
+  top: 165px;
+}
+.traffic-board .plot input {
+  cursor: crosshair;
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+.traffic-board .plot:focus-within {
+  outline: 2px solid var(--jade);
+}
+.traffic-board .ticks {
+  font-size: 12px;
+  opacity: 0.76;
+  margin-left: 30px;
+  gap: 0;
+}
+.traffic-board .formats {
+  margin-top: 16px;
+}
+.traffic-board .formats strong {
+  font-size: 22px;
+  margin-left: 8px;
+  color: var(--jade);
+}
+.traffic-board ol {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+.traffic-board li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  margin: 6px 0;
+  gap: 8px;
+  font-size: 14px;
+  isolation: isolate;
+  overflow-wrap: anywhere;
+}
+.traffic-board li i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--jade);
+  opacity: 0.09;
+  z-index: -1;
+  border-radius: 5px;
+}
+.traffic-board li a {
+  text-decoration: none;
+}
+.traffic-board li a:hover {
+  text-decoration: underline;
+}
+.traffic-board p {
+  font-size: 14px;
+}
+.traffic-board summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.traffic-board form {
+  justify-content: flex-start;
+}
+.traffic-board form :is(button, input, label) {
+  width: auto;
+  margin: 0;
+}
+.traffic-board form button:last-child {
+  background: none;
+  border: 1px solid var(--line);
+  color: inherit;
+}
+.traffic-board [role="status"] {
+  margin-top: 10px;
+}
+@media (max-width: 1120px) {
+  .traffic-board .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  .traffic-board .rankings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .traffic-board section {
+    padding: 15px;
+  }
+  .traffic-board .kpis {
+    gap: 9px;
+  }
+  .traffic-board .kpis small {
+    font-size: 12px;
+  }
+  .traffic-board .ticks span:nth-child(even) {
+    display: none;
+  }
+  .traffic-board .seg :is(a, button) {
+    padding: 6px 9px;
+  }
+  .traffic-board .legend {
+    font-size: 12px;
+    gap: 8px;
+  }
+  .traffic-board .plot svg {
+    height: 165px;
+  }
+  .traffic-board .plot small + small {
+    top: 142px;
+  }
+}

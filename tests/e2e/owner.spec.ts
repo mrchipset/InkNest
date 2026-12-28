@@ -59,6 +59,8 @@ test("owner authentication, publication, permalink stability and private access"
     (await request.post(prefix + "login", { headers, data })).ok(),
   ).toBeTruthy();
   await fill(password);
+  await expect(page.getByRole("heading", { name: "访问概览" })).toBeVisible();
+  await page.getByRole("link", { name: "账号与会话" }).click();
   await expect(page.getByText("当前会话", { exact: false })).toBeVisible();
   const cookie = (await page.context().cookies()).find(
     (c) => c.name === "cms_session",
@@ -93,7 +95,7 @@ test("owner authentication, publication, permalink stability and private access"
   ).toBe(401);
   await page.reload();
   await fill(newPassword);
-  await expect(page.getByText("当前会话", { exact: false })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "访问概览" })).toBeVisible();
   // Keep all attempts in the same minute, independent of the editor and graph tests.
   for (let i = 0; i < 6; i++)
     expect(
@@ -105,7 +107,7 @@ test("owner authentication, publication, permalink stability and private access"
   await checkContent(page, request, baseURL!);
   await checkPages(page, request, baseURL!);
   await checkAgents(page, request, baseURL!);
-  await page.goto("/admin");
+  await page.goto("/admin/account");
   await page.getByRole("button", { name: "退出登录" }).click();
   await expect(page.getByRole("heading", { name: "管理员登录" })).toBeVisible();
   expect((await api.get(prefix + "me")).status()).toBe(401);

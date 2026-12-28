@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 const routes = [
+  ["/admin", "仪表盘"],
   ["/admin/posts", "内容管理"],
   ["/admin/posts/new", "写文章"],
   ["/admin/pages", "页面管理"],
@@ -10,7 +11,7 @@ const routes = [
   ["/admin/posts?scope=trash", "回收站"],
   ["/admin/appearance", "站点外观"],
   ["/admin/agents", "Agent 管理"],
-  ["/admin", "账号与会话"],
+  ["/admin/account", "账号与会话"],
   ["/", "查看站点 ↗"],
 ];
 export default function Sidebar() {
