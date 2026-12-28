@@ -15,6 +15,9 @@ import { pageMenu, listPages, reorderPages } from "@/modules/content/pages";
 import * as cms from "@/modules/content/service";
 import { documents } from "@/modules/content/discovery";
 import { GET as index } from "@/app/llms.txt/route";
+import { GET as feed } from "@/app/rss.xml/route";
+import { GET as sitemap } from "@/app/sitemap.xml/route";
+import { GET as robots } from "@/app/robots.txt/route";
 import { documentMetadata, StructuredData } from "@/app/seo";
 import { GET as markdown } from "@/app/api/markdown/[id]/route";
 const root = mkdtempSync(path.join(tmpdir(), "content-"));
@@ -377,6 +380,11 @@ it("paginates agent discovery and rechecks publication on every request", async 
       cms.modify(p.id, "publish", { version: 1 });
     if (state === "deleted") cms.modify(p.id, "delete", { version: 2 });
     expect((await read(p)).status).toBe(404);
+    for (const response of [feed(), sitemap()]) {
+      expect(await response.text()).not.toContain(
+        "/archives/" + p.publicId + "/",
+      );
+    }
   }
   for (let i = 0; i < 21; i++) {
     const row = cms.create(author, {
@@ -386,12 +394,22 @@ it("paginates agent discovery and rechecks publication on every request", async 
     cms.modify(row.id, "publish", { version: 1 });
   }
   const p = cms.create(author, {
-    title: "Visible document",
+    title: "Visible document <A&B>",
     visibility: "public",
     contentJson: [{ type: "paragraph", content: "正文" }],
   });
   cms.modify(p.id, "publish", { version: 1 });
   const first = await index(req).text();
+  const rss = await feed().text();
+  expect(rss.match(/<item>/g)).toHaveLength(20);
+  expect(rss).toContain("Visible document &lt;A&amp;B&gt;");
+  expect(rss).not.toContain("<A&B>");
+  expect(await sitemap().text()).toContain(
+    "<loc>https://example.org/archives/" + p.publicId + "/</loc>",
+  );
+  expect(await robots().text()).toContain(
+    "Sitemap: https://example.org/sitemap.xml",
+  );
   expect(first).toContain("https://example.org/archives/" + p.publicId + ".md");
   expect(first).toContain("/llms.txt?page=2");
   expect(first).not.toMatch(/Confidential|untrusted.example/);
@@ -407,4 +425,6 @@ it("paginates agent discovery and rechecks publication on every request", async 
   cms.modify(p.id, "unpublish", { version: 3 });
   expect((await read(p)).status).toBe(404);
   expect(await index(req).text()).not.toContain("Changed title");
+  expect(await feed().text()).not.toContain("Changed title");
+  expect(await sitemap().text()).not.toContain("/archives/" + p.publicId + "/");
 });

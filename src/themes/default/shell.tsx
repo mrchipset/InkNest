@@ -109,6 +109,7 @@ export async function Shell({
               )}
             </div>
           )}
+          <a href="/rss.xml">RSS</a>
           <Link href="/admin" prefetch={false}>
             站点管理
           </Link>
