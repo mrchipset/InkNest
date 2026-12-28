@@ -167,7 +167,10 @@ Acceptance: analytics failure does not affect rendering; private content exclude
 
 ## M7.3 — Series and tutorials
 
-- [ ] Define ordering and navigation for multi-part tutorials.
+- [x] Manage series, chapter membership, order, visibility and home recommendations.
+- [x] Show featured series on the homepage and publish a directory and individual series pages.
+- [x] Navigate between chapters, resume locally and track completed chapters.
+- [x] Expose ordered Markdown indexes, llms.txt links, structured data and sitemap entries for public series.
 
 ## M8 — Backup and release
 - [ ] Consistent SQLite backup.
