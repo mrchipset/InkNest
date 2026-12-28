@@ -364,3 +364,32 @@ export const agentEvents = sqliteTable(
   },
   (t) => [index("agent_events_by_agent").on(t.agentId, t.id)],
 );
+export const analyticsSettings = sqliteTable("analytics_settings", {
+  id: integer().primaryKey(),
+  enabled: integer({ mode: "boolean" }).notNull().default(true),
+  retentionDays: integer("retention_days").notNull().default(90),
+  cleanedDay: text("cleaned_day").notNull().default(""),
+});
+export const analyticsEvents = sqliteTable(
+  "analytics_events",
+  {
+    id: integer().primaryKey(),
+    day: text().notNull(),
+    createdAt: integer("created_at").notNull(),
+    kind: text({ enum: ["html", "markdown", "index"] }).notNull(),
+    audience: text({
+      enum: ["reader", "agent", "crawler", "unknown"],
+    }).notNull(),
+    page: text().notNull(),
+    postId: text("post_id").references(() => posts.id, { onDelete: "cascade" }),
+    visitor: text(),
+    source: text(),
+    device: text(),
+    client: text(),
+  },
+  (t) => [
+    index("analytics_day").on(t.day, t.kind, t.audience),
+    index("analytics_post").on(t.postId, t.day),
+    index("analytics_recent").on(t.visitor, t.page, t.createdAt),
+  ],
+);
