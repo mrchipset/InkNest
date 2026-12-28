@@ -8,13 +8,16 @@ import { imageId } from "@/modules/editor/blocks";
 import { file } from "@/modules/media/service";
 import { defaults, manifest } from "@/themes/default/manifest";
 
-const stored = z.object({ settings: manifest.settings, thumbnail: z.string() });
+export const storedSite = z.object({
+  settings: manifest.settings,
+  thumbnail: z.string(),
+});
 function location() {
   return path.join(config().root, "site.json");
 }
 function current() {
   try {
-    return stored.parse(JSON.parse(readFileSync(location(), "utf8")));
+    return storedSite.parse(JSON.parse(readFileSync(location(), "utf8")));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     return { settings: defaults, thumbnail: "" };

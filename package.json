@@ -25,6 +25,9 @@
     "migration:verify": "tsx --conditions=react-server scripts/migrate-content.ts verify",
     "migration:rollback": "tsx --conditions=react-server scripts/migrate-content.ts rollback",
     "backup:create": "tsx --conditions=react-server scripts/manage.ts backup:create",
+    "backup:export": "tsx --conditions=react-server scripts/manage.ts backup:export",
+    "backup:verify": "tsx --conditions=react-server scripts/manage.ts backup:verify",
+    "backup:restore": "tsx --conditions=react-server scripts/manage.ts backup:restore",
     "owner:setup": "tsx --conditions=react-server scripts/manage.ts owner:setup",
     "env:init": "tsx --conditions=react-server scripts/manage.ts env:init"
   },

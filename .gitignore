@@ -14,6 +14,8 @@ coverage/
 /.codex/config.toml
 
 # Private site backups and migration sources
+/backup-*/
+/backups/
 /legacy/
 /imports/
 /migration-reports/
