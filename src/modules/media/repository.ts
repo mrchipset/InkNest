@@ -46,10 +46,12 @@ export function syncImages(
 export function add(
   row: typeof media.$inferInsert,
   sizes: (typeof variants.$inferInsert)[],
+  onInsert?: (id: string) => void,
 ) {
   database().transaction((tx) => {
     tx.insert(media).values(row).run();
     tx.insert(variants).values(sizes).run();
+    onInsert?.(row.id);
   });
 }
 export function get(id: string) {

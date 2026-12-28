@@ -106,7 +106,7 @@ export async function decode(bytes: Buffer, mime: string, offline = false) {
   }
   return { outputs, actual, width: info.width, height: info.height };
 }
-export async function upload(file: File) {
+export async function upload(file: File, onInsert?: (id: string) => void) {
   if (file.size > config().MAX_UPLOAD_BYTES)
     throw new Failure(413, "TOO_LARGE", "文件超过上传限制");
   const bytes = Buffer.from(await file.arrayBuffer());
@@ -154,6 +154,7 @@ export async function upload(file: File) {
         sizeBytes: o.data.length,
         storageKey: id + "/" + o.name,
       })),
+      onInsert,
     );
   } catch (e) {
     await rm(moved ? dest : temp, { recursive: true, force: true });

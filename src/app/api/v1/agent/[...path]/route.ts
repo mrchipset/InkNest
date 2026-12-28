@@ -2,7 +2,14 @@ import { NextRequest } from "next/server";
 import { z } from "zod";
 import { config } from "@/core/config";
 import { body, handle, success, Failure } from "@/core/http";
-import { audit, identify, type Agent } from "@/modules/agent/identity";
+import { uploadImage } from "@/modules/agent/images";
+import { parseUpload } from "@/modules/media/service";
+import {
+  audit,
+  identify,
+  requireUpload,
+  type Agent,
+} from "@/modules/agent/identity";
 import { get, list, writeDraft } from "@/modules/agent/drafts";
 import { catalog, search } from "@/modules/content/catalog";
 import { terms, missing } from "@/modules/content/service";
@@ -38,6 +45,18 @@ async function route(
         .min(1)
         .max(100000)
         .parse(query.get("page") ?? 1);
+      if (area === "images" && !id && req.method === "POST") {
+        action = "image.upload";
+        requireUpload(agent);
+        const image = await uploadImage(agent, await parseUpload(req));
+        resource = image.id;
+        return success({
+          id: image.id,
+          url: image.url,
+          width: image.width,
+          height: image.height,
+        });
+      }
       if (area === "drafts") {
         if (id) resource = z.uuid().parse(id);
         if (req.method === "GET") {
