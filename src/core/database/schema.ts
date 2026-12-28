@@ -306,3 +306,61 @@ export const noteLocations = sqliteTable(
   },
   (t) => [index("notes_in_folder").on(t.folderId)],
 );
+export const agents = sqliteTable("agents", {
+  id: text().primaryKey(),
+  ownerId: text("owner_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  name: text().notNull(),
+  tokenHash: text("token_hash").unique(),
+  enabled: integer({ mode: "boolean" }).notNull().default(true),
+  canUpload: integer("can_upload", { mode: "boolean" }).notNull(),
+  draftLimit: integer("draft_limit").notNull(),
+  uploadMiB: integer("upload_mib").notNull(),
+  expiresAt: integer("expires_at").notNull(),
+  createdAt: integer("created_at").notNull(),
+  lastUsedAt: integer("last_used_at"),
+  usageDay: text("usage_day").notNull().default(""),
+  draftsUsed: integer("drafts_used").notNull().default(0),
+  bytesUsed: integer("bytes_used").notNull().default(0),
+});
+const agentId = () =>
+  text("agent_id")
+    .notNull()
+    .references(() => agents.id, { onDelete: "cascade" });
+export const agentDrafts = sqliteTable(
+  "agent_drafts",
+  {
+    postId: text("post_id")
+      .primaryKey()
+      .references(() => posts.id, { onDelete: "cascade" }),
+    agentId: agentId(),
+    version: integer().notNull(),
+    markdown: text().notNull(),
+    claimedAt: integer("claimed_at"),
+  },
+  (t) => [index("agent_owned_drafts").on(t.agentId, t.claimedAt)],
+);
+export const agentImages = sqliteTable(
+  "agent_images",
+  {
+    mediaId: text("media_id")
+      .primaryKey()
+      .references(() => media.id, { onDelete: "cascade" }),
+    agentId: agentId(),
+    checksum: text().notNull(),
+  },
+  (t) => [uniqueIndex("agent_image_checksum").on(t.agentId, t.checksum)],
+);
+export const agentEvents = sqliteTable(
+  "agent_events",
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    agentId: agentId(),
+    action: text().notNull(),
+    resource: text(),
+    status: integer().notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [index("agent_events_by_agent").on(t.agentId, t.id)],
+);

@@ -64,6 +64,13 @@
       "when": 1798421688377,
       "tag": "0008_standalone_pages",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1798424795229,
+      "tag": "0009_agent_writers",
+      "breakpoints": true
     }
   ]
 }
