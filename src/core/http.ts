@@ -16,11 +16,13 @@ export function success(data: unknown, meta: unknown = {}) {
 export async function handle(
   request: Request,
   run: () => Promise<NextResponse>,
+  auth: "session" | "bearer" = "session",
 ) {
   const requestId = crypto.randomUUID();
   let response: NextResponse;
   try {
     if (
+      auth === "session" &&
       request.method !== "GET" &&
       (request.headers.get("origin") !== config().APP_URL ||
         request.headers.get("x-cms-request") !== "1")

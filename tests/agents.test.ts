@@ -1,3 +1,5 @@
+import { get, list, writeDraft } from "@/modules/agent/drafts";
+import { adminPost, modify } from "@/modules/content/service";
 import { expect, it, beforeAll, afterAll } from "vitest";
 import { mkdtempSync, rmSync } from "node:fs";
 import path from "node:path";
@@ -53,4 +55,50 @@ it("issues a single secret, rotates, disables and revokes it without exposing ha
   expect(() =>
     manage(owner, { action: "create", name: "bad", publish: true }),
   ).toThrow();
+});
+it("isolates writer drafts and refuses publication fields, stale edits and admin revisions", () => {
+  const a = writer("A"),
+    b = writer("B");
+  const data = { title: "Draft", markdown: "# First" };
+  for (const patch of [
+    { type: "page" },
+    { visibility: "public" },
+    { status: "published" },
+    { pageNav: true },
+    { contentJson: [] },
+  ]) {
+    expect(() => writeDraft(a, { ...data, ...patch })).toThrow();
+  }
+  const p = writeDraft(a, data);
+  expect(adminPost(p.id)).toMatchObject({
+    type: "post",
+    visibility: "private",
+    status: "draft",
+  });
+  expect(list(b)).toEqual([]);
+  expect(() => get(b, p.id)).toThrow();
+  expect(() => writeDraft(b, { title: "other", version: 1 }, p.id)).toThrow();
+  expect(
+    writeDraft(a, { version: 1, markdown: "**Hello**" }, p.id).version,
+  ).toBe(2);
+  expect(() => writeDraft(a, { version: 1, title: "stale" }, p.id)).toThrow();
+  modify(p.id, "edit", { version: 2, title: "Owner edit" });
+  expect(() => get(a, p.id)).toThrow();
+  expect(() => writeDraft(a, { version: 3, title: "replace" }, p.id)).toThrow();
+});
+it("rolls back draft quotas on failure and rejects further writes at the limit", () => {
+  const a = writer("quota");
+  manage(owner, {
+    action: "configure",
+    id: a.id,
+    name: a.name,
+    canUpload: true,
+    uploadMiB: 1,
+    draftLimit: 1,
+  });
+  const input = { title: "First", markdown: "Body" };
+  expect(() => writeDraft(a, { ...input, tags: ["not-public"] })).toThrow();
+  writeDraft(a, input);
+  expect(() => writeDraft(a, input)).toThrow(/额度/);
+  expect(list(a)).toHaveLength(1);
 });
