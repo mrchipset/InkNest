@@ -1,0 +1,92 @@
+body:has(.reader-lightbox[open]) {
+  overflow: hidden;
+}
+.reader-lightbox[open] {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  padding: 0;
+  margin: 0;
+  background: #081513f5;
+  color: white;
+  border: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.reader-lightbox::backdrop {
+  background: #091614;
+}
+.reader-lightbox .photo-head,
+.reader-lightbox .photo-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 12px;
+  font: 14px system-ui;
+}
+.reader-lightbox .photo-foot {
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
+}
+.reader-lightbox .photo-foot span {
+  max-width: min(62vw, 640px);
+  overflow-wrap: anywhere;
+  max-height: 12vh;
+  overflow: auto;
+}
+.reader-lightbox .photo-head button,
+.reader-lightbox .photo-foot button,
+.ink .reader-lightbox a,
+.reader-lightbox a {
+  font: 14px/1.5 system-ui;
+  color: white;
+  background: #ffffff18;
+  padding: 9px;
+  border: 0;
+  border-radius: 8px;
+  width: auto;
+  margin: 0;
+}
+.reader-lightbox .photo-surface {
+  touch-action: none;
+  cursor: grab;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  user-select: none;
+}
+.reader-lightbox .photo-surface:active {
+  cursor: grabbing;
+}
+.reader-lightbox .photo-surface img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.reading .reader-full .diagram {
+  height: 90%;
+  display: grid;
+  align-items: center;
+}
+.reading .reader-full .diagram img {
+  width: 100%;
+  max-width: none;
+}
+@media (max-width: 520px) {
+  .reader-lightbox .photo-head {
+    gap: 4px;
+    padding-inline: 3px;
+  }
+  .reader-lightbox .photo-head button,
+  .ink .reader-lightbox a {
+    padding-inline: 7px;
+  }
+}
