@@ -1,10 +1,11 @@
 import { readPublic } from "@/modules/content/service";
+import { track } from "@/modules/analytics/track";
 import { documentImages, output } from "@/modules/content/discovery";
 import { label, markdownBody } from "@/modules/content/markdown";
 import { wikiTargets } from "@/modules/knowledge/service";
 export const dynamic = "force-dynamic";
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const row = readPublic((await params).id, true);
@@ -30,5 +31,6 @@ export async function GET(
       .join("\n\n") + "\n";
   const response = output(markdown, "text/markdown");
   response.headers.set("Link", "<" + canonical + '>; rel="canonical"');
+  track(request, row.publicId);
   return response;
 }

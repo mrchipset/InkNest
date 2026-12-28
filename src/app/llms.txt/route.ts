@@ -1,4 +1,5 @@
 import { documents, output, absolute } from "@/modules/content/discovery";
+import { track } from "@/modules/analytics/track";
 import { label } from "@/modules/content/markdown";
 import { siteSettings } from "@/modules/themes/site";
 
@@ -42,5 +43,6 @@ export function GET(request: Request) {
   if (posts.length > size)
     more.push("- [下一页](" + absolute("/llms.txt?page=" + (page + 1)) + ")");
   sections.push("## Optional", more.join("\n"));
+  track(request);
   return output(sections.join("\n\n") + "\n", "text/plain");
 }

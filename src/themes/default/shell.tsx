@@ -1,4 +1,5 @@
 import { pageMenu } from "@/modules/content/pages";
+import { Traffic } from "@/app/traffic";
 import { cookies } from "next/headers";
 import { Mode } from "./mode";
 import Link from "next/link";
@@ -36,15 +37,18 @@ export function Brand({ site }: { site: Settings }) {
 export async function Shell({
   site,
   active,
+  track = active,
   children,
 }: {
   site: Settings;
   active: string;
+  track?: number | string | false;
   children: ReactNode;
 }) {
   const code = site.policeFiling.normalize("NFKC").replace(/\D/g, "");
   return (
     <div className="ink" data-theme="ink">
+      {track !== false && <Traffic page={track} />}
       <header className="ink-bar">
         <div className="ink-wrap">
           <Brand site={site} />

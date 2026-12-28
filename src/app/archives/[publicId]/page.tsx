@@ -51,7 +51,11 @@ export default async function Article({ params }: Props) {
     id: ids.get(h)!,
   }));
   return (
-    <Shell site={siteSettings()} active="/archives">
+    <Shell
+      site={siteSettings()}
+      active="/archives"
+      track={row.visibility === "public" && row.publicId}
+    >
       <StructuredData row={row} />
       <main className="ink-story">
         <div>

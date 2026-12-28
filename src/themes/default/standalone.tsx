@@ -32,7 +32,11 @@ export function Standalone({
     ? templates[key as PageTemplate]
     : templates.default;
   return (
-    <Shell site={siteSettings()} active={contentPath(post)}>
+    <Shell
+      site={siteSettings()}
+      active={contentPath(post)}
+      track={!preview && post.visibility === "public" && post.publicId}
+    >
       {preview && (
         <div className="ink-wrap">
           <a href={"/admin/posts/" + post.id}>← 返回编辑</a> · 仅管理员预览
