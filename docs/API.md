@@ -82,7 +82,10 @@ All paths use the `/api/v1` prefix. Writes require a matching Origin and `X-CMS-
 - Owner-only PATCH `/analytics/settings` accepts a boolean `enabled` and integer `retentionDays` between 1 and 365. Defaults are enabled and 90 days. POST `/analytics/retention/run` removes expired events under the current policy and returns `removed`. Reading a report or recording a visit also triggers lazy daily cleanup.
 
 ## Migration and backup
-POST `/migration/typecho/inspect`, `/migration/typecho/preview`, `/migration/typecho/run`; GET `/migration/jobs/:id`; GET/POST `/backup`; POST `/backup/restore/validate`, `/backup/restore`. Import is read-only against source. Restore requires maintenance mode and pre-restore backup.
+
+M8.0 exposes backups through the local CLI only. Use `pnpm backup:export <bundle>`, `pnpm backup:verify <bundle>` and `pnpm backup:restore <bundle> <new-data-dir>`. See [recovery instructions](DEPLOYMENT.zh.md#整站备份与恢复演练). Restoring to a new directory leaves the running site unchanged.
+
+Planned HTTP routes include POST `/migration/typecho/inspect`, `/migration/typecho/preview`, `/migration/typecho/run`, GET `/migration/jobs/:id`, GET/POST `/backup`, POST `/backup/restore/validate` and `/backup/restore`. Import reads the source without modifying it. Replacing live data requires maintenance mode and a verified pre-restore backup.
 
 ## System
 GET/PATCH `/settings`; GET `/system/health`, `/system/diagnostics`, `/system/logs`; GET `/themes`; POST `/themes/:id/activate`; GET/PATCH `/themes/:id/settings`.

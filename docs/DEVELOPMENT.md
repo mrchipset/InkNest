@@ -24,7 +24,7 @@ AI_API_KEY=
 Validate environment at startup. Set initial owner password through one-time setup, not committed env.
 
 ## Scripts
-`dev`, `build`, `start`, `lint`, `typecheck`, `test`, `test:e2e`, `db:generate`, `db:migrate`, `db:check`, `backup:create`.
+`dev`, `build`, `start`, `lint`, `typecheck`, `test`, `test:e2e`, `db:generate`, `db:migrate`, `db:check`, `backup:create`, `backup:export`, `backup:verify`, `backup:restore`.
 
 ## Conventions
 - Strict TypeScript.

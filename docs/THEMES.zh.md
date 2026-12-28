@@ -122,7 +122,7 @@ import "./custom.css";
 - 用手机和桌面检查首页、`/archives`、`/categories`、`/tags` 和 `/search`。再选一篇包含长标题、目录、代码、表格和图片的文章，检查深浅色、横向滚动和目录跳转。
 - 在仓库根目录依次执行 `pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm build` 和 `pnpm test:e2e`。浏览器安装见 [使用指南](USAGE.zh.md)。端到端测试会校验默认代码配色，主动更换高亮颜色时也要核对相应断言。
 - 部署源码修改时，发布包含自定义文件的版本，执行 `pnpm build` 后重启运行 `pnpm start` 的服务。若要撤销样式示例，移除 `custom.css` 的导入并重新构建。独立主题可以切回原来的导入路径。
-- 首次保存外观后，`DATA_DIR/site.json` 会保存设置和 Logo 副本。已有配置优先于 `manifest.ts` 的 `defaults`。迁移时另行备份该文件和 `DATA_DIR/uploads/`，`pnpm backup:create` 仅备份 SQLite。主题源码随 Git 版本部署。恢复时使用与该版本兼容的配置，避免把站点数据提交到公开仓库。
+- 首次保存外观后，`DATA_DIR/site.json` 会保存设置和 Logo 副本。已有配置优先于 `manifest.ts` 的 `defaults`。[整站导出](DEPLOYMENT.zh.md#整站备份与恢复演练)包含该文件和媒体库文件，`pnpm backup:create` 仅备份 SQLite。主题源码随 Git 版本部署。恢复时使用与该版本兼容的配置，避免把站点数据提交到公开仓库。
 ## 自定义页面模板
 
 在 `src/themes/default/manifest.ts` 的 `pageTemplates` 中增加模板标识和后台名称，例如 `portfolio: "作品集"`。然后在 `standalone.tsx` 的 `templates` 中注册同名组件。组件可读取 `post`，用 `children` 渲染已有的标题、简介和正文。

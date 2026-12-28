@@ -11,7 +11,7 @@ English · [简体中文](./README_zh.md)
 
 InkNest is a self-hosted CMS for one person. Write public posts, publish standalone pages, and keep private notes in the same editor. Your content lives in SQLite and your images stay on your own disk.
 
-**Development branch · M7.3.** The interface is in Simplified Chinese. The [Typecho migration CLI](docs/MIGRATION.zh.md) supports SQLite snapshots, dry runs, incremental imports, verification and rollback. New entries default to private drafts.
+**Development branch · M8.0.** The interface is in Simplified Chinese. The [Typecho migration CLI](docs/MIGRATION.zh.md) supports SQLite snapshots, dry runs, incremental imports, verification and rollback. New entries default to private drafts.
 
 Curate tutorials at `/admin/series`, feature up to six on the homepage and browse all public series at `/series`. Each series has an ordered Markdown index, chapter navigation and reading progress stored in the reader’s browser.
 
@@ -81,7 +81,7 @@ InkNest runs as a single Node.js process using Next.js App Router, TypeScript, D
 - `pnpm env:init` creates `.env` with a random secret. Skip this step if the file already exists. See [the environment template](./.env.example).
 - Set `APP_URL` to your public HTTPS origin without a trailing slash. Keep `DATA_DIR` on persistent storage outside the public web root.
 - Run `pnpm db:migrate`, `pnpm db:check`, `pnpm build`, then `pnpm start`.
-- `pnpm backup:create` captures SQLite only. Also back up `DATA_DIR/uploads/` and `DATA_DIR/site.json` (created on first appearance save).
+- `pnpm backup:create` captures SQLite only. For a portable backup, run `pnpm backup:export ./data/backup-01`, then `pnpm backup:verify ./data/backup-01`. Restore to a **new directory** with `pnpm backup:restore ./data/backup-01 ./data/rehearsal-01`. Keep secrets and the matching source revision separately. [Recovery guide in Chinese](docs/DEPLOYMENT.zh.md#整站备份与恢复演练)
 
 ## Development
 

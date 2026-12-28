@@ -11,7 +11,7 @@
 
 InkNest 是一款可自托管的个人内容管理系统。你可以用同一个编辑器写博客、发布独立页面，也可以把不想公开的想法留在私人笔记里。正文存入 SQLite，图片保存在自己的磁盘上。
 
-**当前开发分支 · M7.3 专栏与系列教程。** [Typecho 导入工具](docs/MIGRATION.zh.md) 支持 SQLite 快照、模拟迁移、增量导入、验证及批次回滚。新内容默认导入为私密草稿。
+**当前开发分支 · M8.0 整站备份与恢复。** [Typecho 导入工具](docs/MIGRATION.zh.md) 支持 SQLite 快照、模拟迁移、增量导入、验证及批次回滚。新内容默认导入为私密草稿。
 
 在 [专栏管理](docs/USAGE.zh.md#专栏与系列教程) 中编排章节、选择首页推荐。读者可以从 `/series` 浏览专栏，按章节连续阅读并在本地保存进度。
 
@@ -79,7 +79,7 @@ InkNest 采用 Next.js App Router、TypeScript、Drizzle ORM、SQLite、BlockNot
 - `pnpm env:init` 会生成带随机密钥的 `.env`。已有该文件时跳过此步，配置项见[环境变量示例](./.env.example)。
 - 将 `APP_URL` 设为站点对外使用的 HTTPS 地址，末尾不加斜杠。将 `DATA_DIR` 放在持久化磁盘上，避开公开静态目录。
 - 按顺序执行 `pnpm db:migrate`、`pnpm db:check`、`pnpm build` 和 `pnpm start`。
-- `pnpm backup:create` 只生成 SQLite 快照，请同时备份 `DATA_DIR/uploads/` 和首次保存外观后生成的 `DATA_DIR/site.json`。
+- `pnpm backup:create` 仅生成 SQLite 快照。[整站备份与恢复演练](docs/DEPLOYMENT.zh.md#整站备份与恢复演练)使用 `pnpm backup:export`、`pnpm backup:verify` 和 `pnpm backup:restore`，恢复只写入新目录。
 
 ## 开发与测试
 

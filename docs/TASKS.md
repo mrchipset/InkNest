@@ -173,17 +173,14 @@ Acceptance: analytics failure does not affect rendering; private content exclude
 - [x] Expose ordered Markdown indexes, llms.txt links, structured data and sitemap entries for public series.
 
 ## M8 — Backup and release
-- [ ] Consistent SQLite backup.
-- [ ] Include uploads/themes/plugins/manifest.
-- [ ] Validate archive and restore.
-- [ ] Maintenance mode and pre-restore backup.
-- [ ] Settings/timezone and scheduled publishing.
-- [ ] Logs/diagnostics.
-- [ ] Responsive/accessibility.
-- [ ] Deployment guide.
-- [ ] Full migration and restore rehearsal.
-- [ ] V1.0 release.
-Acceptance: clean machine restores content and media correctly.
+
+- [x] M8.0 Portable backups. Export a consistent SQLite snapshot, media, site settings, runtime themes/plugins and a versioned checksum manifest. Verify the bundle and restore into a new directory. Test corrupt and incomplete backups.
+- [ ] M8.1 Controlled recovery. Block writes during maintenance, take and verify a pre-restore backup, rehearse switching directories, restarting and rolling back. Keep the old data until smoke tests pass.
+- [ ] M8.2 Operations. Review settings, timezone and due publishing without reader traffic. Add redacted logs and owner diagnostics.
+- [ ] M8.3 Release readiness. Audit mobile layouts and keyboard accessibility. Update the deployment and recovery guide. Rehearse Typecho migration and recovery on a clean installation.
+- [ ] M8.4 V1.0. Verify all gates, record compatibility and rollback steps, prepare release notes, then obtain owner approval before publishing.
+
+Acceptance: a clean machine restores content and media correctly, private content stays private, and failed restores leave the previous site usable.
 
 ## M9 — Optional built-in AI after V1.0
 

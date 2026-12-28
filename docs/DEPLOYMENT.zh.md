@@ -32,6 +32,38 @@ docker compose exec inknest pnpm owner:setup
 docker compose run --rm --no-deps -v "$PWD/imports/typecho:/source:ro" inknest pnpm migration:inspect --source /source
 ```
 
+## 整站备份与恢复演练
+
+适用于 M8.0 及之后的代码。使用与导出时相同的 Git 版本、依赖和迁移文件进行恢复。备份是一个目录，包含独立的 SQLite 快照、库中登记的原图及衍生图、已有的 `site.json`、数据目录中已有的 `themes/` 和 `plugins/` 文件，以及记录应用版本、数据库迁移版本、文件大小与 SHA-256 的 `manifest.json`。主题源码随 Git 部署。日志、旧备份、无数据库记录的散落文件、环境变量与项目源码不在备份中。
+
+命令在项目根目录执行。示例使用默认的本地数据目录。目标的父目录必须存在且可写，每次选择未使用过的名称。SQLite 支持在线快照，媒体和外观文件逐个复制。需要同一时点的完整副本时，先暂停写入，避免同时删除媒体、修改外观或执行迁移。
+
+```sh
+pnpm backup:export ./data/backup-01
+pnpm backup:verify ./data/backup-01
+pnpm backup:restore ./data/backup-01 ./data/rehearsal-01
+```
+
+校验会检查清单、文件内容、迁移历史、数据库完整性、外键、媒体路径和原图校验值。恢复会在目标旁创建临时目录，重新验证后才改名。遇到缺图、内容损坏、符号链接、迁移版本不一致或目标已存在时命令失败，不切换当前站点。不要手动改清单绕过错误。先核对程序版本，再从可信副本重试。
+
+要核查恢复结果，可在独立进程中指定恢复目录。无论原数据库文件名是什么，恢复后统一放在 `database/cms.sqlite`。以下 POSIX 命令只对这次检查生效。
+
+```sh
+DATA_DIR=./data/rehearsal-01 DATABASE_URL=file:./data/rehearsal-01/database/cms.sqlite pnpm db:check
+```
+
+Docker Compose 可在已挂载的数据卷内完成同样的演练。下面的命令不会替换运行中的数据库。
+
+```sh
+docker compose exec -T inknest pnpm backup:export /data/backup-01
+docker compose exec -T inknest pnpm backup:verify /data/backup-01
+docker compose exec -T inknest pnpm backup:restore /data/backup-01 /data/rehearsal-01
+docker compose exec -T -e DATA_DIR=/data/rehearsal-01 -e DATABASE_URL=file:/data/rehearsal-01/database/cms.sqlite inknest pnpm db:check
+docker compose cp inknest:/data/backup-01 ./backup-01
+```
+
+备份含私有内容、用户资料、会话与访问凭据的数据库记录，默认没有加密。仅从可信来源恢复，校验和不能证明来源。将备份移至加密的异机存储，单独保管原环境配置和应用源码，不要放进公开目录或 Git。正式切换前还应独立启动副本，验证登录、公开文章、图片、私密访问限制与外观。当前 CLI 不负责停止原站和自动回滚。
+
 ## 升级前备份
 
 先创建并验证 SQLite 快照，再短暂停机复制整个数据目录，包含上传、外观、数据库及其 WAL 文件。以下归档复制示例需要有权限保留卷内文件的 UID 和 GID。若复制中断，检查备份后用 `docker compose start inknest` 启动原站。
