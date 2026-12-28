@@ -17,6 +17,12 @@ import { documents } from "@/modules/content/discovery";
 import { GET as index } from "@/app/llms.txt/route";
 import { GET as feed } from "@/app/rss.xml/route";
 import { GET as sitemap } from "@/app/sitemap.xml/route";
+import {
+  changeSeries,
+  publicSeries,
+  manageSeries,
+} from "@/modules/content/series";
+import { GET as seriesMarkdown } from "@/app/api/series/[id]/route";
 import { GET as robots } from "@/app/robots.txt/route";
 import { documentMetadata, StructuredData } from "@/app/seo";
 import { GET as markdown } from "@/app/api/markdown/[id]/route";
@@ -427,4 +433,69 @@ it("paginates agent discovery and rechecks publication on every request", async 
   expect(await index(req).text()).not.toContain("Changed title");
   expect(await feed().text()).not.toContain("Changed title");
   expect(await sitemap().text()).not.toContain("/archives/" + p.publicId + "/");
+});
+it("keeps chapter order, visibility and discovery consistent across series edits", async () => {
+  const a = cms.create(author, { title: "Part A", visibility: "public" }),
+    b = cms.create(author, { title: "Part B", visibility: "public" }),
+    hidden = cms.create(author, {
+      title: "Secret chapter",
+      visibility: "unlisted",
+    }),
+    draft = cms.create(author, { title: "Draft chapter" }),
+    page = cms.create(author, {
+      title: "Page",
+      type: "page",
+      slug: "fixturepage",
+    });
+  for (const p of [a, b, hidden]) cms.modify(p.id, "publish", { version: 1 });
+  const create = {
+    action: "create",
+    title: "Course",
+    description: "An index",
+    featured: true,
+    published: true,
+    rank: 1,
+    ids: [b.id, hidden.id, draft.id, a.id],
+  };
+  const id = changeSeries(create).id!;
+  expect(publicSeries({ post: hidden.publicId })).toEqual([]);
+  expect(
+    publicSeries({ post: a.publicId })[0].items.map((p) => p.title),
+  ).toEqual(["Part B", "Part A"]);
+  const req = new Request("https://example.org/llms.txt");
+  const read = () =>
+    seriesMarkdown(req, { params: Promise.resolve({ id: String(id) }) });
+  expect(await (await read()).text()).not.toMatch(
+    /Secret chapter|Draft chapter/,
+  );
+  expect(await index(req).text()).toContain("/series/" + id + ".md");
+  expect(await sitemap().text()).toContain("/series/" + id + "</loc>");
+  for (const ids of [[page.id], [b.id], [b.id, b.id], [crypto.randomUUID()]])
+    expect(() => changeSeries({ ...create, ids })).toThrow();
+  expect(manageSeries().groups).toHaveLength(1);
+  const edit = {
+    ...create,
+    action: "update",
+    id,
+    version: 1,
+    ids: [a.id, b.id],
+  };
+  changeSeries(edit);
+  expect(() => changeSeries(edit)).toThrow();
+  expect(publicSeries()[0].items.map((p) => p.title)).toEqual([
+    "Part A",
+    "Part B",
+  ]);
+  cms.modify(a.id, "delete", { version: 2 });
+  expect(publicSeries()[0].items).toHaveLength(1);
+  cms.modify(b.id, "unpublish", { version: 2 });
+  expect((await read()).status).toBe(404);
+  expect(await sitemap().text()).not.toContain("/series/");
+  cms.modify(b.id, "publish", { version: 3 });
+  changeSeries({ ...edit, version: 2, published: false });
+  expect(publicSeries()).toHaveLength(0);
+  expect(await index(req).text()).not.toContain("/series/");
+  changeSeries({ action: "delete", id, version: 3 });
+  expect(cms.readPublic(String(b.publicId))?.title).toBe("Part B");
+  expect(manageSeries().choices.find((p) => p.id === b.id)?.owner).toBeNull();
 });
