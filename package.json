@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "mcp": "node packages/mcp-server/index.mjs",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",
@@ -53,8 +54,10 @@
     "zod": "4"
   },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@playwright/test": "1",
     "@types/better-sqlite3": "7",
+    "@types/mdast": "^4.0.4",
     "@types/node": "22",
     "@types/react": "19",
     "@types/react-dom": "19",

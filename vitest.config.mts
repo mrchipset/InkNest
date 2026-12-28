@@ -7,5 +7,5 @@ export default defineConfig({
       "server-only": path.resolve("tests/server.ts"),
     },
   },
-  test: { include: ["tests/*.test.ts"] },
+  test: { include: ["tests/*.test.ts", "packages/mcp-server/*.test.mjs"] },
 });
