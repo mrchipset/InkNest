@@ -27,6 +27,7 @@ import {
   postTags as pt,
 } from "@/core/database/schema";
 import { Failure } from "@/core/http";
+import { validPageSlug } from "./model";
 import type { paging, Kind, term } from "./model";
 
 type Row = typeof posts.$inferSelect;
@@ -69,11 +70,37 @@ function link(tx: Tx, id: string, { categoryIds, tagIds }: Links) {
     }
   }
 }
+export function pageOwner(slug: string) {
+  return database()
+    .select({ id: posts.id, publicId: posts.publicId })
+    .from(posts)
+    .where(and(eq(posts.type, "page"), eq(posts.slug, slug)))
+    .orderBy(asc(posts.publicId))
+    .limit(1)
+    .get();
+}
+function checkPath(type: string, name: string | undefined, id: string) {
+  if (type !== "page" || !name) return;
+  if (!validPageSlug(name))
+    throw new Failure(
+      422,
+      "PAGE_PATH_RESERVED",
+      "此地址由系统保留，请换一个页面别名",
+    );
+  const owner = pageOwner(name);
+  if (owner && owner.id !== id)
+    throw new Failure(
+      422,
+      "PAGE_PATH_TAKEN",
+      "此页面地址已使用，请检查其他页面及回收站",
+    );
+}
 export function create(
   data: Omit<typeof posts.$inferInsert, "publicId">,
   links: Links,
 ) {
   database().transaction((tx) => {
+    checkPath(data.type, data.slug, data.id);
     const { id } = tx.insert(publicIds).values({}).returning().get();
     tx.insert(posts)
       .values({ ...data, publicId: id })
@@ -89,6 +116,7 @@ export function update(
   links: Links = {},
 ) {
   database().transaction((tx) => {
+    if (changes.slug !== row.slug) checkPath(row.type, changes.slug, row.id);
     if (row.type === "note" && changes.title && changes.title !== row.title) {
       const name = normalizeTarget(row.title);
       const sources = tx

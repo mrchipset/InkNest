@@ -15,7 +15,7 @@ import {
   typeLabels,
   visibilityLabels,
   statusLabels,
-  pathFor,
+  contentPath,
   type Kind,
 } from "@/modules/content/model";
 import { send } from "./send";
@@ -384,7 +384,7 @@ function Workspace({
             预览已保存内容
           </a>
           {post.status === "published" && post.visibility !== "private" && (
-            <a href={pathFor(post.publicId)} target="_blank" rel="noreferrer">
+            <a href={contentPath(post)} target="_blank" rel="noreferrer">
               查看原文
             </a>
           )}
@@ -459,10 +459,14 @@ function Workspace({
             />
           </label>
           <label>
-            别名（不影响网址）
+            {type === "page" ? "页面别名" : "别名（不影响网址）"}
             <input name="slug" maxLength={120} defaultValue={initial?.slug} />
           </label>
-          <small>可用字母、数字、汉字、短横线和下划线</small>
+          <small>
+            可用字母、数字、汉字、短横线和下划线。
+            {type === "page" &&
+              "填写 about 即可通过 /about 访问。留空用数字地址，修改别名后旧别名失效。"}
+          </small>
           <div className="pair">
             <Options
               kind="categories"

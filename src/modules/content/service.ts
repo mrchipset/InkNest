@@ -8,7 +8,8 @@ import {
   edit,
   numberId,
   paging,
-  pathFor,
+  contentPath,
+  validPageSlug,
   term,
   version,
   blocks,
@@ -41,8 +42,8 @@ function unsupported() {
     "当前版本无法编辑此正文，已保留原始数据",
   );
 }
-function address(publicId: number) {
-  return config().APP_URL + pathFor(publicId);
+function address(row: { type: string; slug: string; publicId: number }) {
+  return config().APP_URL + contentPath(row);
 }
 function validateNote(type: string, visibility: string) {
   if (type === "note" && visibility !== "private")
@@ -56,7 +57,7 @@ export function adminPost(id: string) {
     ...row,
     ...links,
     ...readable(row.contentJson, row.contentSchemaVersion),
-    canonicalUrl: address(row.publicId),
+    canonicalUrl: address(row),
     categoryIds: links.categories.map((c) => c.id),
     tagIds: links.tags.map((t) => t.id),
   };
@@ -148,9 +149,14 @@ export function browse(input: unknown, scope: "admin" | "trash" | "public") {
   const query = paging.parse(input);
   const { rows, meta } = repo.list(query, scope);
   return {
-    data: rows.map((row) => ({ ...row, canonicalUrl: address(row.publicId) })),
+    data: rows.map((row) => ({ ...row, canonicalUrl: address(row) })),
     meta,
   };
+}
+export function readPage(name: string) {
+  if (!validPageSlug(name)) return;
+  const owner = repo.pageOwner(name);
+  if (owner) return readPublic(String(owner.publicId));
 }
 export function readPublic(value: string) {
   const id = numberId.safeParse(value);
@@ -186,7 +192,7 @@ export function readPublic(value: string) {
     publishedAt,
     visibility,
     allowComments,
-    canonicalUrl: address(publicId),
+    canonicalUrl: address(row),
     ...repo.relations(uuid),
   };
 }

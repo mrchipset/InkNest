@@ -207,3 +207,32 @@ it("uses the configured site timezone at month boundaries", () => {
     vi.unstubAllEnvs();
   }
 });
+it("keeps numeric page links and reserves page paths across visibility changes", () => {
+  const p = cms.create(author, {
+    type: "page",
+    title: "About",
+    slug: "About",
+    visibility: "public",
+  });
+  expect(cms.readPage("about")).toBeUndefined();
+  expect(() =>
+    cms.create(author, { type: "page", slug: "about", title: "Duplicate" }),
+  ).toThrow(/已使用/);
+  expect(() => cms.modify(p.id, "edit", { version: 1, slug: "admin" })).toThrow(
+    /保留/,
+  );
+  cms.modify(p.id, "publish", { version: 1 });
+  expect(cms.readPage("about")?.id).toBe(p.id);
+  expect(cms.readPublic(String(p.publicId))?.canonicalUrl).toBe(
+    "https://example.org/about",
+  );
+  cms.modify(p.id, "edit", {
+    version: 2,
+    slug: "关于",
+    visibility: "unlisted",
+  });
+  expect(cms.readPage("about")).toBeUndefined();
+  expect(cms.readPage("关于")?.id).toBe(p.id);
+  cms.modify(p.id, "delete", { version: 3 });
+  expect(cms.readPage("关于")).toBeUndefined();
+});

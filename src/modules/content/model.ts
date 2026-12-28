@@ -48,6 +48,42 @@ export const numberId = z
   .transform(Number)
   .pipe(z.int().positive());
 export const pathFor = (id: number) => "/archives/" + id + "/";
+const reserved = new Set([
+  "admin",
+  "api",
+  "archives",
+  "categories",
+  "tags",
+  "downloads",
+  "search",
+  "collections",
+  "_next",
+  "_not-found",
+  "feed",
+  "rss",
+  "sitemap",
+  "robots",
+  "uploads",
+  "media",
+  "favicon",
+  "assets",
+]);
+export function validPageSlug(value: string) {
+  return (
+    !!value &&
+    slug.safeParse(value).success &&
+    !reserved.has(value.toLowerCase())
+  );
+}
+export function contentPath(row: {
+  type: string;
+  slug: string;
+  publicId: number;
+}) {
+  return row.type === "page" && validPageSlug(row.slug)
+    ? "/" + row.slug
+    : pathFor(row.publicId);
+}
 export type Kind = "categories" | "tags";
 export const term = z.strictObject({
   name: z.string().trim().min(1).max(60),

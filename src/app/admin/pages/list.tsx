@@ -4,7 +4,7 @@ import { useState } from "react";
 import {
   statusLabels,
   visibilityLabels,
-  pathFor,
+  contentPath,
 } from "@/modules/content/model";
 import type { listPages } from "@/modules/content/pages";
 import { send } from "../posts/send";
@@ -42,13 +42,17 @@ export default function PageList({
             <Link href={"/admin/posts/" + p.id}>{p.title}</Link>
             <small>
               {statusLabels[p.status]} · {visibilityLabels[p.visibility]} ·{" "}
-              {pathFor(p.publicId)}
+              {contentPath({ ...p, type: "page" })}
             </small>
           </div>
           <nav>
             <Link href={"/admin/posts/" + p.id + "/preview"}>预览</Link>
             {p.status === "published" && p.visibility !== "private" && (
-              <a href={pathFor(p.publicId)} target="_blank" rel="noreferrer">
+              <a
+                href={contentPath({ ...p, type: "page" })}
+                target="_blank"
+                rel="noreferrer"
+              >
                 访问
               </a>
             )}
