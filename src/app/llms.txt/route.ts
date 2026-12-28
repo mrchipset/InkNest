@@ -1,6 +1,7 @@
 import { documents, output, absolute } from "@/modules/content/discovery";
 import { track } from "@/modules/analytics/track";
 import { label } from "@/modules/content/markdown";
+import { seriesDirectory } from "@/modules/content/series";
 import { siteSettings } from "@/modules/themes/site";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +34,21 @@ export function GET(request: Request) {
     "> " + label(site.description || site.title),
   ];
   if (pages.length) sections.push("## 独立页面", links(pages));
+  const groups = page === 1 ? seriesDirectory() : [];
+  if (groups.length)
+    sections.push(
+      "## 专栏",
+      groups
+        .map(
+          (g) =>
+            "- [" +
+            label(g.title) +
+            "](" +
+            absolute("/series/" + g.id + ".md") +
+            ")",
+        )
+        .join("\n"),
+    );
   if (posts.length)
     sections.push(
       page === 1 ? "## 最新文章" : "## 文章归档 · " + page,

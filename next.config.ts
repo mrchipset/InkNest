@@ -23,6 +23,7 @@ const config: NextConfig = {
   },
   async rewrites() {
     return [
+      { source: "/series/:id(\\d+).md", destination: "/api/series/:id" },
       { source: "/archives/:id(\\d+).md", destination: "/api/markdown/:id" },
     ];
   },
