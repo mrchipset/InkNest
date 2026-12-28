@@ -1,3 +1,4 @@
+import { claim, pending } from "@/modules/agent/review";
 import sharp from "sharp";
 import { uploadImage } from "@/modules/agent/images";
 import { file } from "@/modules/media/service";
@@ -161,4 +162,19 @@ it("deduplicates owned images, checks visibility and quotas and converts GFM", a
   expect(dashboard(owner).writers.find((w) => w.id === a.id)?.bytesUsed).toBe(
     bytes.length,
   );
+});
+it("compares the reviewed version, locks the draft and never restores access after unpublishing", () => {
+  const a = writer("Review");
+  const p = writeDraft(a, { title: "Ready", markdown: "Review me" });
+  expect(pending(owner, p.id)[0].writer).toBe("Review");
+  expect(() => modify(p.id, "publish", { version: 1 })).toThrow(/接管/);
+  writeDraft(a, { version: 1, title: "Changed" }, p.id);
+  expect(() => claim(owner, p.id, { version: 1 })).toThrow(/刷新/);
+  claim(owner, p.id, { version: 2 });
+  expect(adminPost(p.id).status).toBe("draft");
+  expect(() => get(a, p.id)).toThrow();
+  expect(() => writeDraft(a, { version: 2, title: "late" }, p.id)).toThrow();
+  modify(p.id, "publish", { version: 2 });
+  modify(p.id, "unpublish", { version: 3 });
+  expect(() => get(a, p.id)).toThrow();
 });

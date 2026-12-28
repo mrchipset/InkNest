@@ -82,7 +82,13 @@ function Days() {
     </label>
   );
 }
-export default function Manager({ data }: { data: Data }) {
+export default function Manager({
+  data,
+  queue,
+}: {
+  data: Data;
+  queue: React.ReactNode;
+}) {
   const [token, reveal] = useState(""),
     [busy, set] = useState(false),
     [message, say] = useState("");
@@ -237,6 +243,7 @@ export default function Manager({ data }: { data: Data }) {
           </details>
         ))}
       </fieldset>
+      {queue}
       <h2>操作日志</h2>
       <small>最近 100 条 · 仅记录操作、资源编号与结果</small>
       {data.events.map((e) => (

@@ -1,4 +1,5 @@
 import "server-only";
+import { pending } from "../agent/review";
 import { z } from "zod";
 import { config } from "@/core/config";
 import { Failure } from "@/core/http";
@@ -103,6 +104,8 @@ export function modify(id: string, action: string, input: unknown) {
     readable(row.contentJson, row.contentSchemaVersion).unsupported
   )
     throw unsupported();
+  if (["publish", "schedule"].includes(action) && pending(undefined, id).length)
+    throw new Failure(409, "REVIEW_REQUIRED", "请先接管 Agent 草稿");
   if (row.type === "note" && ["publish", "schedule"].includes(action))
     throw new Failure(422, "PRIVATE_NOTE", "知识库笔记不能发布或定时发布");
   if (action === "edit") {

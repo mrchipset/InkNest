@@ -1,3 +1,6 @@
+import { pending } from "@/modules/agent/review";
+import Claim from "../../agents/claim";
+import { Reader } from "../../../reader";
 import Link from "next/link";
 import { guard, loadPost } from "../../access";
 import { terms } from "@/modules/content/service";
@@ -9,7 +12,7 @@ export default async function EditPage({
   searchParams: Promise<{ note?: string; type?: string }>;
   params: Promise<{ id: string }>;
 }) {
-  await guard();
+  const owner = await guard();
   const { id } = await params;
   const requested = (await searchParams).note;
   const note =
@@ -17,6 +20,7 @@ export default async function EditPage({
       ? requested.slice(0, 200)
       : undefined;
   const post = id === "new" ? undefined : loadPost(id);
+  const review = post ? pending(owner, post.id)[0] : null;
   const page = post
     ? post.type === "page"
     : note === undefined && (await searchParams).type === "page";
@@ -42,7 +46,16 @@ export default async function EditPage({
               ? "新建私密笔记"
               : "新建内容"}
       </header>
-      {post?.unsupported ? (
+      {review && post ? (
+        <section>
+          <h2>
+            来自 {review.writer} 的私密草稿 · v{post.version}
+          </h2>
+          <p>接管后 Agent 将不能再读取或修改这篇草稿。接管不会发布文章。</p>
+          <Claim id={id} version={post.version} />
+          <Reader preview post={post} />
+        </section>
+      ) : post?.unsupported ? (
         <p role="alert">
           当前版本无法编辑这些块。原始内容已保留，请升级编辑器。
         </p>

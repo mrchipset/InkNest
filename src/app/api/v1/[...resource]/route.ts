@@ -1,3 +1,4 @@
+import { claim } from "@/modules/agent/review";
 import { dashboard, manage } from "@/modules/agent/identity";
 import { reorderPages } from "@/modules/content/pages";
 import { tree, organize, importNote } from "@/modules/knowledge/folders";
@@ -36,6 +37,8 @@ async function route(
       throw content.missing();
     }
     const session = requireSession(req.cookies.get("cms_session")?.value);
+    if (area === "agents" && key === "claim" && sub && method === "POST")
+      return success(claim(session.userId, sub, await body(req)));
     if (area === "agents" && !key) {
       if (method === "GET") return success(dashboard(session.userId));
       if (method === "POST")
