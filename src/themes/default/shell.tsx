@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Settings } from "./manifest";
 import "./theme.css";
+import "./series.css";
 import "./reading.css";
 import "./navigation.css";
 export function Brand({ site }: { site: Settings }) {

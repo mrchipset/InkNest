@@ -55,6 +55,7 @@ const reserved = new Set([
   "admin",
   "api",
   "archives",
+  "series",
   "categories",
   "tags",
   "downloads",

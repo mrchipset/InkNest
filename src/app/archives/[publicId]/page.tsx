@@ -1,4 +1,6 @@
 import { Standalone } from "@/themes/default/standalone";
+import { publicSeries } from "@/modules/content/series";
+import { Chapters } from "@/themes/default/chapters";
 import { Related } from "@/themes/default/related";
 import { Neighbors } from "@/themes/default/neighbors";
 import { catalog } from "@/modules/content/catalog";
@@ -43,6 +45,9 @@ export default async function Article({ params }: Props) {
   const entries =
     row.type === "post" && row.visibility === "public" ? catalog().rows : [];
   const { ids, items } = headings(row.contentJson);
+  const group = entries.length
+    ? publicSeries({ post: row.publicId })[0]
+    : undefined;
   return (
     <Shell
       site={siteSettings()}
@@ -52,10 +57,16 @@ export default async function Article({ params }: Props) {
       <StructuredData row={row} />
       <main className="ink-story">
         <div>
-          <Link href="/archives" className="ink-back">
-            ← 文章归档
+          <Link
+            href={group ? "/series/" + group.id : "/archives"}
+            className="ink-back"
+          >
+            {group ? "← 专栏 · " + group.title : "← 文章归档"}
           </Link>
           <Reader post={row} ids={ids} />
+          {group && (
+            <Chapters key={row.publicId} group={group} current={row.publicId} />
+          )}
           <Share
             canonical={row.canonicalUrl}
             markdown={
@@ -64,7 +75,7 @@ export default async function Article({ params }: Props) {
                 : undefined
             }
           />
-          <Neighbors entries={entries} id={row.publicId} />
+          {!group && <Neighbors entries={entries} id={row.publicId} />}
           <Related entries={entries} id={row.publicId} />
         </div>
         <Outline

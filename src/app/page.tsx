@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { seriesDirectory } from "@/modules/content/series";
+import { Shelf } from "@/themes/default/series";
 import { catalog, paginate } from "@/modules/content/catalog";
 import { siteSettings } from "@/modules/themes/site";
 import { Shell } from "@/themes/default/shell";
@@ -20,6 +22,7 @@ export default async function Home({
 }) {
   const site = siteSettings(),
     data = catalog(),
+    groups = seriesDirectory(),
     feed = paginate(data.rows, (await searchParams).page);
   return (
     <Shell site={site} active="/">
@@ -33,15 +36,21 @@ export default async function Home({
             <Link href="/archives">{data.rows.length} 篇文章</Link>
             <Link href="/categories">{data.categories.length} 个分类</Link>
             <Link href="/tags">{data.tags.length} 个标签</Link>
+            {!!groups.length && (
+              <Link href="/series">{groups.length} 个专栏</Link>
+            )}
           </div>
         </div>
       </div>
-      <main className="ink-columns">
-        <div>
-          <h2 className="ink-heading">最新文章</h2>
-          <Feed data={feed} base="/" />
+      <main>
+        {feed.page === 1 && <Shelf groups={groups} home />}
+        <div className="ink-columns">
+          <div>
+            <h2 className="ink-heading">最新文章</h2>
+            <Feed data={feed} base="/" />
+          </div>
+          <Sidebar data={data} />
         </div>
-        <Sidebar data={data} />
       </main>
     </Shell>
   );

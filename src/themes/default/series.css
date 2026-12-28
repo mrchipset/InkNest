@@ -1,0 +1,137 @@
+.series-shelf {
+  margin-bottom: 44px;
+}
+.shelf-heading,
+.series-info,
+.series-reader li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.series-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 295px), 1fr));
+  gap: 20px;
+  margin: 20px 0;
+}
+.ink .series-grid a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 4px 16px 16px 4px;
+  border-left: 5px solid var(--accent);
+  background: linear-gradient(120deg, var(--soft), var(--tint));
+  padding: 24px;
+  overflow-wrap: anywhere;
+}
+.ink .series-grid a:after {
+  content: "";
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  right: -48px;
+  bottom: -95px;
+  box-shadow:
+    0 0 0 12px var(--line),
+    0 0 0 24px var(--tint),
+    0 0 0 25px var(--line);
+  opacity: 0.65;
+}
+.ink .series-grid a:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+.series-grid h3 {
+  font: bold 24px/1.4 var(--serif);
+  margin: 12px 0 0;
+}
+.series-grid p {
+  font-size: 15px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 8px 0 22px;
+}
+.series-grid span {
+  margin-top: auto;
+  font-size: 14px;
+  color: var(--accent);
+}
+.ink main.series-page {
+  max-width: 800px;
+  overflow-wrap: anywhere;
+}
+.series-page h1 {
+  font: bold clamp(30px, 5vw, 46px)/1.3 var(--serif);
+  margin: 32px 0 12px;
+}
+.series-page p {
+  white-space: pre-line;
+}
+.series-reader {
+  margin: 32px 0;
+  overflow-wrap: anywhere;
+}
+.series-reader summary {
+  cursor: pointer;
+}
+.series-info {
+  background: var(--tint);
+  border-radius: 12px;
+  flex-wrap: wrap;
+  padding: 18px;
+  margin: 16px 0;
+}
+.series-info progress {
+  accent-color: var(--accent);
+  min-width: 60px;
+  flex: 1;
+  height: 10px;
+}
+.series-reader ol {
+  list-style: none;
+  padding: 0;
+}
+.series-reader li {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.series-reader li a {
+  display: flex;
+  gap: 14px;
+}
+.series-reader li span {
+  font: 16px/1.7 Georgia;
+  color: var(--dim);
+}
+.series-reader [aria-current],
+.series-info a {
+  font-weight: bold;
+  color: var(--accent);
+}
+.ink .series-reader button {
+  background: var(--soft);
+  color: var(--dim);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 14px;
+  padding: 8px;
+  flex: none;
+}
+.ink .series-reader button:is(:hover, [aria-pressed="true"]) {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.ink:has(.reader-focus[aria-pressed="true"]) .series-reader {
+  display: none;
+}
+@media print {
+  .ink .series-reader {
+    display: none;
+  }
+}

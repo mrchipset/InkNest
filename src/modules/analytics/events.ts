@@ -122,7 +122,7 @@ function source(value: string) {
 }
 export const target = z.union([
   z.int().positive(),
-  z.enum(["/", "/archives", "/tags", "/categories", "/search"]),
+  z.enum(["/", "/archives", "/tags", "/categories", "/search", "/series"]),
 ]);
 export const beacon = z.strictObject({
   target,
