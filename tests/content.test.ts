@@ -14,6 +14,8 @@ import { publicIds, users, posts } from "@/core/database/schema";
 import { pageMenu, listPages, reorderPages } from "@/modules/content/pages";
 import * as cms from "@/modules/content/service";
 import { documents } from "@/modules/content/discovery";
+import { GET as index } from "@/app/llms.txt/route";
+import { GET as markdown } from "@/app/api/markdown/[id]/route";
 const root = mkdtempSync(path.join(tmpdir(), "content-"));
 const author = crypto.randomUUID();
 beforeAll(async () => {
@@ -330,4 +332,66 @@ it("accepts registered theme templates on standalone pages only", () => {
   });
   cms.modify(page.id, "publish", { version: 1 });
   expect(cms.readPublic(String(page.publicId))?.pageTemplate).toBe("profile");
+});
+it("paginates agent discovery and rechecks publication on every request", async () => {
+  const req = new Request("https://untrusted.example/llms.txt");
+  const read = (p: { publicId: number }) =>
+    markdown(req, { params: Promise.resolve({ id: String(p.publicId) }) });
+  for (const state of [
+    "draft",
+    "unlisted",
+    "private",
+    "scheduled",
+    "note",
+    "deleted",
+  ]) {
+    const p = cms.create(author, {
+      title: "Confidential " + state,
+      type: state === "note" ? "note" : "post",
+      visibility:
+        state === "note" || state === "private"
+          ? "private"
+          : state === "unlisted"
+            ? "unlisted"
+            : "public",
+    });
+    if (state === "scheduled")
+      cms.modify(p.id, "schedule", {
+        version: 1,
+        scheduledAt: Date.now() + 60000,
+      });
+    if (["private", "unlisted", "deleted"].includes(state))
+      cms.modify(p.id, "publish", { version: 1 });
+    if (state === "deleted") cms.modify(p.id, "delete", { version: 2 });
+    expect((await read(p)).status).toBe(404);
+  }
+  for (let i = 0; i < 21; i++) {
+    const row = cms.create(author, {
+      title: "Listed " + i,
+      visibility: "public",
+    });
+    cms.modify(row.id, "publish", { version: 1 });
+  }
+  const p = cms.create(author, {
+    title: "Visible document",
+    visibility: "public",
+    contentJson: [{ type: "paragraph", content: "正文" }],
+  });
+  cms.modify(p.id, "publish", { version: 1 });
+  const first = await index(req).text();
+  expect(first).toContain("https://example.org/archives/" + p.publicId + ".md");
+  expect(first).toContain("/llms.txt?page=2");
+  expect(first).not.toMatch(/Confidential|untrusted.example/);
+  const second = await index(new Request(req.url + "?page=2")).text();
+  expect(second).toContain("[Listed 0]");
+  expect(second).not.toMatch(/Confidential|Visible document/);
+  expect(index(new Request(req.url + "?page=0")).status).toBe(404);
+  const doc = await read(p);
+  expect(doc.headers.get("content-type")).toContain("text/markdown");
+  expect(await doc.text()).toContain("正文");
+  cms.modify(p.id, "edit", { version: 2, title: "Changed title" });
+  expect(await (await read(p)).text()).toContain("Changed title");
+  cms.modify(p.id, "unpublish", { version: 3 });
+  expect((await read(p)).status).toBe(404);
+  expect(await index(req).text()).not.toContain("Changed title");
 });
