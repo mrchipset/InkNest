@@ -43,3 +43,9 @@ export const defaults: Settings = {
     { label: "标签", href: "/tags" },
   ],
 };
+export const pageTemplates = {
+  default: "默认 · 正文",
+  wide: "宽版 · 项目展示",
+  profile: "简介 · 关于我",
+} as const;
+export type PageTemplate = keyof typeof pageTemplates;

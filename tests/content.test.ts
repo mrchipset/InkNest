@@ -281,3 +281,23 @@ it("orders navigation and rejects stale or incomplete page lists", () => {
   expect(() => reorderPages({ previous, order })).toThrow(/刷新/);
   expect(cms.adminPost(pages[0].id).version).toBe(2);
 });
+it("accepts registered theme templates on standalone pages only", () => {
+  expect(() =>
+    cms.create(author, { title: "Article", pageTemplate: "wide" }),
+  ).toThrow();
+  expect(() =>
+    cms.create(author, {
+      title: "Invalid",
+      type: "page",
+      pageTemplate: "toString",
+    }),
+  ).toThrow();
+  const page = cms.create(author, {
+    title: "Profile",
+    type: "page",
+    pageTemplate: "profile",
+    visibility: "public",
+  });
+  cms.modify(page.id, "publish", { version: 1 });
+  expect(cms.readPublic(String(page.publicId))?.pageTemplate).toBe("profile");
+});

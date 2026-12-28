@@ -1,4 +1,5 @@
 "use client";
+import { pageTemplates } from "@/themes/default/manifest";
 import dynamic from "next/dynamic";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { z } from "zod";
@@ -224,7 +225,10 @@ function Workspace({
       contentJson: value.current,
       contentSchemaVersion: 2,
       ...(type === "page"
-        ? { pageNav: data.has("pageNav") }
+        ? {
+            pageNav: data.has("pageNav"),
+            pageTemplate: data.get("pageTemplate"),
+          }
         : {
             categoryIds: data.getAll("categories"),
             tagIds: data.getAll("tags"),
@@ -471,6 +475,21 @@ function Workspace({
             {type === "page" &&
               "填写 about 即可通过 /about 访问。留空用数字地址，修改别名后旧别名失效。"}
           </small>
+          {type === "page" && (
+            <label>
+              页面模板
+              <select
+                name="pageTemplate"
+                defaultValue={initial?.pageTemplate ?? "default"}
+              >
+                {Object.entries(pageTemplates).map(([key, title]) => (
+                  <option key={key} value={key}>
+                    {title}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           {type === "page" && (
             <label>
               <input

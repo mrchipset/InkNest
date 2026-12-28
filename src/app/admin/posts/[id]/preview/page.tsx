@@ -1,3 +1,4 @@
+import { Standalone } from "@/themes/default/standalone";
 import Hover from "../../../knowledge/hover";
 import Width from "./width";
 import { guard, loadPost } from "../../../access";
@@ -9,6 +10,13 @@ export default async function Preview({
 }) {
   await guard();
   const post = loadPost((await params).id);
+  if (post.type === "page")
+    return (
+      <>
+        <Hover />
+        <Standalone post={post} preview />
+      </>
+    );
   return (
     <main className="book preview">
       <header>

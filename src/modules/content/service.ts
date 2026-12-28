@@ -45,9 +45,15 @@ function unsupported() {
 function address(row: { type: string; slug: string; publicId: number }) {
   return config().APP_URL + contentPath(row);
 }
-function validatePageOptions(type: string, data: { pageNav?: boolean }) {
-  if (type !== "page" && data.pageNav !== undefined)
-    throw new Failure(422, "PAGE_ONLY", "只有独立页面可以配置页面导航");
+function validatePageOptions(
+  type: string,
+  data: { pageNav?: boolean; pageTemplate?: string },
+) {
+  if (
+    type !== "page" &&
+    (data.pageNav !== undefined || data.pageTemplate !== undefined)
+  )
+    throw new Failure(422, "PAGE_ONLY", "只有独立页面可以配置页面导航和模板");
 }
 function validateNote(type: string, visibility: string) {
   if (type === "note" && visibility !== "private")
@@ -198,6 +204,7 @@ export function readPublic(value: string) {
     publishedAt,
     visibility,
     allowComments,
+    pageTemplate: type === "page" ? row.pageTemplate : undefined,
     canonicalUrl: address(row),
     ...repo.relations(uuid),
   };

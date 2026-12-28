@@ -556,3 +556,35 @@
     padding: 10px 0;
   }
 }
+.ink .ink-page-profile .reading > h1 {
+  font: 650 clamp(32px, 5vw, 56px)/1.3 var(--serif);
+  text-align: center;
+  margin: 36px auto 18px;
+}
+.ink-page-profile .intro {
+  text-align: center;
+  max-width: 36em;
+  margin: 0 auto 36px;
+}
+.ink .ink-page-profile .ink-prose {
+  border: none;
+}
+.ink-page-profile .reading::before {
+  content: "";
+  display: block;
+  width: 42px;
+  height: 4px;
+  background: var(--accent);
+  margin: auto;
+  border-radius: 2px;
+}
+.ink .ink-page-wide .ink-prose {
+  border-bottom: 0;
+}
+.ink-bar nav {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.ink-bar nav a {
+  overflow-wrap: anywhere;
+}

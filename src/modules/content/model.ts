@@ -1,3 +1,4 @@
+import { pageTemplates } from "@/themes/default/manifest";
 import { z } from "zod";
 import { blocks } from "../editor/blocks";
 export { blocks };
@@ -24,6 +25,7 @@ const fields = z.strictObject({
   seoDescription: z.string().max(500),
   allowComments: z.boolean(),
   pageNav: z.boolean(),
+  pageTemplate: z.string().refine((v) => Object.hasOwn(pageTemplates, v)),
 });
 export const version = z.strictObject({ version: z.int().positive() });
 export const edit = fields.partial().extend(version.shape);
