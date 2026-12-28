@@ -61,6 +61,31 @@
   background: var(--accent);
   color: var(--paper);
 }
+.ink:has(.reader-focus[aria-pressed="true"])
+  :is(
+    .ink-bar,
+    .ink-foot,
+    .ink-outline,
+    .ink-back,
+    .ink-neighbors,
+    .ink-month,
+    .reader-dock,
+    .ink-keywords,
+    .reading-tools > button:not(.reader-focus)
+  ) {
+  display: none;
+}
+.ink:has(.reader-focus[aria-pressed="true"]) main.ink-story {
+  display: block;
+  max-width: var(--measure, 780px);
+}
+.ink .reader-focus[aria-pressed="true"] {
+  position: fixed;
+  right: 12px;
+  top: 10px;
+  z-index: 10;
+  opacity: 0.85;
+}
 .ink main[data-measure="紧凑"] {
   --measure: 640px;
 }

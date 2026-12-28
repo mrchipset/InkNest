@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Focus } from "./focus";
 import {
   choices,
   defaults,
@@ -47,6 +48,7 @@ export default function ReadingTools() {
       <button type="button" onClick={() => panel.current?.showModal()}>
         <span aria-hidden="true">Aa　</span>阅读设置
       </button>
+      <Focus />
       <dialog className="reading-settings" aria-label="阅读设置" ref={panel}>
         <div className="reading-row">
           <strong>阅读设置</strong>
