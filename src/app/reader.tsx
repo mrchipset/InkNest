@@ -4,6 +4,7 @@ import { topicsPath } from "@/themes/default/feed";
 import Link from "next/link";
 import type { ContentBlock } from "@/modules/editor/blocks";
 import { Blocks } from "./blocks";
+import ReadingTools from "@/components/reading/tools";
 type Term = { slug: string; name: string; id: string };
 type Article = {
   type: string;
@@ -38,6 +39,7 @@ export function Reader({
         </div>
       )}
       <h1>{post.title}</h1>
+      {!preview && post.type === "post" && <ReadingTools />}
       {post.excerpt && <p className="intro">{post.excerpt}</p>}
       <div className="ink-prose">
         <Blocks

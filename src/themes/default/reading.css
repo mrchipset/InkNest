@@ -1,0 +1,103 @@
+.ink .reading-tools,
+.ink .reading-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ink .reading-tools {
+  margin: 0 0 20px;
+}
+.ink .reading-row {
+  justify-content: space-between;
+}
+.ink .reading-tools button,
+.ink .reading-tools a,
+.ink .reader-action {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font: 500 14px/1.5 system-ui;
+  padding: 7px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.ink .reading-tools button:hover,
+.ink .reading-tools a:hover,
+.ink .reader-action:hover {
+  background: var(--tint);
+  color: var(--accent);
+}
+.ink .reading-settings {
+  width: min(420px, 94vw);
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 22px;
+  border-radius: 18px;
+  max-height: 86dvh;
+  overflow: auto;
+}
+.ink .reading-settings::backdrop {
+  background: #091e1b66;
+}
+.ink .reading-settings fieldset {
+  margin: 18px 0;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.ink .reading-settings legend {
+  font-size: 14px;
+  color: var(--dim);
+  margin-bottom: 6px;
+}
+.ink .reading-settings fieldset button {
+  margin: 3px 5px 3px 0;
+  padding: 7px 9px;
+}
+.ink .reading-settings button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--paper);
+}
+.ink main[data-measure="紧凑"] {
+  --measure: 640px;
+}
+.ink main[data-measure="宽屏"] {
+  --measure: 940px;
+}
+.ink main[data-measure] {
+  width: 90%;
+  max-width: var(--measure, 780px);
+}
+@media (min-width: 901px) {
+  .ink main[data-measure]:has(.ink-outline) {
+    max-width: calc(var(--measure, 780px) + 290px);
+    grid-template-columns: minmax(0, 1fr) clamp(190px, 19vw, 240px);
+    gap: clamp(24px, 4vw, 50px);
+  }
+}
+.ink main[data-leading="紧凑"] {
+  --leading: 1.65;
+}
+.ink main[data-leading="宽松"] {
+  --leading: 2.2;
+}
+.ink main[data-font="宋体"] .ink-prose {
+  font-family: var(--serif);
+}
+.ink main[data-font="黑体"] .ink-prose {
+  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.ink main[data-measure] .ink-prose {
+  font-size: var(--reader-size, 17px);
+  line-height: var(--leading, 1.95);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .ink main[data-measure] .ink-prose {
+    font-size: var(--reader-size, 16px);
+    line-height: var(--leading, 1.9);
+  }
+}
