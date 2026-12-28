@@ -22,7 +22,8 @@ UUID TEXT primary keys except integer event sequence IDs. Store UTC Unix millise
 - `settings(key PK, value_json, updated_at)`
 - `ai_providers(id, name, provider_type, base_url, model, api_key_ciphertext, enabled, config_json, created_at, updated_at)`
 - `ai_tasks(id, task_type, provider_id FK, model, status, input_hash, result_json, error_code, created_at, completed_at)`
-- `analytics_events(id INTEGER PK, event_type, page_path, post_id FK nullable, referrer_domain, device_type, browser_family, country_code, visitor_hash, created_at)`
+- Migration 0010 adds `analytics_events(id, day, created_at, kind, audience, page, post_id, visitor, source, device, client)`. The day uses the configured site timezone. Only reader events have a daily visitor digest. Deleting a post permanently cascades to its events.
+- `analytics_settings(id, enabled, retention_days, cleaned_day)` stores the single site policy and last cleanup date. Events are indexed by day and audience, post and day, and visitor, path and timestamp.
 - `redirects(id, source_path UNIQUE, target_path, status_code, created_at)`
 - `migration_jobs(id, source_type, source_fingerprint, status, report_json, started_at, completed_at, created_at)`
 - `legacy_mappings(id, source_type, source_table, source_id, target_type, target_id, legacy_url, created_at, UNIQUE(source_type, source_table, source_id))`
@@ -40,7 +41,7 @@ UUID TEXT primary keys except integer event sequence IDs. Store UTC Unix millise
 - Keep exact source URL in `legacy_mappings.legacy_url`.
 
 ## 4. Indexes and constraints
-Index posts by `(status,type)`, `(visibility,status)`, `published_at DESC`, `updated_at DESC`; taxonomy join reverse columns; revisions `(post_id, created_at DESC)`; analytics `(created_at)` and `(post_id, created_at)`; knowledge links source and target. Reject category parent cycles. Foreign key checks are part of diagnostics.
+Index posts by `(status,type)`, `(visibility,status)`, `published_at DESC` and `updated_at DESC`. Index taxonomy join reverse columns, revisions by `(post_id, created_at DESC)`, and knowledge links by source and target. Reject category parent cycles. Foreign key checks are part of diagnostics.
 
 ## 5. FTS rules
 Maintain FTS in the same transaction as content writes. Public search indexes public published content only. Admin knowledge search can include private notes but must use authenticated service path. Never share a public query that can return private snippets.

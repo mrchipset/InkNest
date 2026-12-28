@@ -148,11 +148,11 @@ Acceptance: private data never leaks; backlinks update after edits.
 Acceptance requires an anonymous client to discover and read a public article from `/llms.txt` without JavaScript. After withdrawal, its Markdown URL returns 404 and its index entry disappears.
 
 ## M7.1 — Analytics
-- [ ] Privacy-minimized events and PV/UV definition.
-- [ ] Bot filtering/deduplication.
-- [ ] Overview/trends/top posts/sources.
-- [ ] Retention cleanup.
-- [ ] Track requests for Markdown and discovery files separately from reader page views. Do not infer a human or bot identity from the requested format alone.
+- [x] Privacy-minimized events and daily PV/UV definition.
+- [x] Bot classification, browser view deduplication and privacy opt-outs.
+- [x] Owner dashboard with trends, top content, sources, devices and agent rankings.
+- [x] Configurable collection, automatic retention cleanup and manual cleanup.
+- [x] Track requests for Markdown and discovery files separately from reader page views. Do not infer a human or bot identity from the requested format alone.
 Acceptance: analytics failure does not affect rendering; private content excluded.
 
 ## M7.2 — Reading experience

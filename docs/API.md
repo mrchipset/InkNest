@@ -75,7 +75,11 @@ GET `/knowledge/tree` lists active private notes and folders. POST to the same p
 Provider CRUD under `/ai/providers`; POST `/ai/summary`, `/ai/title-suggestions`, `/ai/tag-suggestions`, `/ai/rewrite`, `/ai/translate`, `/ai/ask`; GET `/ai/tasks/:id`; POST `/ai/tasks/:id/cancel`. Owner-only, rate-limited, explicit content selection. AI output requires explicit accept action. Q&A returns source IDs/excerpts.
 
 ## Analytics
-POST `/analytics/collect`; GET `/analytics/overview`, `/analytics/trends`, `/analytics/top-posts`, `/analytics/sources`; POST `/analytics/retention/run`. Do not track private notes or store raw IP. Dashboard requires owner auth.
+All paths use the `/api/v1` prefix. Writes require a matching Origin and `X-CMS-Request: 1`.
+
+- POST `/analytics/collect` accepts an anonymous visible HTML view. Supply a daily random UUID in `visitor`, numeric public ID or a supported index path in `target`, and optionally a source origin in `referrer`. The response does not reveal whether the event was counted. The server checks current visibility and ignores admin sessions, known bots and privacy opt-outs. Document requests are recorded independently on the server.
+- Owner-only GET `/analytics/overview`, `/analytics/trends`, `/analytics/top-posts`, `/analytics/agents`, `/analytics/clients`, `/analytics/devices` and `/analytics/sources` accept `days=7` (default), 30, 90 or 365. Trends include today and zero-fill missing days. The sum of daily UV counts measures visitor-days. Agent and crawler counts overlap resource counts.
+- Owner-only PATCH `/analytics/settings` accepts a boolean `enabled` and integer `retentionDays` between 1 and 365. Defaults are enabled and 90 days. POST `/analytics/retention/run` removes expired events under the current policy and returns `removed`. Reading a report or recording a visit also triggers lazy daily cleanup.
 
 ## Migration and backup
 POST `/migration/typecho/inspect`, `/migration/typecho/preview`, `/migration/typecho/run`; GET `/migration/jobs/:id`; GET/POST `/backup`; POST `/backup/restore/validate`, `/backup/restore`. Import is read-only against source. Restore requires maintenance mode and pre-restore backup.
