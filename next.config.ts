@@ -4,6 +4,11 @@ const config: NextConfig = {
   turbopack: { root: process.cwd() },
   serverExternalPackages: ["better-sqlite3", "@node-rs/argon2"],
   skipTrailingSlashRedirect: true,
+  async rewrites() {
+    return [
+      { source: "/archives/:id(\\d+).md", destination: "/api/markdown/:id" },
+    ];
+  },
   images: { unoptimized: true },
   async headers() {
     return [
