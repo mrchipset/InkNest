@@ -2,6 +2,7 @@ import pathTools from "node:path";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { unzipSync, strFromU8 } from "fflate";
 import { checkEditor } from "./editor";
+import { checkAnalytics } from "./analytics";
 import {
   expect,
   test,
@@ -163,9 +164,13 @@ export async function checkContent(
         await reader.close();
       }
     });
+    await checkAnalytics(page, origin);
     await page.getByText("撤回草稿").click();
     await expect(page.getByText("草稿 · #1")).toBeVisible();
     expect((await guest.get(path)).status()).toBe(404);
+    expect(
+      (await (await api.get("/api/v1/analytics/top-posts")).json()).data,
+    ).toEqual([]);
   });
   await test.step("private notes stay out of HTML, API and metadata", async () => {
     const secret = "internal-only-" + crypto.randomUUID();
