@@ -69,7 +69,9 @@ export default function Appearance({ initial }: { initial: Settings }) {
         )}
         <h2>顶部导航</h2>
         <p>
-          最多 8 项。使用 / 开头的站内路径或 HTTPS 网址，每个地址只能出现一次。
+          手动导航最多 8
+          项。页面管理中启用的公开页面会自动排在手动链接之后。使用 /
+          开头的站内路径或 HTTPS 网址，每个地址只能出现一次。
         </p>
         {menu.map((item, index) => (
           <div

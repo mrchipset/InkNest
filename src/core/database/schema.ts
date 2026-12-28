@@ -122,6 +122,9 @@ export const posts = sqliteTable(
     visibility: text({ enum: ["public", "private", "unlisted"] })
       .notNull()
       .default("private"),
+    pageNav: integer("page_nav", { mode: "boolean" }).notNull().default(false),
+    pageOrder: integer("page_order").notNull().default(0),
+    pageTemplate: text("page_template").notNull().default("default"),
     seoTitle: text("seo_title").notNull().default(""),
     seoDescription: text("seo_description").notNull().default(""),
     allowComments: integer("allow_comments", { mode: "boolean" })
@@ -135,6 +138,7 @@ export const posts = sqliteTable(
     deletedAt: integer("deleted_at"),
   },
   (t) => [
+    index("pages_slug").on(t.type, t.slug),
     index("posts_state").on(t.status, t.type),
     index("posts_visibility").on(t.visibility, t.status),
     index("posts_updated").on(t.updatedAt),

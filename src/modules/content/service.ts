@@ -45,6 +45,10 @@ function unsupported() {
 function address(row: { type: string; slug: string; publicId: number }) {
   return config().APP_URL + contentPath(row);
 }
+function validatePageOptions(type: string, data: { pageNav?: boolean }) {
+  if (type !== "page" && data.pageNav !== undefined)
+    throw new Failure(422, "PAGE_ONLY", "只有独立页面可以配置页面导航");
+}
 function validateNote(type: string, visibility: string) {
   if (type === "note" && visibility !== "private")
     throw new Failure(422, "PRIVATE_NOTE", "笔记仅限私密");
@@ -65,6 +69,7 @@ export function adminPost(id: string) {
 export function create(authorId: string, input: unknown) {
   const { categoryIds, tagIds, status, ...data } = draft.parse(input);
   validateBlocks(data.contentJson, data.contentSchemaVersion);
+  validatePageOptions(data.type, data);
   validateNote(data.type, data.visibility ?? "private");
   const now = Date.now(),
     id = crypto.randomUUID();
@@ -99,6 +104,7 @@ export function modify(id: string, action: string, input: unknown) {
     validateBlocks(changes.contentJson, changes.contentSchemaVersion);
     if (changes.contentJson && changes.contentSchemaVersion === undefined)
       changes.contentSchemaVersion = 1;
+    validatePageOptions(row.type, changes);
     validateNote(row.type, changes.visibility ?? row.visibility);
     repo.update(row, v, changes, { categoryIds, tagIds });
   } else {

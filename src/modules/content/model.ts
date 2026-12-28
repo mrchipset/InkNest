@@ -23,6 +23,7 @@ const fields = z.strictObject({
   seoTitle: z.string().max(200),
   seoDescription: z.string().max(500),
   allowComments: z.boolean(),
+  pageNav: z.boolean(),
 });
 export const version = z.strictObject({ version: z.int().positive() });
 export const edit = fields.partial().extend(version.shape);

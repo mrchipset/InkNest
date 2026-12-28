@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { database } from "@/core/database";
 import { maintain } from "@/core/database/maintenance";
 import { publicIds, users, posts } from "@/core/database/schema";
+import { pageMenu } from "@/modules/content/pages";
 import * as cms from "@/modules/content/service";
 const root = mkdtempSync(path.join(tmpdir(), "content-"));
 const author = crypto.randomUUID();
@@ -235,4 +236,29 @@ it("keeps numeric page links and reserves page paths across visibility changes",
   expect(cms.readPage("关于")?.id).toBe(p.id);
   cms.modify(p.id, "delete", { version: 3 });
   expect(cms.readPage("关于")).toBeUndefined();
+});
+it("derives navigation from published public pages and keeps manual links intact", () => {
+  expect(() => cms.create(author, { title: "Post", pageNav: true })).toThrow();
+  const p = cms.create(author, {
+    type: "page",
+    title: "Nav",
+    slug: "links",
+    visibility: "public",
+    pageNav: true,
+  });
+  expect(pageMenu([])).toEqual([]);
+  cms.modify(p.id, "publish", { version: 1 });
+  expect(pageMenu([])).toEqual([{ label: "Nav", href: "/links" }]);
+  const manual = [{ href: "/links/", label: "Manual" }];
+  expect(pageMenu(manual)).toEqual(manual);
+  cms.modify(p.id, "edit", { version: 2, visibility: "unlisted" });
+  expect(pageMenu([])).toEqual([]);
+  cms.modify(p.id, "edit", {
+    version: 3,
+    visibility: "public",
+    slug: "resources",
+  });
+  expect(pageMenu([])[0].href).toBe("/resources");
+  cms.modify(p.id, "unpublish", { version: 4 });
+  expect(pageMenu([])).toEqual([]);
 });

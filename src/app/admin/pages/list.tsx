@@ -43,6 +43,10 @@ export default function PageList({
             <small>
               {statusLabels[p.status]} · {visibilityLabels[p.visibility]} ·{" "}
               {contentPath({ ...p, type: "page" })}
+              {p.pageNav &&
+                (p.status === "published" && p.visibility === "public"
+                  ? " · 已加入导航"
+                  : " · 公开发布后加入导航")}
             </small>
           </div>
           <nav>

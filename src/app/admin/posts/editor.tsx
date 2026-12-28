@@ -224,7 +224,7 @@ function Workspace({
       contentJson: value.current,
       contentSchemaVersion: 2,
       ...(type === "page"
-        ? {}
+        ? { pageNav: data.has("pageNav") }
         : {
             categoryIds: data.getAll("categories"),
             tagIds: data.getAll("tags"),
@@ -471,6 +471,21 @@ function Workspace({
             {type === "page" &&
               "填写 about 即可通过 /about 访问。留空用数字地址，修改别名后旧别名失效。"}
           </small>
+          {type === "page" && (
+            <label>
+              <input
+                style={{ width: "auto" }}
+                type="checkbox"
+                name="pageNav"
+                defaultChecked={initial?.pageNav}
+              />{" "}
+              加入顶部导航
+              <small>
+                公开发布后自动显示，撤回或转为私密时自动移除。导航名称使用标题前
+                16 个字符。
+              </small>
+            </label>
+          )}
           {type !== "page" && (
             <div className="pair">
               <Options

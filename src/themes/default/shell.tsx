@@ -1,3 +1,4 @@
+import { pageMenu } from "@/modules/content/pages";
 import { cookies } from "next/headers";
 import { Mode } from "./mode";
 import Link from "next/link";
@@ -47,7 +48,7 @@ export async function Shell({
         <div className="ink-wrap">
           <Brand site={site} />
           <nav aria-label="站点导航">
-            {site.menu.map(({ href, label }) => (
+            {pageMenu(site.menu).map(({ href, label }) => (
               <Link
                 key={href}
                 prefetch={false}
