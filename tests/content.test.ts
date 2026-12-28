@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { database } from "@/core/database";
 import { maintain } from "@/core/database/maintenance";
 import { publicIds, users, posts } from "@/core/database/schema";
-import { pageMenu } from "@/modules/content/pages";
+import { pageMenu, listPages, reorderPages } from "@/modules/content/pages";
 import * as cms from "@/modules/content/service";
 const root = mkdtempSync(path.join(tmpdir(), "content-"));
 const author = crypto.randomUUID();
@@ -261,4 +261,23 @@ it("derives navigation from published public pages and keeps manual links intact
   expect(pageMenu([])[0].href).toBe("/resources");
   cms.modify(p.id, "unpublish", { version: 4 });
   expect(pageMenu([])).toEqual([]);
+});
+it("orders navigation and rejects stale or incomplete page lists", () => {
+  const pages = ["Projects", "Photos"].map((title) =>
+    cms.create(author, {
+      title,
+      type: "page",
+      visibility: "public",
+      pageNav: true,
+    }),
+  );
+  pages.forEach((p) => cms.modify(p.id, "publish", { version: 1 }));
+  const previous = listPages().map((p) => p.id),
+    order = previous.slice().reverse();
+  expect(() => reorderPages({ previous, order: order.slice(1) })).toThrow();
+  reorderPages({ previous, order });
+  expect(listPages().map((p) => p.id)).toEqual(order);
+  expect(pageMenu([]).map((m) => m.label)).toEqual(["Photos", "Projects"]);
+  expect(() => reorderPages({ previous, order })).toThrow(/刷新/);
+  expect(cms.adminPost(pages[0].id).version).toBe(2);
 });

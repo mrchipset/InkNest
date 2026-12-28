@@ -1,3 +1,4 @@
+import { reorderPages } from "@/modules/content/pages";
 import { tree, organize, importNote } from "@/modules/knowledge/folders";
 import * as knowledge from "@/modules/knowledge/service";
 import { changeCollection } from "@/modules/knowledge/collections";
@@ -34,6 +35,8 @@ async function route(
       throw content.missing();
     }
     const session = requireSession(req.cookies.get("cms_session")?.value);
+    if (area === "pages" && key === "order" && !sub && method === "PUT")
+      return success(reorderPages(await body(req, 1024 * 1024)));
     if (area === "collections") {
       return success(
         changeCollection(
