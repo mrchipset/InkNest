@@ -157,8 +157,17 @@ Acceptance: analytics failure does not affect rendering; private content exclude
 
 ## M7.2 — Reading experience
 
-- [ ] Review existing search, archives, neighboring posts, recommendations and heading navigation before extending the theme.
-- [ ] Evaluate reading progress, estimated reading time, image lightbox and comment integrations.
+- [x] M7.2.1 Local typography, spacing and width preferences.
+- [x] M7.2.2 Resume public posts, copy heading links, retain numbered anchors and navigate on mobile.
+- [x] M7.2.3 Code navigation, highlighted lines, grouped examples, table copying and fullscreen views.
+- [x] M7.2.4 Image pan, zoom and gallery controls, plus fullscreen Mermaid diagrams.
+- [x] M7.2.5 Focus mode with keyboard exit.
+- [x] M7.2.6 Share canonical links, copy or download public Markdown, and print.
+- [x] M7.2.7 Show update dates and reading times, excluding immediate neighbors from related posts.
+
+## M7.3 — Series and tutorials
+
+- [ ] Define ordering and navigation for multi-part tutorials.
 
 ## M8 — Backup and release
 - [ ] Consistent SQLite backup.
