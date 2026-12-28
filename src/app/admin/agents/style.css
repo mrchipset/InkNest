@@ -1,0 +1,39 @@
+.agent-panel {
+  overflow-wrap: anywhere;
+}
+.agent-panel fieldset {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+}
+.agent-panel details,
+.agent-secret {
+  padding: 16px;
+  border: 1px solid #81928960;
+  border-radius: 12px;
+  margin: 14px 0;
+}
+.agent-panel summary {
+  font-weight: 650;
+  cursor: pointer;
+}
+.agent-panel input[type="checkbox"] {
+  width: auto;
+}
+.agent-panel nav {
+  margin-top: 16px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.agent-secret {
+  background: #548f7518;
+}
+.agent-secret input {
+  font: 14px monospace;
+}
+.agent-panel article {
+  padding: 12px 0;
+}
+.agent-panel label {
+  margin-top: 12px;
+}

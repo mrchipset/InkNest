@@ -1,3 +1,4 @@
+import { dashboard, manage } from "@/modules/agent/identity";
 import { reorderPages } from "@/modules/content/pages";
 import { tree, organize, importNote } from "@/modules/knowledge/folders";
 import * as knowledge from "@/modules/knowledge/service";
@@ -35,6 +36,11 @@ async function route(
       throw content.missing();
     }
     const session = requireSession(req.cookies.get("cms_session")?.value);
+    if (area === "agents" && !key) {
+      if (method === "GET") return success(dashboard(session.userId));
+      if (method === "POST")
+        return success(manage(session.userId, await body(req)));
+    }
     if (area === "pages" && key === "order" && !sub && method === "PUT")
       return success(reorderPages(await body(req, 1024 * 1024)));
     if (area === "collections") {

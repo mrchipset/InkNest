@@ -121,7 +121,7 @@ export function dashboard(ownerId: string) {
     .orderBy(desc(agentEvents.id))
     .limit(100)
     .all();
-  return { writers, events };
+  return { writers, events, now: Date.now() };
 }
 const denied = () =>
   new Failure(401, "INVALID_TOKEN", "Agent 凭据无效或已过期");

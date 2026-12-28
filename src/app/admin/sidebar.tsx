@@ -9,6 +9,7 @@ const routes = [
   ["/admin/media", "媒体库"],
   ["/admin/posts?scope=trash", "回收站"],
   ["/admin/appearance", "站点外观"],
+  ["/admin/agents", "Agent 管理"],
   ["/admin", "账号与会话"],
   ["/", "查看站点 ↗"],
 ];
