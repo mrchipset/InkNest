@@ -1,0 +1,79 @@
+@media print {
+  @page {
+    margin: 15mm;
+  }
+  body,
+  .ink {
+    color-scheme: light !important;
+    background: white !important;
+    color: #111 !important;
+  }
+  .ink
+    :is(
+      .ink-bar,
+      .ink-foot,
+      .ink-back,
+      .ink-progress,
+      .ink-outline,
+      .reader-dock,
+      .resume-reading,
+      .reading-tools,
+      .section-copy,
+      .code-caption button,
+      .expand-code,
+      .ink-month,
+      .ink-neighbors,
+      .line-link,
+      .sample-tabs,
+      .reader-action,
+      dialog
+    ) {
+    display: none !important;
+  }
+  .ink main.ink-story,
+  .ink .reading,
+  .ink .reading .code-tabs [hidden] {
+    display: block !important;
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .ink .reading :is(.table-scroll, pre, .diagram, .code-sample) {
+    overflow: visible !important;
+    max-height: none !important;
+    break-inside: auto;
+  }
+  .ink .reading pre code,
+  .ink .reading table {
+    width: 100% !important;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .ink .reading table {
+    table-layout: fixed;
+  }
+  .ink .reading table :is(td, th) {
+    min-width: 0;
+    word-break: break-word;
+  }
+  .ink .reading :is(.code-caption, th) {
+    position: static !important;
+  }
+  .ink .reading .code-line {
+    padding: 0 !important;
+  }
+  .ink .reading :is(figure, tr) {
+    break-inside: avoid;
+  }
+  .ink .reading :is(h1, h2, h3, h4) {
+    break-after: avoid;
+  }
+  .ink .reading .ink-prose {
+    font-size: 11pt !important;
+    line-height: 1.65 !important;
+  }
+  .ink .reading details::details-content {
+    content-visibility: visible;
+  }
+}

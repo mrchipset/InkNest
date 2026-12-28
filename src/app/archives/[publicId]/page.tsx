@@ -13,6 +13,8 @@ import { legacyTarget } from "@/modules/content/repository";
 import { numberId, pathFor } from "@/modules/content/model";
 import { readPublic } from "@/modules/content/service";
 import { Reader } from "../../reader";
+import { Share } from "@/components/reading/share";
+import { markdownPath } from "@/modules/content/discovery";
 import { documentMetadata, StructuredData } from "@/app/seo";
 export const dynamic = "force-dynamic";
 const lookup = cache(readPublic);
@@ -54,6 +56,14 @@ export default async function Article({ params }: Props) {
             ← 文章归档
           </Link>
           <Reader post={row} ids={ids} />
+          <Share
+            canonical={row.canonicalUrl}
+            markdown={
+              row.visibility === "public"
+                ? markdownPath(row.publicId)
+                : undefined
+            }
+          />
           <Neighbors entries={entries} id={row.publicId} />
           <Related entries={entries} id={row.publicId} />
         </div>
