@@ -11,6 +11,7 @@ coverage/
 *.sqlite*
 .e2e-*/
 /.playwright/
+/.codex/config.toml
 
 # Private site backups and migration sources
 /legacy/

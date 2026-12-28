@@ -1,6 +1,6 @@
 # 用 Agent 给 InkNest 写草稿
 
-[English](MCP.md) · [接口说明](API.md)
+[English](MCP.md) · [接口说明](API.md) · [Codex 工作区配置与 Agent 写稿流程](AGENT-WORKFLOW.zh.md)
 
 ## 1. 准备站点
 
