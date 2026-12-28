@@ -44,6 +44,28 @@ export const sessions = sqliteTable(
 export const publicIds = sqliteTable("public_ids", {
   id: integer().primaryKey({ autoIncrement: true }),
 });
+export const series = sqliteTable("series", {
+  id: integer().primaryKey({ autoIncrement: true }),
+  title: text().notNull(),
+  description: text().notNull(),
+  published: integer({ mode: "boolean" }).notNull(),
+  featured: integer({ mode: "boolean" }).notNull(),
+  rank: integer().notNull(),
+  version: integer().notNull().default(1),
+});
+export const chapters = sqliteTable(
+  "series_chapters",
+  {
+    postId: text("post_id")
+      .primaryKey()
+      .references(() => posts.id, { onDelete: "cascade" }),
+    seriesId: integer("series_id")
+      .notNull()
+      .references(() => series.id, { onDelete: "cascade" }),
+    position: integer().notNull(),
+  },
+  (t) => [uniqueIndex("series_position").on(t.seriesId, t.position)],
+);
 export const migrationRuns = sqliteTable("migration_runs", {
   id: text().primaryKey(),
   sourceId: text("source_id").notNull(),

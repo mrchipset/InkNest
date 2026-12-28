@@ -5,6 +5,7 @@ const routes = [
   ["/admin", "仪表盘"],
   ["/admin/posts", "内容管理"],
   ["/admin/posts/new", "写文章"],
+  ["/admin/series", "专栏管理"],
   ["/admin/pages", "页面管理"],
   ["/admin/knowledge", "知识库"],
   ["/admin/media", "媒体库"],

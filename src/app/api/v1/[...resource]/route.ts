@@ -1,6 +1,7 @@
 import { claim } from "@/modules/agent/review";
 import { dashboard, manage } from "@/modules/agent/identity";
 import { reorderPages } from "@/modules/content/pages";
+import { changeSeries } from "@/modules/content/series";
 import { tree, organize, importNote } from "@/modules/knowledge/folders";
 import * as knowledge from "@/modules/knowledge/service";
 import { changeCollection } from "@/modules/knowledge/collections";
@@ -37,6 +38,8 @@ async function route(
       throw content.missing();
     }
     const session = requireSession(req.cookies.get("cms_session")?.value);
+    if (area === "series" && !key && method === "POST")
+      return success(changeSeries(await body(req, 65536)));
     if (area === "agents" && key === "claim" && sub && method === "POST")
       return success(claim(session.userId, sub, await body(req)));
     if (area === "agents" && !key) {
