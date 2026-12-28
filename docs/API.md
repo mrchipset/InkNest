@@ -38,10 +38,24 @@ Payload includes type, title, slug, excerpt, versioned Block JSON, status, visib
 - GET `/public/categories`
 - GET `/public/tags`
 - GET `/public/search`
-- GET `/public/feed.xml`
-- GET `/public/sitemap.xml`
+- GET `/public/feed.xml` redirects to `/rss.xml`
+- GET `/public/sitemap.xml` redirects to `/sitemap.xml`
 
 Every public query enforces published status, publication time and visibility. Private content returns 404. Unlisted content excluded from feeds, sitemap and search.
+
+## Public distribution
+
+These paths start at the site root. Anonymous GET requests return UTF-8 documents directly. No MCP connection, JavaScript or session is required.
+
+| Path | Response |
+| --- | --- |
+| `/llms.txt` | Site description, public pages and links to the latest 20 public posts. Follow the next link to `/llms.txt?page=2` and beyond. |
+| `/archives/{publicId}.md` | Markdown for one public post or page with a canonical HTML link, dates and absolute image URLs. |
+| `/rss.xml` | RSS 2.0 with the latest 20 public post summaries. Legacy feed paths redirect here. |
+| `/sitemap.xml` | Canonical public HTML URLs including custom page slugs. |
+| `/robots.txt` | Crawler rules and the sitemap URL. |
+
+The export routes use `Cache-Control: no-store`. Private, unlisted, withdrawn and future documents return 404 for Markdown, even with an owner session. The HTML route still supports direct unlisted access. A withdrawal cannot retract copies already fetched by external clients.
 
 ## URL contract — required
 Canonical article URL is ID-based and must match the existing Typecho permalink exactly. Expected format is `/archives/{publicId}/`, but inspect the original Typecho config and sample URLs before implementation. Imported numeric `cid` becomes immutable `publicId` where possible. New posts receive a stable non-recycled ID. Slug is metadata only. API returns `id`, `publicId`, `slug` and `canonicalUrl` separately. Title/slug edits cannot change canonical URL.

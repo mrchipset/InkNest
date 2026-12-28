@@ -61,7 +61,7 @@ First-party page-view tracking. Report PV/UV, trends, top posts, referrer domain
 - Slug is editable metadata, never the canonical route key.
 - Changing title or slug must not change public URL.
 - Never recycle a deleted public ID.
-- Sitemap, RSS, canonical tags and internal links use the ID-based URL.
+- Posts use the ID-based canonical URL in sitemap, RSS and metadata. Standalone pages use their custom slug when set. Both retain stable ID-based Markdown URLs.
 - Test representative old URLs with no redirect when the route is preserved.
 
 ## 11. Acceptance criteria

@@ -11,7 +11,7 @@
 
 InkNest 是一款可自托管的个人内容管理系统。你可以用同一个编辑器写博客、发布独立页面，也可以把不想公开的想法留在私人笔记里。正文存入 SQLite，图片保存在自己的磁盘上。
 
-**当前开发分支 · M6 Agent 写作。** [Typecho 导入工具](docs/MIGRATION.zh.md) 支持 SQLite 快照、模拟迁移、增量导入、验证及批次回滚。新内容默认导入为私密草稿。
+**当前开发分支 · M7.0 公开内容分发。** [Typecho 导入工具](docs/MIGRATION.zh.md) 支持 SQLite 快照、模拟迁移、增量导入、验证及批次回滚。新内容默认导入为私密草稿。
 
 ![InkNest 首页及示例文章](docs/images/home.png)
 
@@ -88,6 +88,6 @@ pnpm test:e2e
 
 [使用指南](./docs/USAGE.zh.md) · [开发路线图](./docs/TASKS.md) · [架构](./docs/ARCHITECTURE.md) · [数据库](./docs/DATABASE.md) · [API 设计](./docs/API.md)
 
-M7 计划加入 SEO、GEO 和访问统计。Agent 将能通过 `/llms.txt` 发现公开文章和独立页面，直接读取 Markdown 正文。内置 AI 写作与知识库问答安排在 V1.0 之后的 M9。
+M7.0 支持 [SEO、GEO 和 RSS](docs/USAGE.zh.md#公开内容分发)。Agent 可以通过 `/llms.txt` 发现公开文章和独立页面，无需令牌即可读取 Markdown 正文。读者可以订阅 `/rss.xml`。内置 AI 写作与知识库问答安排在 V1.0 之后的 M9。
 
 设计文档包含尚未实现的功能，实际进度以开发路线图为准。

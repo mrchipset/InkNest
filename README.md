@@ -11,7 +11,7 @@ English · [简体中文](./README_zh.md)
 
 InkNest is a self-hosted CMS for one person. Write public posts, publish standalone pages, and keep private notes in the same editor. Your content lives in SQLite and your images stay on your own disk.
 
-**Development branch · M6.** The interface is in Simplified Chinese. The [Typecho migration CLI](docs/MIGRATION.zh.md) supports SQLite snapshots, dry runs, incremental imports, verification and rollback. New entries default to private drafts.
+**Development branch · M7.0.** The interface is in Simplified Chinese. The [Typecho migration CLI](docs/MIGRATION.zh.md) supports SQLite snapshots, dry runs, incremental imports, verification and rollback. New entries default to private drafts.
 
 ![InkNest homepage with sample articles](docs/images/home.png)
 
@@ -88,6 +88,6 @@ pnpm test:e2e
 
 [Roadmap](./docs/TASKS.md) · [Architecture](./docs/ARCHITECTURE.md) · [Database](./docs/DATABASE.md) · [API design](./docs/API.md) · [Usage guide in Chinese](./docs/USAGE.zh.md)
 
-M7 will cover SEO, GEO and analytics. Agents will be able to discover public posts and pages through `/llms.txt` and read each document in Markdown. Built-in AI writing assistance and knowledge Q&A are planned for M9 after V1.0.
+M7.0 adds [public distribution](docs/API.md#public-distribution). Agents can follow `/llms.txt` to read public posts and pages in Markdown without credentials. Readers can subscribe at `/rss.xml`. Built-in AI writing assistance and knowledge Q&A are planned for M9 after V1.0.
 
 The design documents also describe planned features. See the roadmap for implementation status.

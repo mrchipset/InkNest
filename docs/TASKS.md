@@ -138,12 +138,12 @@ Acceptance: private data never leaks; backlinks update after edits.
 
 ## M7.0 — SEO, GEO and public distribution
 
-- [ ] Share a public-only query across exports. Include published posts and standalone pages whose publication time has arrived. Exclude unlisted content even when its HTML URL is directly accessible.
-- [ ] Render `/archives/{publicId}.md` as UTF-8 `text/markdown` from saved blocks on the server. Include title, canonical HTML URL, publication and modification dates. Preserve headings, lists, tables, code fences, callouts, alt text and absolute links to public assets.
-- [ ] Generate `/llms.txt` with a site description and grouped Markdown links to public pages and recent posts. Link to a paginated archive for older posts. Keep summaries short and point to individual documents for full text.
-- [ ] Advertise Markdown with an alternate link on canonical HTML pages, including pages with custom slugs. Keep public reading independent of the M6 writer token and any AI provider.
-- [ ] Audit existing SEO metadata and canonical URLs. Add Open Graph, JSON-LD, sitemap, RSS, redirects and robots rules.
-- [ ] Test direct requests and index entries for drafts, future posts, deleted, private and unlisted content, notes and restricted media. Verify edits and withdrawals invalidate cached exports. Check legacy routes and custom page slugs for conflicts.
+- [x] Share a public-only query across exports. Include published posts and standalone pages whose publication time has arrived. Exclude unlisted content even when its HTML URL is directly accessible.
+- [x] Render `/archives/{publicId}.md` as UTF-8 `text/markdown` from saved blocks on the server. Include title, canonical HTML URL, publication and modification dates. Preserve headings, lists, tables, code fences, callouts, alt text and absolute links to public assets.
+- [x] Generate `/llms.txt` with a site description and grouped Markdown links to public pages and recent posts. Link to a paginated archive for older posts. Keep summaries short and point to individual documents for full text.
+- [x] Advertise Markdown with an alternate link on canonical HTML pages, including pages with custom slugs. Keep public reading independent of the M6 writer token and any AI provider.
+- [x] Audit existing SEO metadata and canonical URLs. Add Open Graph, JSON-LD, sitemap, RSS, redirects and robots rules.
+- [x] Test direct requests and index entries for drafts, future posts, deleted, private and unlisted content, notes and restricted media. Verify edits and withdrawals invalidate cached exports. Check legacy routes and custom page slugs for conflicts.
 
 Acceptance requires an anonymous client to discover and read a public article from `/llms.txt` without JavaScript. After withdrawal, its Markdown URL returns 404 and its index entry disappears.
 
