@@ -6,7 +6,7 @@ export default async function EditPage({
   params,
   searchParams,
 }: {
-  searchParams: Promise<{ note?: string }>;
+  searchParams: Promise<{ note?: string; type?: string }>;
   params: Promise<{ id: string }>;
 }) {
   await guard();
@@ -17,13 +17,30 @@ export default async function EditPage({
       ? requested.slice(0, 200)
       : undefined;
   const post = id === "new" ? undefined : loadPost(id);
+  const page = post
+    ? post.type === "page"
+    : note === undefined && (await searchParams).type === "page";
+  const isNote = post?.type === "note" || note !== undefined;
   return (
     <main className="desk">
       <header>
-        <Link prefetch={false} href="/admin/posts">
-          ← 内容管理
+        <Link
+          prefetch={false}
+          href={
+            page ? "/admin/pages" : isNote ? "/admin/knowledge" : "/admin/posts"
+          }
+        >
+          ← {page ? "页面管理" : isNote ? "知识库" : "内容管理"}
         </Link>
-        {post ? "编辑内容" : note !== undefined ? "新建私密笔记" : "新建内容"}
+        {page
+          ? post
+            ? "编辑页面"
+            : "新建页面"
+          : post
+            ? "编辑内容"
+            : note !== undefined
+              ? "新建私密笔记"
+              : "新建内容"}
       </header>
       {post?.unsupported ? (
         <p role="alert">
@@ -31,7 +48,8 @@ export default async function EditPage({
         </p>
       ) : (
         <Editor
-          key={id + ":" + String(note)}
+          key={id + ":" + String(note) + page}
+          page={page}
           note={note}
           post={post}
           categories={terms("categories")}

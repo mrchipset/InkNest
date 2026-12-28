@@ -21,6 +21,7 @@ import {
 import { send } from "./send";
 type Term = { id: string; name: string };
 type Props = {
+  page?: boolean;
   note?: string;
   post?: ReturnType<typeof adminPost>;
   categories: Term[];
@@ -110,7 +111,11 @@ export default function Editor(props: Props) {
   const [pending, setPending] = useState(true);
   const key = cacheKey(
     props.post?.id ??
-      (props.note !== undefined ? "note:" + props.note : undefined),
+      (props.page
+        ? "page:new"
+        : props.note !== undefined
+          ? "note:" + props.note
+          : undefined),
   );
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -151,6 +156,7 @@ export default function Editor(props: Props) {
   return pending ? <p>读取草稿…</p> : <Workspace {...props} copy={copy} />;
 }
 function Workspace({
+  page,
   post: original,
   note,
   categories,
@@ -158,7 +164,8 @@ function Workspace({
   copy,
 }: Props & { copy?: Recovery }) {
   const draftKey =
-    original?.id ?? (note !== undefined ? "note:" + note : undefined);
+    original?.id ??
+    (page ? "page:new" : note !== undefined ? "note:" + note : undefined);
   const [post, setPost] = useState(original);
   const [focus, setFocus] = useState(false);
   useEffect(() => {
@@ -175,14 +182,8 @@ function Workspace({
     return () => window.removeEventListener("keydown", escape, true);
   }, [focus]);
   const initial = copy?.data ?? original;
-  const [type, setType] = useState(
-    original?.type ??
-      (note !== undefined
-        ? "note"
-        : initial?.type === "page"
-          ? "page"
-          : "post"),
-  );
+  const type =
+    original?.type ?? (page ? "page" : note !== undefined ? "note" : "post");
   const [busy, setBusy] = useState(false),
     [saving, setSaving] = useState(false);
   const [ready, setReady] = useState(false),
@@ -345,7 +346,11 @@ function Workspace({
       if (remove)
         window.location.assign(
           new URL(
-            type === "note" ? "/admin/knowledge" : "/admin/posts",
+            type === "note"
+              ? "/admin/knowledge"
+              : type === "page"
+                ? "/admin/pages"
+                : "/admin/posts",
             window.location.origin,
           ),
         );
@@ -401,19 +406,8 @@ function Workspace({
           <div className="pair">
             <label>
               内容类型
-              <select
-                name="kind"
-                disabled={!!post || saving || type === "note"}
-                value={type}
-                onChange={(e) => setType(e.target.value as typeof type)}
-              >
-                {Object.entries(typeLabels)
-                  .filter(([k]) => type === "note" || k !== "note")
-                  .map(([key, value]) => (
-                    <option key={key} value={key}>
-                      {value}
-                    </option>
-                  ))}
+              <select name="kind" disabled value={type}>
+                <option value={type}>{typeLabels[type]}</option>
               </select>
             </label>
             <label>

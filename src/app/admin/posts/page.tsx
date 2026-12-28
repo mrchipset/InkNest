@@ -25,7 +25,7 @@ export default async function Posts({
     status = "",
     sort,
   } = query.success ? query.data : paging.parse({});
-  const filters = { q, type, visibility, status, sort };
+  const filters = { q, type: trash ? type : "post", visibility, status, sort };
   const { data, meta } = browse(
     { page, ...filters },
     trash ? "trash" : "admin",
@@ -64,10 +64,7 @@ export default async function Posts({
           {trash && <input type="hidden" name="scope" value="trash" />}
           <nav className="filters">
             {Object.entries({
-              type: {
-                "": "所有类型",
-                ...(trash ? typeLabels : { post: "文章", page: "页面" }),
-              },
+              ...(trash ? { type: { "": "所有类型", ...typeLabels } } : {}),
               status: { "": "所有状态", ...statusLabels },
               visibility: { "": "所有可见性", ...visibilityLabels },
               sort: { desc: "最近更新", asc: "最早更新" },
