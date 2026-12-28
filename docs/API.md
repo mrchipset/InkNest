@@ -83,9 +83,18 @@ All paths use the `/api/v1` prefix. Writes require a matching Origin and `X-CMS-
 
 ## Migration and backup
 
-M8.0 exposes backups through the local CLI only. Use `pnpm backup:export <bundle>`, `pnpm backup:verify <bundle>` and `pnpm backup:restore <bundle> <new-data-dir>`. See [recovery instructions](DEPLOYMENT.zh.md#整站备份与恢复演练). Restoring to a new directory leaves the running site unchanged.
+Use `pnpm backup:export <bundle>`, `pnpm backup:verify <bundle>` and `pnpm backup:restore <bundle> <new-data-dir>` for offline recovery. Restoring through the CLI leaves the running site unchanged.
 
-Planned HTTP routes include POST `/migration/typecho/inspect`, `/migration/typecho/preview`, `/migration/typecho/run`, GET `/migration/jobs/:id`, GET/POST `/backup`, POST `/backup/restore/validate` and `/backup/restore`. Import reads the source without modifying it. Replacing live data requires maintenance mode and a verified pre-restore backup.
+M8.1 adds owner-only GET `/backup` (maintenance status, previous restore and local bundle list) and POST `/backup` with the usual same-origin and session checks. POST accepts one of these JSON bodies:
+
+- `{"action":"create"}` creates and checks a local bundle.
+- `{"action":"verify","id":"manual-example"}` verifies a directory in `DATA_DIR/backups`.
+- `{"action":"maintenance","enabled":true}` pauses site traffic. Set `enabled` to false to reopen.
+- `{"action":"restore","id":"manual-example","password":"<current password>"}` requires maintenance mode and a matching owner. It creates a safety backup, validates a new instance, preserves current owner credentials, invalidates sessions and revokes agent tokens. Success reopens the site. Reauthenticate before the next call.
+
+See [recovery instructions](DEPLOYMENT.zh.md#后台维护与恢复). Failed checks leave maintenance enabled. HTTP 503 indicates maintenance or competing operations.
+
+Planned HTTP routes include POST `/migration/typecho/inspect`, `/migration/typecho/preview`, `/migration/typecho/run` and GET `/migration/jobs/:id`. Import reads the source without modifying it.
 
 ## System
 GET/PATCH `/settings`; GET `/system/health`, `/system/diagnostics`, `/system/logs`; GET `/themes`; POST `/themes/:id/activate`; GET/PATCH `/themes/:id/settings`.
