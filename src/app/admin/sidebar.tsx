@@ -12,10 +12,15 @@ const routes = [
   ["/admin/posts?scope=trash", "回收站"],
   ["/admin/appearance", "站点外观"],
   ["/admin/agents", "Agent 管理"],
+  ["/admin/maintenance", "系统维护"],
   ["/admin/account", "账号与会话"],
   ["/", "查看站点 ↗"],
 ];
-export default function Sidebar() {
+export default function Sidebar({
+  maintenance = false,
+}: {
+  maintenance?: boolean;
+}) {
   const path = usePathname(),
     params = useSearchParams();
   const active =
@@ -27,16 +32,18 @@ export default function Sidebar() {
   return (
     <nav className="admin-menu" aria-label="后台导航">
       <strong>InkNest</strong>
-      {routes.map(([href, label]) => (
-        <Link
-          key={href}
-          prefetch={false}
-          href={href}
-          aria-current={active === href ? "page" : undefined}
-        >
-          {label}
-        </Link>
-      ))}
+      {routes
+        .filter(([href]) => !maintenance || href === "/admin/maintenance")
+        .map(([href, label]) => (
+          <Link
+            key={href}
+            prefetch={false}
+            href={href}
+            aria-current={active === href ? "page" : undefined}
+          >
+            {label}
+          </Link>
+        ))}
     </nav>
   );
 }

@@ -14,7 +14,7 @@ import {
 } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import { version } from "../../../package.json";
+import metadata from "../../../package.json";
 import { config } from "../../core/config";
 import { storedSite } from "../themes/site";
 import { databasePath, inspectSnapshot, snapshot } from "./snapshot";
@@ -177,7 +177,7 @@ async function inspect(root: string, expected?: Manifest) {
     manifest.parse({
       format: "inknest-1",
       createdAt: new Date().toISOString(),
-      appVersion: version,
+      appVersion: metadata.version,
       schema: db.schema,
       files,
     })
@@ -239,6 +239,9 @@ export async function exportBackup(destination: string) {
 export async function verifyBackup(input: string) {
   const root = await realpath(input);
   return report(root, await inspect(root, await load(root)));
+}
+export async function backupInfo(root: string) {
+  return report(root, await load(root));
 }
 export async function restoreBackup(input: string, destination: string) {
   const root = await realpath(input);

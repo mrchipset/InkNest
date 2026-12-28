@@ -1,0 +1,45 @@
+.maintenance {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.maint-head {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 22px 0 12px;
+}
+.maint-head h2 {
+  font-size: 19px;
+  margin: 0;
+}
+.maintenance form {
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid #b78848;
+  margin: 20px 0;
+}
+.maintenance form button {
+  width: auto;
+  margin-top: 8px;
+}
+.maintenance article button {
+  padding: 8px 14px;
+}
+.maintenance article > div {
+  min-width: 0;
+  max-width: 100%;
+}
+.maintenance article > div:first-child {
+  flex: 1 1 260px;
+}
+.maintenance [role="status"] {
+  color: inherit;
+}
+.maintenance small {
+  max-width: 100%;
+}
