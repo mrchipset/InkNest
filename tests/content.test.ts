@@ -15,6 +15,7 @@ import { pageMenu, listPages, reorderPages } from "@/modules/content/pages";
 import * as cms from "@/modules/content/service";
 import { documents } from "@/modules/content/discovery";
 import { GET as index } from "@/app/llms.txt/route";
+import { documentMetadata, StructuredData } from "@/app/seo";
 import { GET as markdown } from "@/app/api/markdown/[id]/route";
 const root = mkdtempSync(path.join(tmpdir(), "content-"));
 const author = crypto.randomUUID();
@@ -91,6 +92,18 @@ it("shares stricter discovery rules across pages and posts", () => {
   });
   for (const p of [page, hidden]) cms.modify(p.id, "publish", { version: 1 });
   expect(cms.readPublic(String(hidden.publicId))).toBeDefined();
+  const hiddenRow = cms.readPublic(String(hidden.publicId))!;
+  expect(documentMetadata(hiddenRow).alternates?.types).toBeUndefined();
+  expect(StructuredData({ row: hiddenRow })).toBeNull();
+  const pageRow = cms.readPublic(String(page.publicId))!;
+  expect(documentMetadata(pageRow).alternates?.types?.["text/markdown"]).toBe(
+    "https://example.org/archives/" + page.publicId + ".md",
+  );
+  expect(documentMetadata(pageRow).openGraph?.url).toBe(
+    "https://example.org/geo",
+  );
+  const data = StructuredData({ row: { ...pageRow, title: "</script>" } })!;
+  expect(data.props.dangerouslySetInnerHTML.__html).not.toContain("</script>");
   for (const p of [hidden, draft])
     expect(cms.readPublic(String(p.publicId), true)).toBeUndefined();
   expect(documents().filter((r) => r.title.startsWith("GEO"))).toEqual([

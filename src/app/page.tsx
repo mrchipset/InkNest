@@ -4,13 +4,14 @@ import { siteSettings } from "@/modules/themes/site";
 import { Shell } from "@/themes/default/shell";
 import { Landscape } from "@/themes/default/landscape";
 import { Feed, Sidebar } from "@/themes/default/feed";
+import { homeMetadata, StructuredData } from "./seo";
 export const dynamic = "force-dynamic";
-export function generateMetadata() {
-  const site = siteSettings();
-  return {
-    title: site.title + " · " + site.name,
-    description: site.description,
-  };
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  return homeMetadata((await searchParams).page);
 }
 export default async function Home({
   searchParams,
@@ -22,6 +23,7 @@ export default async function Home({
     feed = paginate(data.rows, (await searchParams).page);
   return (
     <Shell site={site} active="/">
+      <StructuredData />
       <div className="ink-hero">
         <Landscape />
         <div className="ink-wrap">

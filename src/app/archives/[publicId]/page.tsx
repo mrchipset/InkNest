@@ -14,21 +14,14 @@ import { legacyTarget } from "@/modules/content/repository";
 import { numberId, pathFor } from "@/modules/content/model";
 import { readPublic } from "@/modules/content/service";
 import { Reader } from "../../reader";
+import { documentMetadata, StructuredData } from "@/app/seo";
 export const dynamic = "force-dynamic";
 const lookup = cache(readPublic);
 type Props = { params: Promise<{ publicId: string }> };
 export async function generateMetadata({ params }: Props) {
   const row = lookup((await params).publicId);
   if (!row) return { title: "内容不存在", robots: { index: false } };
-  return {
-    title: row.seoTitle || row.title,
-    description: row.seoDescription || row.excerpt,
-    alternates: { canonical: row.canonicalUrl },
-    robots: {
-      index: row.visibility === "public",
-      follow: row.visibility === "public",
-    },
-  };
+  return documentMetadata(row);
 }
 export default async function Article({ params }: Props) {
   const { publicId } = await params;
@@ -39,7 +32,13 @@ export default async function Article({ params }: Props) {
     if (target) permanentRedirect(pathFor(target));
     notFound();
   }
-  if (row.type === "page") return <Standalone post={row} />;
+  if (row.type === "page")
+    return (
+      <>
+        <StructuredData row={row} />
+        <Standalone post={row} />
+      </>
+    );
   const entries =
     row.type === "post" && row.visibility === "public" ? catalog().rows : [];
   const headings = flatten(row.contentJson).filter(
@@ -53,6 +52,7 @@ export default async function Article({ params }: Props) {
   }));
   return (
     <Shell site={siteSettings()} active="/archives">
+      <StructuredData row={row} />
       <main className="ink-story">
         <div>
           <Link href="/archives" className="ink-back">
