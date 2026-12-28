@@ -1,6 +1,7 @@
 import { checkAgents } from "./agents";
 import { checkReading } from "./reading";
 import { checkSeries } from "./series";
+import { checkRecovery } from "./recovery";
 import { checkPages } from "./pages";
 import { checkContent } from "./content";
 import { test, expect } from "@playwright/test";
@@ -99,19 +100,24 @@ test("owner authentication, publication, permalink stability and private access"
   await page.reload();
   await fill(newPassword);
   await expect(page.getByRole("heading", { name: "访问概览" })).toBeVisible();
-  // Keep all attempts in the same minute, independent of the editor and graph tests.
-  for (let i = 0; i < 6; i++)
-    expect(
-      (await request.post(prefix + "login", { headers, data })).status(),
-    ).toBe(401);
-  expect(
-    (await request.post(prefix + "login", { headers, data })).status(),
-  ).toBe(429);
   await checkContent(page, request, baseURL!);
   await checkPages(page, request, baseURL!);
   await checkAgents(page, request, baseURL!);
   await checkReading(page, baseURL!);
   await checkSeries(page, baseURL!);
+  await checkRecovery(page, baseURL!, newPassword, fill);
+  // Exercise throttling after the last required sign-in. Earlier attempts
+  // may have expired while the editor and recovery tests were running.
+  let rejected = 0;
+  for (; rejected <= 10; rejected++) {
+    const status = (
+      await request.post(prefix + "login", { headers, data })
+    ).status();
+    if (status === 429) break;
+    expect(status).toBe(401);
+  }
+  expect(rejected).toBeGreaterThanOrEqual(5);
+  expect(rejected).toBeLessThanOrEqual(10);
   await page.goto("/admin/account");
   await page.getByRole("button", { name: "退出登录" }).click();
   await expect(page.getByRole("heading", { name: "管理员登录" })).toBeVisible();
