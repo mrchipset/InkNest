@@ -12,6 +12,7 @@ type Article = {
   title: string;
   excerpt: string;
   publishedAt: number | null;
+  updatedAt?: number;
   contentJson: ContentBlock[];
   tags: Term[];
   categories: Term[];
@@ -50,6 +51,11 @@ export function Reader({
       </div>
       {post.type !== "page" && (
         <footer className="ink-keywords">
+          {!preview && post.updatedAt && (
+            <time dateTime={new Date(post.updatedAt).toISOString()}>
+              最后更新于 {dateLabel(post.updatedAt)}
+            </time>
+          )}
           {post.tags.map((t) => (
             <Link key={t.id} href={topicsPath("tags", t.slug)}>
               # {t.name}{" "}

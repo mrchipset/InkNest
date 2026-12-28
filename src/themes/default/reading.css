@@ -11,6 +11,35 @@
 .ink .reading-row {
   justify-content: space-between;
 }
+.ink .ink-keywords time {
+  display: block;
+  margin: 14px 0;
+  font-size: 14px;
+}
+.ink .ink-next-reads a {
+  align-items: baseline;
+}
+.ink .ink-next-reads span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ink .ink-next-reads small {
+  flex: none;
+}
+.ink .ink-neighbors {
+  gap: 12px;
+  margin-top: 26px;
+}
+.ink .ink-neighbors a {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  .ink .ink-next-reads time {
+    display: none;
+  }
+}
 .ink .reading-tools button,
 .ink .reading-tools a,
 .ink .reader-action {
