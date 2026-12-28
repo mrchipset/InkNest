@@ -1,3 +1,4 @@
+import { checkAgents } from "./agents";
 import { checkPages } from "./pages";
 import { checkContent } from "./content";
 import { test, expect } from "@playwright/test";
@@ -7,7 +8,7 @@ test("owner authentication, publication, permalink stability and private access"
   request,
   baseURL,
 }) => {
-  test.setTimeout(180000);
+  test.setTimeout(240000);
   const prefix = "/api/v1/auth/";
   const headers = { origin: baseURL!, "x-cms-request": "1" };
   const username = "owner",
@@ -103,6 +104,7 @@ test("owner authentication, publication, permalink stability and private access"
   ).toBe(429);
   await checkContent(page, request, baseURL!);
   await checkPages(page, request, baseURL!);
+  await checkAgents(page, request, baseURL!);
   await page.goto("/admin");
   await page.getByRole("button", { name: "退出登录" }).click();
   await expect(page.getByRole("heading", { name: "管理员登录" })).toBeVisible();
