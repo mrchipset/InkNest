@@ -1,0 +1,120 @@
+.ink .reader-dock {
+  position: fixed;
+  display: grid;
+  gap: 7px;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  right: 14px;
+  z-index: 8;
+}
+.ink .reader-dock button {
+  box-shadow: 0 3px 14px #15383218;
+  min-height: 44px;
+}
+.ink .mobile-toc {
+  display: none;
+}
+.ink .toc-row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.ink .toc-row a {
+  flex: 1;
+  overflow-wrap: anywhere;
+  padding-inline: 10px;
+}
+.ink .toc-row button,
+.ink .section-copy {
+  color: var(--accent);
+  background: none;
+  font: 500 16px system-ui;
+  padding: 5px 9px;
+}
+.ink .section-copy {
+  opacity: 0.5;
+}
+.ink .section-copy:is(:hover, :focus) {
+  opacity: 1;
+}
+.ink .legacy-anchor {
+  display: block;
+  scroll-margin-top: 60px;
+}
+.ink .resume-reading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  position: fixed;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: 0 5px 32px #0e302321;
+  z-index: 9;
+  width: max-content;
+  max-width: 92%;
+  border-radius: 16px;
+  padding: 15px;
+}
+.ink .resume-reading span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 40ch;
+}
+.ink .toc-sheet {
+  width: 100%;
+  max-width: 620px;
+  margin: auto auto 0;
+  border: 0;
+  border-radius: 18px 18px 0 0;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0 20px 24px;
+  max-height: 75dvh;
+}
+.ink .toc-sheet::backdrop {
+  background: #0a191980;
+}
+.ink .toc-sheet .reading-row {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.ink .toc-sheet nav {
+  display: block;
+}
+.ink .toc-sheet a {
+  padding-block: 12px;
+}
+.ink .toc-sheet a[aria-current] {
+  background: var(--tint);
+  color: var(--accent);
+}
+@media (max-width: 900px) {
+  .ink .mobile-toc {
+    display: block;
+  }
+  .ink .ink-outline {
+    display: none;
+  }
+  .ink .reader-dock {
+    right: 6px;
+    bottom: 12px;
+  }
+  .ink .reader-dock button {
+    padding: 6px;
+    min-width: 42px;
+    opacity: 0.9;
+  }
+  .ink .resume-reading span {
+    width: 100%;
+    text-align: center;
+  }
+}

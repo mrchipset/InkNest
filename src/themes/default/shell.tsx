@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import type { Settings } from "./manifest";
 import "./theme.css";
 import "./reading.css";
+import "./navigation.css";
 export function Brand({ site }: { site: Settings }) {
   return (
     <Link className="ink-brand" prefetch={false} href="/">

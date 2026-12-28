@@ -72,6 +72,20 @@ export default function ReadingTools() {
         <button type="button" onClick={() => change(defaults)}>
           恢复默认
         </button>
+        <button
+          type="button"
+          onClick={() => {
+            if (!confirm("清除本浏览器中所有文章的阅读位置？")) return;
+            try {
+              for (const k of Object.keys(localStorage))
+                if (k.startsWith("inknest:position:"))
+                  localStorage.removeItem(k);
+            } catch {}
+            window.dispatchEvent(new Event("inknest-clear"));
+          }}
+        >
+          清除阅读记录
+        </button>
       </dialog>
     </div>
   );

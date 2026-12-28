@@ -23,6 +23,7 @@ function wiki(text: string, targets?: Targets) {
 }
 import type { ContentBlock, Inline } from "@/modules/editor/blocks";
 import { splitCallout } from "@/modules/editor/callouts";
+import { Anchor } from "@/components/reading/anchor";
 import ImageZoom from "./image-zoom";
 import Diagram from "./diagram";
 import CodeSample from "./code-sample";
@@ -67,7 +68,12 @@ function body(b: ContentBlock, id?: string, targets?: Targets) {
     case "paragraph":
       return <p className="paragraph">{text || "\u00a0"}</p>;
     case "heading":
-      return createElement("h" + (p?.level ?? 2), { id }, text);
+      return createElement(
+        "h" + (p?.level ?? 2),
+        { id },
+        text,
+        id && <Anchor id={id} />,
+      );
     case "quote": {
       const box =
         (typeof c === "string" || Array.isArray(c)) && splitCallout(c);
@@ -202,6 +208,8 @@ export function Blocks({
   ids?: Map<ContentBlock, string>;
 }) {
   const output: ReactNode[] = [];
+  const legacy =
+    ids && new Map([...ids.keys()].map((b, i) => [b, "section-" + (i + 1)]));
   for (let i = 0; i < rows.length;) {
     const b = rows[i];
     if (b.type === "numberedListItem" || b.type === "bulletListItem") {
@@ -225,6 +233,9 @@ export function Blocks({
     } else {
       output.push(
         <div key={i++} style={{ textAlign: b.props?.textAlignment }}>
+          {legacy?.has(b) && (
+            <span className="legacy-anchor" id={legacy.get(b)} />
+          )}
           {body(b, ids?.get(b), targets)}
           {b.children?.length ? (
             <div className="nested">

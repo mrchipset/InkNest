@@ -3,8 +3,7 @@ import { Related } from "@/themes/default/related";
 import { Neighbors } from "@/themes/default/neighbors";
 import { catalog } from "@/modules/content/catalog";
 import { Outline } from "@/themes/default/outline";
-import { flatten } from "@/modules/editor/blocks";
-import { plain } from "@/modules/content/catalog";
+import { headings } from "@/modules/reading/anchors";
 import { Shell } from "@/themes/default/shell";
 import { siteSettings } from "@/modules/themes/site";
 import Link from "next/link";
@@ -41,15 +40,7 @@ export default async function Article({ params }: Props) {
     );
   const entries =
     row.type === "post" && row.visibility === "public" ? catalog().rows : [];
-  const headings = flatten(row.contentJson).filter(
-    (b) => b.type === "heading" && plain(b).trim(),
-  );
-  const ids = new Map(headings.map((h, i) => [h, "section-" + (i + 1)]));
-  const items = headings.map((h) => ({
-    label: plain(h),
-    level: h.props?.level ?? 2,
-    id: ids.get(h)!,
-  }));
+  const { ids, items } = headings(row.contentJson);
   return (
     <Shell
       site={siteSettings()}
@@ -66,7 +57,11 @@ export default async function Article({ params }: Props) {
           <Neighbors entries={entries} id={row.publicId} />
           <Related entries={entries} id={row.publicId} />
         </div>
-        <Outline items={items} />
+        <Outline
+          key={row.publicId}
+          items={items}
+          post={row.visibility === "public" ? row.publicId : undefined}
+        />
       </main>
     </Shell>
   );
