@@ -1,4 +1,16 @@
 import { it, expect } from "vitest";
+import { info, tokensByLine } from "@/modules/reading/code";
+it("retains highlight runs across newlines and validates fence options", () => {
+  expect(tokensByLine("ab\ncd", [{ from: 0, to: 5, className: "kw" }])).toEqual(
+    [[{ text: "ab", className: "kw" }], [{ text: "cd", className: "kw" }]],
+  );
+  expect(info("ts file=app.ts {1,4-8} group=sample")).toMatchObject({
+    file: "app.ts",
+    lines: [[1], [4, 8]],
+    group: "sample",
+  });
+  expect(info("js file=<script>").fence).toBe("js");
+});
 import { headings, bookmark, progress } from "@/modules/reading/anchors";
 it("keeps Unicode heading links stable and ignores finished positions", () => {
   const h = { type: "heading" as const, content: "设备 配置" };

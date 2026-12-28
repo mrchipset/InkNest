@@ -26,7 +26,10 @@ import { splitCallout } from "@/modules/editor/callouts";
 import { Anchor } from "@/components/reading/anchor";
 import ImageZoom from "./image-zoom";
 import Diagram from "./diagram";
-import CodeSample from "./code-sample";
+import CodeSample, { CodeTabs } from "./code-sample";
+import { Table } from "@/components/reading/table";
+import { info } from "@/modules/reading/code";
+import "@/components/reading/technical.css";
 import { highlight } from "@/modules/editor/highlight";
 import { diagrams } from "@/modules/editor/diagram";
 import { createElement, type ReactNode } from "react";
@@ -56,7 +59,7 @@ function rich(content: Inline, targets?: Targets) {
     ),
   );
 }
-function body(b: ContentBlock, id?: string, targets?: Targets) {
+function body(b: ContentBlock, id?: string, targets?: Targets, position = "") {
   const { content: c, props: p } = b;
   const text =
     typeof c === "string"
@@ -101,7 +104,7 @@ function body(b: ContentBlock, id?: string, targets?: Targets) {
       return <blockquote>{text}</blockquote>;
     }
     case "codeBlock": {
-      const language = p?.language || "text";
+      const { language } = info(p?.language);
       const source =
         typeof c === "string"
           ? c
@@ -118,19 +121,12 @@ function body(b: ContentBlock, id?: string, targets?: Targets) {
         return <Diagram language={language} source={source} />;
       const tokens = highlight(source, language);
       return (
-        <CodeSample language={language}>
-          {tokens.length
-            ? tokens.map(({ from, to, className }) =>
-                className ? (
-                  <span key={from} className={className}>
-                    {source.slice(from, to)}
-                  </span>
-                ) : (
-                  source.slice(from, to)
-                ),
-              )
-            : source}
-        </CodeSample>
+        <CodeSample
+          language={p?.language || "text"}
+          source={source}
+          tokens={tokens}
+          anchor={"code-" + position}
+        />
       );
     }
     case "divider":
@@ -154,7 +150,7 @@ function body(b: ContentBlock, id?: string, targets?: Targets) {
     case "table":
       if (!c || typeof c === "string" || Array.isArray(c)) return null;
       return (
-        <div className="table-scroll">
+        <Table>
           <table>
             <tbody>
               {c.rows.map((r, i) => (
@@ -181,7 +177,7 @@ function body(b: ContentBlock, id?: string, targets?: Targets) {
               ))}
             </tbody>
           </table>
-        </div>
+        </Table>
       );
     case "checkListItem":
       return (
@@ -200,10 +196,12 @@ function body(b: ContentBlock, id?: string, targets?: Targets) {
 }
 export function Blocks({
   rows,
+  prefix = "",
   ids,
   targets,
 }: {
   rows: ContentBlock[];
+  prefix?: string;
   targets?: Targets;
   ids?: Map<ContentBlock, string>;
 }) {
@@ -212,6 +210,31 @@ export function Blocks({
     ids && new Map([...ids.keys()].map((b, i) => [b, "section-" + (i + 1)]));
   for (let i = 0; i < rows.length;) {
     const b = rows[i];
+    const group = b.type === "codeBlock" && info(b.props?.language).group;
+    if (group && !b.children?.length) {
+      const start = i,
+        names: string[] = [],
+        samples: ReactNode[] = [];
+      while (
+        i < rows.length &&
+        rows[i].type === "codeBlock" &&
+        !rows[i].children?.length &&
+        info(rows[i].props?.language).group === group
+      ) {
+        const item = rows[i++],
+          meta = info(item.props?.language);
+        names.push(meta.file || meta.language);
+        samples.push(
+          <div key={i}>{body(item, undefined, targets, prefix + i)}</div>,
+        );
+      }
+      output.push(
+        <CodeTabs key={start} names={names}>
+          {samples}
+        </CodeTabs>,
+      );
+      continue;
+    }
     if (b.type === "numberedListItem" || b.type === "bulletListItem") {
       const Tag = b.type === "numberedListItem" ? "ol" : "ul";
       const items = [];
@@ -221,7 +244,12 @@ export function Blocks({
         items.push(
           <li key={i}>
             {body(item, undefined, targets)}
-            <Blocks targets={targets} ids={ids} rows={item.children ?? []} />
+            <Blocks
+              prefix={prefix + i + "-"}
+              targets={targets}
+              ids={ids}
+              rows={item.children ?? []}
+            />
           </li>,
         );
       }
@@ -236,10 +264,15 @@ export function Blocks({
           {legacy?.has(b) && (
             <span className="legacy-anchor" id={legacy.get(b)} />
           )}
-          {body(b, ids?.get(b), targets)}
+          {body(b, ids?.get(b), targets, prefix + i)}
           {b.children?.length ? (
             <div className="nested">
-              <Blocks targets={targets} ids={ids} rows={b.children} />
+              <Blocks
+                prefix={prefix + i + "-"}
+                targets={targets}
+                ids={ids}
+                rows={b.children}
+              />
             </div>
           ) : null}
         </div>,
