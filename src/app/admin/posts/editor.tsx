@@ -223,8 +223,12 @@ function Workspace({
       visibility: type === "note" ? "private" : data.get("visibility"),
       contentJson: value.current,
       contentSchemaVersion: 2,
-      categoryIds: data.getAll("categories"),
-      tagIds: data.getAll("tags"),
+      ...(type === "page"
+        ? {}
+        : {
+            categoryIds: data.getAll("categories"),
+            tagIds: data.getAll("tags"),
+          }),
       seoTitle: data.get("seoTitle") ?? "",
       seoDescription: data.get("seoDescription") ?? "",
     };
@@ -467,20 +471,22 @@ function Workspace({
             {type === "page" &&
               "填写 about 即可通过 /about 访问。留空用数字地址，修改别名后旧别名失效。"}
           </small>
-          <div className="pair">
-            <Options
-              kind="categories"
-              items={categories}
-              onAdded={mark}
-              selected={initial?.categoryIds ?? []}
-            />
-            <Options
-              kind="tags"
-              items={tags}
-              onAdded={mark}
-              selected={initial?.tagIds ?? []}
-            />
-          </div>
+          {type !== "page" && (
+            <div className="pair">
+              <Options
+                kind="categories"
+                items={categories}
+                onAdded={mark}
+                selected={initial?.categoryIds ?? []}
+              />
+              <Options
+                kind="tags"
+                items={tags}
+                onAdded={mark}
+                selected={initial?.tagIds ?? []}
+              />
+            </div>
+          )}
           {type !== "note" && (
             <details>
               <summary>搜索引擎信息</summary>

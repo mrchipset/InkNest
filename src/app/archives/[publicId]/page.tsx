@@ -1,3 +1,4 @@
+import { Standalone } from "@/themes/default/standalone";
 import { Related } from "@/themes/default/related";
 import { Neighbors } from "@/themes/default/neighbors";
 import { catalog } from "@/modules/content/catalog";
@@ -38,6 +39,7 @@ export default async function Article({ params }: Props) {
     if (target) permanentRedirect(pathFor(target));
     notFound();
   }
+  if (row.type === "page") return <Standalone post={row} />;
   const entries =
     row.type === "post" && row.visibility === "public" ? catalog().rows : [];
   const headings = flatten(row.contentJson).filter(

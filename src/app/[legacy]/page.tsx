@@ -2,10 +2,8 @@ import { cache } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { readPage } from "@/modules/content/service";
 import { legacyTarget } from "@/modules/content/repository";
-import { contentPath, pathFor } from "@/modules/content/model";
-import { Shell } from "@/themes/default/shell";
-import { siteSettings } from "@/modules/themes/site";
-import { Reader } from "../reader";
+import { pathFor } from "@/modules/content/model";
+import { Standalone } from "@/themes/default/standalone";
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ legacy: string }> };
 const lookup = cache(readPage);
@@ -30,11 +28,5 @@ export default async function Page({ params }: Props) {
   }
   const row = lookup(legacy);
   if (!row) notFound();
-  return (
-    <Shell site={siteSettings()} active={contentPath(row)}>
-      <main className="ink-story">
-        <Reader post={row} />
-      </main>
-    </Shell>
-  );
+  return <Standalone post={row} />;
 }

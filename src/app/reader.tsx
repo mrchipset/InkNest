@@ -6,6 +6,7 @@ import type { ContentBlock } from "@/modules/editor/blocks";
 import { Blocks } from "./blocks";
 type Term = { slug: string; name: string; id: string };
 type Article = {
+  type: string;
   id: string;
   title: string;
   excerpt: string;
@@ -25,15 +26,17 @@ export function Reader({
 }) {
   return (
     <div className="reading">
-      <div className="byline ink-meta">
-        {post.publishedAt ? dateLabel(post.publishedAt) : "尚未发布"} ·{" "}
-        {readingMinutes(post.contentJson)} 分钟阅读{" "}
-        {post.categories.map((t) => (
-          <Link key={t.id} href={topicsPath("categories", t.slug)}>
-            {t.name}
-          </Link>
-        ))}
-      </div>
+      {post.type !== "page" && (
+        <div className="byline ink-meta">
+          {post.publishedAt ? dateLabel(post.publishedAt) : "尚未发布"} ·{" "}
+          {readingMinutes(post.contentJson)} 分钟阅读{" "}
+          {post.categories.map((t) => (
+            <Link key={t.id} href={topicsPath("categories", t.slug)}>
+              {t.name}
+            </Link>
+          ))}
+        </div>
+      )}
       <h1>{post.title}</h1>
       {post.excerpt && <p className="intro">{post.excerpt}</p>}
       <div className="ink-prose">
@@ -43,13 +46,15 @@ export function Reader({
           rows={post.contentJson}
         />
       </div>
-      <footer className="ink-keywords">
-        {post.tags.map((t) => (
-          <Link key={t.id} href={topicsPath("tags", t.slug)}>
-            # {t.name}{" "}
-          </Link>
-        ))}
-      </footer>
+      {post.type !== "page" && (
+        <footer className="ink-keywords">
+          {post.tags.map((t) => (
+            <Link key={t.id} href={topicsPath("tags", t.slug)}>
+              # {t.name}{" "}
+            </Link>
+          ))}
+        </footer>
+      )}
     </div>
   );
 }
