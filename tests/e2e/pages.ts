@@ -38,6 +38,9 @@ export async function checkPages(
     ).toBeVisible();
     for (const url of ["/studio", "/archives/" + publicId + "/"]) {
       await page.goto(url);
+      await expect(
+        page.locator('link[rel="alternate"][type="text/markdown"]'),
+      ).toHaveAttribute("href", origin + "/archives/" + publicId + ".md");
       await expect(page.locator("main.ink-page-profile")).toContainText(
         "独立页面正文",
       );
@@ -55,6 +58,15 @@ export async function checkPages(
       ).toHaveAttribute("aria-current", "page");
     }
     await page.goto("/admin/posts");
+    const md = "/archives/" + publicId + ".md";
+    expect(await (await guest.get(md)).text()).toContain(origin + "/studio");
+    expect(await (await guest.get("/llms.txt")).text()).toContain(origin + md);
+    expect(await (await guest.get("/sitemap.xml")).text()).toContain(
+      origin + "/studio",
+    );
+    expect(await (await guest.get("/rss.xml")).text()).not.toContain(
+      "工作室简介",
+    );
     await expect(page.getByText("工作室简介")).toHaveCount(0);
     const other = await api.post("/api/v1/posts", {
       headers,
@@ -84,6 +96,9 @@ export async function checkPages(
     await page.reload();
     await expect(items.first()).toContainText("项目目录");
     await page.goto("/项目");
+    expect(
+      (await guest.get("/archives/" + second.publicId + ".md")).status(),
+    ).toBe(200);
     await expect(page.locator(".ink-page-wide")).toBeVisible();
     const menu = page.getByRole("navigation", { name: "站点导航" });
     await expect(menu).toHaveText(/项目目录\s*工作室简介/);
@@ -97,6 +112,13 @@ export async function checkPages(
     ).toBe(true);
     expect((await guest.get("/studio")).status()).toBe(404);
     await page.goto("/");
+    expect((await api.get(md)).status()).toBe(404);
+    expect(await (await guest.get("/llms.txt")).text()).not.toContain(
+      origin + md,
+    );
+    expect(await (await guest.get("/sitemap.xml")).text()).not.toContain(
+      origin + "/studio",
+    );
     await expect(menu.getByRole("link", { name: "工作室简介" })).toHaveCount(0);
   });
 }

@@ -41,10 +41,40 @@ export async function checkContent(
     expect(html).toContain("初稿");
     expect(html).not.toContain("<script>plain text</script>");
     expect((await guest.get(path, { maxRedirects: 0 })).status()).toBe(404);
+    expect((await api.get("/archives/1.md")).status()).toBe(404);
   });
   await test.step("publish and change metadata without changing canonical", async () => {
     await page.getByRole("button", { name: "发布", exact: true }).click();
     await expect(page.getByText("已发布 · #1")).toBeVisible();
+    const md = await guest.get("/archives/1.md", { maxRedirects: 0 });
+    expect(md.status()).toBe(200);
+    expect(md.headers()["content-type"]).toContain("text/markdown");
+    expect(md.headers()["cache-control"]).toContain("no-store");
+    expect(await md.text()).toContain("一段文字");
+    expect(await (await guest.get("/llms.txt")).text()).toContain(
+      origin + "/archives/1.md",
+    );
+    expect(await (await guest.get("/robots.txt")).text()).toContain(
+      origin + "/sitemap.xml",
+    );
+    for (const url of ["/rss.xml", "/sitemap.xml"]) {
+      const xml = await (await guest.get(url)).text();
+      expect(xml).toContain(origin + path);
+      expect(
+        await page.evaluate(
+          (source) =>
+            new DOMParser()
+              .parseFromString(source, "application/xml")
+              .querySelector("parsererror")?.textContent ?? "",
+          xml,
+        ),
+      ).toBe("");
+    }
+    for (const url of ["/feed", "/feed/", "/api/v1/public/feed.xml"]) {
+      const redirect = await guest.get(url, { maxRedirects: 0 });
+      expect(redirect.status()).toBe(308);
+      expect(redirect.headers().location).toContain("/rss.xml");
+    }
     for (const link of [path, "/archives/1"]) {
       const response = await guest.get(link, { maxRedirects: 0 });
       expect(response.status()).toBe(200);
@@ -52,6 +82,9 @@ export async function checkContent(
       expect(html).toContain('rel="canonical" href="' + origin + path + '"');
       expect(html).toContain("测试分类");
       expect(html).toContain("测试标签");
+      expect(html).toContain('type="text/markdown"');
+      expect(html).toContain('property="og:title"');
+      expect(html).toContain("application/ld+json");
     }
     await page.getByLabel("标题", { exact: true }).fill("改名后");
     await page.getByLabel("别名").fill("changed");
@@ -59,6 +92,9 @@ export async function checkContent(
     await page.getByText("保存修改").click();
     expect((await saved).status()).toBe(200);
     await expect(page.getByText("保存修改")).toBeEnabled();
+    expect(await (await guest.get("/archives/1.md")).text()).toContain(
+      "改名后",
+    );
     const response = await guest.get("/api/v1/public/posts/1");
     expect((await response.json()).data).toMatchObject({
       title: "改名后",

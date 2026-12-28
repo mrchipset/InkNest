@@ -1,4 +1,5 @@
 import { siteSettings, saveSite, logoBytes } from "@/modules/themes/site";
+import { GET as markdown } from "@/app/api/markdown/[id]/route";
 import { it, expect, beforeAll, afterAll } from "vitest";
 import { mkdtempSync, readdirSync, rmSync } from "node:fs";
 import path from "node:path";
@@ -100,6 +101,11 @@ it("keeps history-only references private and restores images to draft atomicall
     contentJson: doc,
   });
   content.modify(post.id, "publish", { version: 1 });
+  const read = () =>
+    markdown(new Request("https://example.org"), {
+      params: Promise.resolve({ id: String(post.publicId) }),
+    });
+  expect(await (await read()).text()).toContain("https://example.org" + p.url);
   expect((await media.file(p.id, "display", false)).mime).toBe("image/webp");
   content.modify(post.id, "edit", {
     version: 2,
@@ -108,6 +114,7 @@ it("keeps history-only references private and restores images to draft atomicall
     contentSchemaVersion: 2,
   });
   const [revision] = repo.history(post.id);
+  expect(await (await read()).text()).not.toContain(p.url);
   expect(media.references(p.id)).toMatchObject([{ revisionId: revision.id }]);
   await expect(media.file(p.id, "display", false)).rejects.toMatchObject({
     status: 404,
@@ -115,6 +122,7 @@ it("keeps history-only references private and restores images to draft atomicall
   await expect(media.remove(p.id)).rejects.toMatchObject({ status: 409 });
   expect(() => content.restore(post.id, revision.id, { version: 2 })).toThrow();
   const saved = content.restore(post.id, revision.id, { version: 3 });
+  expect((await read()).status).toBe(404);
   expect(saved).toMatchObject({
     title: "A",
     status: "draft",
