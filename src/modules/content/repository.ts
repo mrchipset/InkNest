@@ -224,12 +224,17 @@ export function visible(direct: boolean) {
       : eq(posts.visibility, "public"),
   );
 }
-export function published(id: number) {
+export function discoverable() {
+  return and(visible(true), eq(posts.visibility, "public"));
+}
+export function published(id: number, publicOnly = false) {
   publishDue();
   return database()
     .select()
     .from(posts)
-    .where(and(visible(true), eq(posts.publicId, id)))
+    .where(
+      and(publicOnly ? discoverable() : visible(true), eq(posts.publicId, id)),
+    )
     .get();
 }
 export function legacyTarget(path: string) {

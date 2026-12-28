@@ -173,10 +173,10 @@ export function readPage(name: string) {
   const owner = repo.pageOwner(name);
   if (owner) return readPublic(String(owner.publicId));
 }
-export function readPublic(value: string) {
+export function readPublic(value: string, publicOnly = false) {
   const id = numberId.safeParse(value);
   if (!id.success) return;
-  const row = repo.published(id.data);
+  const row = repo.published(id.data, publicOnly);
   if (!row) return;
   const {
     id: uuid,
@@ -210,6 +210,7 @@ export function readPublic(value: string) {
     pageTemplate: type === "page" ? row.pageTemplate : undefined,
     canonicalUrl: address(row),
     ...repo.relations(uuid),
+    updatedAt: row.updatedAt,
   };
 }
 export const terms = repo.terms;

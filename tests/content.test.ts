@@ -13,6 +13,7 @@ import { maintain } from "@/core/database/maintenance";
 import { publicIds, users, posts } from "@/core/database/schema";
 import { pageMenu, listPages, reorderPages } from "@/modules/content/pages";
 import * as cms from "@/modules/content/service";
+import { documents } from "@/modules/content/discovery";
 const root = mkdtempSync(path.join(tmpdir(), "content-"));
 const author = crypto.randomUUID();
 beforeAll(async () => {
@@ -70,6 +71,35 @@ it("starts at 1, accepts explicit IDs, advances monotonically and never rewrites
   expect(() => db.insert(publicIds).values({ id: 42 }).run()).toThrow();
   expect(cms.create(author, { title: "next" }).publicId).toBe(43);
   expect(() => db.update(posts).set({ publicId: 9 }).run()).toThrow();
+});
+it("shares stricter discovery rules across pages and posts", () => {
+  const page = cms.create(author, {
+    title: "GEO page",
+    type: "page",
+    slug: "geo",
+    visibility: "public",
+  });
+  const hidden = cms.create(author, {
+    title: "GEO unlisted",
+    visibility: "unlisted",
+  });
+  const draft = cms.create(author, {
+    title: "GEO draft",
+    visibility: "public",
+  });
+  for (const p of [page, hidden]) cms.modify(p.id, "publish", { version: 1 });
+  expect(cms.readPublic(String(hidden.publicId))).toBeDefined();
+  for (const p of [hidden, draft])
+    expect(cms.readPublic(String(p.publicId), true)).toBeUndefined();
+  expect(documents().filter((r) => r.title.startsWith("GEO"))).toEqual([
+    expect.objectContaining({
+      canonical: "https://example.org/geo",
+      markdown: "https://example.org/archives/" + page.publicId + ".md",
+    }),
+  ]);
+  for (const p of [page, hidden, draft])
+    cms.modify(p.id, "delete", { version: p === draft ? 1 : 2 });
+  expect(documents().some((r) => r.title.startsWith("GEO"))).toBe(false);
 });
 it("keeps canonical URL after title/slug changes and rejects stale writes", () => {
   const p = cms.create(author, { title: "first", visibility: "public" });
