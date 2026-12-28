@@ -1,4 +1,5 @@
 import "server-only";
+import { recoveryState } from "@/core/recovery";
 import { and, eq, gt, lte, desc } from "drizzle-orm";
 import { database } from "@/core/database";
 import { users, sessions } from "@/core/database/schema";
@@ -32,7 +33,7 @@ export function activeSession(tokenHash: string) {
     .innerJoin(users, eq(users.id, sessions.userId))
     .where(and(eq(sessions.tokenHash, tokenHash), gt(sessions.expiresAt, now)))
     .get();
-  if (row && now - row.lastSeen > 60000)
+  if (row && now - row.lastSeen > 60000 && !recoveryState().maintenance)
     database()
       .update(sessions)
       .set({ lastSeenAt: now })

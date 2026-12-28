@@ -3,6 +3,7 @@ import { registerKnowledge } from "@/modules/knowledge/text";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { config } from "../config";
+import { recoveryState } from "../recovery";
 export function connect(file: string, create = false) {
   const sqlite = new Database(file, { fileMustExist: !create });
   registerKnowledge(sqlite);
@@ -11,8 +12,16 @@ export function connect(file: string, create = false) {
   return drizzle(sqlite);
 }
 let instance: ReturnType<typeof connect> | undefined;
+let generation: string | null;
 export function database() {
-  return (instance ??= connect(config().file));
+  const active = recoveryState().active;
+  if (!instance || !instance.$client.open || generation !== active) {
+    const next = connect(config().file);
+    instance?.$client.close();
+    instance = next;
+    generation = active;
+  }
+  return instance;
 }
 export function check(sqlite: Database.Database) {
   if (

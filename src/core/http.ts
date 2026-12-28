@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { config } from "./config";
+import { operation, Unavailable } from "./operation";
 export class Failure extends Error {
   constructor(
     public status: number,
@@ -16,26 +17,33 @@ export function success(data: unknown, meta: unknown = {}) {
 export async function handle(
   request: Request,
   run: () => Promise<NextResponse>,
-  auth: "session" | "bearer" = "session",
+  auth: "session" | "bearer" | "control" = "session",
 ) {
   const requestId = crypto.randomUUID();
   let response: NextResponse;
   try {
     if (
-      auth === "session" &&
+      auth !== "bearer" &&
       request.method !== "GET" &&
       (request.headers.get("origin") !== config().APP_URL ||
         request.headers.get("x-cms-request") !== "1")
     )
       throw new Failure(403, "FORBIDDEN", "请求来源无效");
-    response = await run();
+    const path = new URL(request.url).pathname;
+    const session = /^\/api\/v1\/auth\/(login|logout)\/?$/.test(path);
+    response =
+      auth === "control" || (request.method === "GET" && auth !== "bearer")
+        ? await run()
+        : await operation(session ? "session" : "site", run);
   } catch (e) {
     const err =
-      e instanceof Failure
-        ? e
-        : e instanceof ZodError
-          ? new Failure(422, "VALIDATION_ERROR", "输入格式有误")
-          : new Failure(500, "INTERNAL_ERROR", "服务异常");
+      e instanceof Unavailable
+        ? new Failure(503, "MAINTENANCE", e.message)
+        : e instanceof Failure
+          ? e
+          : e instanceof ZodError
+            ? new Failure(422, "VALIDATION_ERROR", "输入格式有误")
+            : new Failure(500, "INTERNAL_ERROR", "服务异常");
     response = NextResponse.json(
       {
         error: { code: err.code, message: err.message, details: [], requestId },

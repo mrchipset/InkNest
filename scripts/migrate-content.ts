@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { run } from "../src/modules/migration/service";
 import { options } from "../src/modules/migration/model";
+import { operation } from "../src/core/operation";
 
 async function main() {
   if (existsSync(".env")) process.loadEnvFile(".env");
@@ -23,7 +24,11 @@ async function main() {
     );
     return;
   }
-  const result = await run(options.parse({ action, ...values }));
+  const input = options.parse({ action, ...values });
+  const result =
+    action === "inspect" || action === "verify" || values["dry-run"]
+      ? await run(input)
+      : await operation("site", () => run(input));
   console.log(JSON.stringify(result, null, 2));
   if (result.errors.length) process.exitCode = 2;
 }

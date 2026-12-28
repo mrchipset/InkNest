@@ -1,4 +1,5 @@
 import path from "node:path";
+import { recoveryState } from "./recovery";
 import { z } from "zod";
 
 const schema = z.object({
@@ -48,5 +49,13 @@ export function config(env: Record<string, string | undefined> = process.env) {
   const relative = path.relative(root, file);
   if (!relative || relative.startsWith("..") || path.isAbsolute(relative))
     throw Error("Database must be inside DATA_DIR");
-  return { ...data, root, file };
+  const state = recoveryState(root);
+  const live = state.active ? path.join(root, "instances", state.active) : root;
+  return {
+    ...data,
+    base: root,
+    root: live,
+    file: state.active ? path.join(live, "database", "cms.sqlite") : file,
+    state,
+  };
 }

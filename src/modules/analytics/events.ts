@@ -1,4 +1,5 @@
 import "server-only";
+import { recoveryState } from "@/core/recovery";
 import { createHmac } from "node:crypto";
 import { isIP } from "node:net";
 import { and, eq, gte, lt } from "drizzle-orm";
@@ -138,6 +139,7 @@ type Hit = {
   referrer?: string;
 };
 export function record(hit: Hit, now = Date.now()) {
+  if (recoveryState().maintenance) return;
   if (excluded(hit.headers)) return;
   const prefs = preferences(),
     day = dayOf(now);

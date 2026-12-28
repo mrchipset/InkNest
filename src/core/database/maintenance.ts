@@ -7,8 +7,12 @@ import { check, connect } from "./index";
 import { config } from "../config";
 
 export async function maintain(action: string) {
-  const { file, root } = config();
+  const { file, base: root, state } = config();
   const existing = existsSync(file);
+  if (state.active && !existing)
+    throw Error(
+      "Active database missing. Refusing to initialize an empty site.",
+    );
   const preparing = action === "db:prepare";
   const upgrading = action === "db:migrate" || preparing;
   if (upgrading) mkdirSync(path.dirname(file), { recursive: true });

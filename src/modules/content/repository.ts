@@ -1,4 +1,5 @@
 import "server-only";
+import { recoveryState } from "@/core/recovery";
 import { retarget } from "../knowledge/rename";
 import { normalizeTarget } from "../knowledge/wiki";
 import {
@@ -408,6 +409,7 @@ export function writeTerm(
 
 // Reconcile due publications on first read, including after process restarts.
 export function publishDue() {
+  if (recoveryState().maintenance) return;
   const db = database();
   const due = and(
     eq(posts.status, "scheduled"),
