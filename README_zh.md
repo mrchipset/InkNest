@@ -11,9 +11,11 @@
 
 InkNest 是一款可自托管的个人内容管理系统。你可以用同一个编辑器写博客、发布独立页面，也可以把不想公开的想法留在私人笔记里。正文存入 SQLite，图片保存在自己的磁盘上。
 
-**当前开发分支 · M5.5 私密知识库。** [Typecho 导入工具](docs/MIGRATION.zh.md) 支持 SQLite 快照、模拟迁移、增量导入、验证及批次回滚。新内容默认导入为私密草稿。
+**当前开发分支 · M6 Agent 写作。** [Typecho 导入工具](docs/MIGRATION.zh.md) 支持 SQLite 快照、模拟迁移、增量导入、验证及批次回滚。新内容默认导入为私密草稿。
 
 ![InkNest 首页及示例文章](docs/images/home.png)
+
+[配置写作 Agent](docs/MCP.zh.md)，通过本地 MCP 和 HTTPS 上传配图、提交私密草稿，由管理员接管审核。
 
 ## 主要功能
 

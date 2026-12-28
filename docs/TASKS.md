@@ -126,7 +126,17 @@ Acceptance: private data never leaks; backlinks update after edits.
 - [x] Page layout and theme template registration with preview.
 - [x] Publication-aware navigation and persistent page ordering.
 
-## M6 — AI
+## M6 — Agent writing
+
+- [x] M6.0 Writer identity, token lifecycle, scoped quotas.
+- [x] M6.1 Isolated bearer API for private drafts and public lookups.
+- [x] M6.2 Markdown conversion and private image uploads.
+- [x] M6.3 Local stdio MCP server with eight tools.
+- [x] M6.4 Admin controls and operation history.
+- [x] M6.5 Review queue, ownership transfer and version conflicts.
+- [x] M6.6 Bilingual setup examples and integration tests.
+
+## M7.0 — Optional built-in AI
 - [ ] AIProvider interface/config.
 - [ ] Secret handling, timeout, cancellation, rate limit.
 - [ ] Summary/title/tag suggestions.
@@ -136,7 +146,7 @@ Acceptance: private data never leaks; backlinks update after edits.
 - [ ] Mock provider tests.
 Acceptance: AI optional; no unconfirmed writes.
 
-## M7 — Analytics and SEO
+## M7.1 — Analytics and SEO
 - [ ] Privacy-minimized events and PV/UV definition.
 - [ ] Bot filtering/deduplication.
 - [ ] Overview/trends/top posts/sources.

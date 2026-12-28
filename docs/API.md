@@ -75,3 +75,10 @@ All input is Zod-validated. Admin routes authenticate and authorize. Apply CSRF,
 The authenticated posts API accepts `type: "page"` on creation. Pages support `pageNav` (boolean) and `pageTemplate` (registered theme key). The normalized slug chooses a single root path. Keep it empty for numeric URLs. Reserved and duplicate page paths return 422.
 
 PUT `/pages/order` requires an owner session and JSON arrays `previous` and `order`, each containing the full list of active page UUIDs exactly once. A stale previous order returns 409. Sorting leaves content revisions unchanged.
+## Agent API
+
+The eight [writer endpoints](MCP.md) use a separate Bearer token. Do not supply a session cookie. Use HTTPS outside local development. Requests with an Origin must match APP_URL. Lists of drafts and public search hits contain 20 items per page. Only the writer's active private drafts are accessible.
+
+Create with JSON `title` and `markdown` (up to 100000 characters), optionally `slug`, `excerpt`, `categories` and `tags`. PATCH requires a positive `version` and one or more changed fields. Both accept up to 1 MiB of JSON. Unknown fields are rejected. For direct HTTP clients, POST multipart field `file` to `/agent/images` first, then reference the returned relative `url` in Markdown. External images and raw HTML are rejected. 401 indicates invalid credentials, 403 transport or permission restrictions, 404 an inaccessible resource, 409 a version conflict, 413 excessive size, 422 invalid content and 429 a UTC daily quota.
+
+Owner session endpoints use the normal Origin and X-CMS-Request checks. GET `/agents` lists writers and audit events. POST `/agents` accepts action `create` with name and optional canUpload, draftLimit, uploadMiB, days, or `configure` with id and the full policy. Actions `rotate`, `enable` and `revoke` take id and respectively optional days, required enabled, or no additional fields. Create and rotate return the new token once. POST `/agents/claim/{postId}` with version to take over a draft.
