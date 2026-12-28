@@ -70,3 +70,8 @@ POST `/migration/typecho/inspect`, `/migration/typecho/preview`, `/migration/typ
 GET/PATCH `/settings`; GET `/system/health`, `/system/diagnostics`, `/system/logs`; GET `/themes`; POST `/themes/:id/activate`; GET/PATCH `/themes/:id/settings`.
 
 All input is Zod-validated. Admin routes authenticate and authorize. Apply CSRF, origin checks and rate limits.
+## Standalone pages
+
+The authenticated posts API accepts `type: "page"` on creation. Pages support `pageNav` (boolean) and `pageTemplate` (registered theme key). The normalized slug chooses a single root path. Keep it empty for numeric URLs. Reserved and duplicate page paths return 422.
+
+PUT `/pages/order` requires an owner session and JSON arrays `previous` and `order`, each containing the full list of active page UUIDs exactly once. A stale previous order returns 409. Sorting leaves content revisions unchanged.

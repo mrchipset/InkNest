@@ -119,6 +119,13 @@ Acceptance: private data never leaks; backlinks update after edits.
 - [x] Move notes and folders by drag and drop or buttons.
 - [x] Import Markdown files or Obsidian directories and export Markdown as ZIP.
 
+## M5.6 — Standalone pages
+
+- [x] Dedicated management and isolated page drafts.
+- [x] Root paths with stable numeric URLs and legacy redirects.
+- [x] Page layout and theme template registration with preview.
+- [x] Publication-aware navigation and persistent page ordering.
+
 ## M6 — AI
 - [ ] AIProvider interface/config.
 - [ ] Secret handling, timeout, cancellation, rate limit.

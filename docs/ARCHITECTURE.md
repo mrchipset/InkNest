@@ -53,7 +53,7 @@ Themes are presentation packages with manifests and schema-driven settings. No D
 First-party minimal event collection: path, content ID, timestamp, coarse device, referrer domain and short-lived pseudonymous visitor token. No raw IP; no private note tracking. Analytics must not block rendering.
 
 ## 11. URL contract
-Canonical article path must preserve Typecho's existing ID-based URL. Use `/archives/{publicId}/` only after verifying the exact Typecho permalink pattern. Imported `cid` becomes immutable public ID where possible. Slugs are metadata only. Changing title/slug cannot alter URL. IDs are never reused. Preserve verbatim legacy URL mappings. Test slash behavior, encoding, collision and old-link resolution.
+Canonical article path must preserve Typecho's existing ID-based URL. Use `/archives/{publicId}/` only after verifying the exact Typecho permalink pattern. Imported `cid` becomes immutable public ID where possible. Article slugs are metadata only. Standalone pages may use a root slug as their canonical URL while retaining numeric access. IDs are never reused. Preserve verbatim legacy URL mappings. Test slash behavior, encoding, collision and old-link resolution.
 
 ## 12. Security
 Argon2id or maintained password hashing; HttpOnly/Secure/SameSite cookies; CSRF/origin checks; Zod validation; rate limits; parameterized SQL; foreign keys; WAL where appropriate; secrets out of source/client; atomic writes and verified backups.

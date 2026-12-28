@@ -20,6 +20,7 @@ InkNest is a self-hosted CMS for one person. Write public posts, publish standal
 - **Write in blocks.** Type `/` for headings, lists, quotes, code, tables, and images. Import and export Markdown.
 - **Keep your drafts.** Drafts autosave after you pause. Recover unsent edits in the same browser tab, review earlier versions, and restore a revision as a draft.
 - **Choose who can read.** Posts and pages can be public, unlisted, or private. Anyone with an unlisted link can read it. Notes are always private.
+- **Manage standalone pages.** Open `/admin/pages` to create `/about` or `/projects`, choose a theme template and reorder automatic menu links. The numeric URL stays available.
 - **Keep links stable.** A post at `/archives/1/` keeps its address when you change its title or slug.
 - **Manage images.** Paste a screenshot or drop an image into the editor. InkNest creates WebP previews and prevents deletion while a post or revision still references the file.
 

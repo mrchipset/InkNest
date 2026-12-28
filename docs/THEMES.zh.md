@@ -21,6 +21,8 @@ M4.5 内置「墨色山川」。想把首页改成自己的博客，可以从下
 3. 点击「添加导航」，填入名称和地址。用「上移」调整顺序。导航保留 1–8 项，名称最多 16 个字符，地址最多 300 个字符且不能重复。站内地址用单个 `/` 开头，外部地址用 `https://`，避免空白和反斜杠。
 4. 点击「保存外观」，看到「外观设置已保存」后点击「查看首页」。用退出登录的浏览器窗口检查每个链接。
 
+也可以在「页面管理」勾选「加入顶部导航」。自动导航使用页面当前地址，按页面顺序显示在手动链接之后。若同一页面已有手动链接，建议只保留一种配置。
+
 例如，先发布一篇公开的「关于我」页面，再复制它的永久链接。假设编号为 42，可以这样设置导航。
 
 | 名称 | 地址 |
@@ -119,3 +121,14 @@ import "./custom.css";
 - 在仓库根目录依次执行 `pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm build` 和 `pnpm test:e2e`。浏览器安装见 [使用指南](USAGE.zh.md)。端到端测试会校验默认代码配色，主动更换高亮颜色时也要核对相应断言。
 - 部署源码修改时，发布包含自定义文件的版本，执行 `pnpm build` 后重启运行 `pnpm start` 的服务。若要撤销样式示例，移除 `custom.css` 的导入并重新构建。独立主题可以切回原来的导入路径。
 - 首次保存外观后，`DATA_DIR/site.json` 会保存设置和 Logo 副本。已有配置优先于 `manifest.ts` 的 `defaults`。迁移时另行备份该文件和 `DATA_DIR/uploads/`，`pnpm backup:create` 仅备份 SQLite。主题源码随 Git 版本部署。恢复时使用与该版本兼容的配置，避免把站点数据提交到公开仓库。
+## 自定义页面模板
+
+在 `src/themes/default/manifest.ts` 的 `pageTemplates` 中增加模板标识和后台名称，例如 `portfolio: "作品集"`。然后在 `standalone.tsx` 的 `templates` 中注册同名组件。组件可读取 `post`，用 `children` 渲染已有的标题、简介和正文。
+
+```tsx
+portfolio: ({ children }) => (
+  <main className="ink-page ink-portfolio">{children}</main>
+),
+```
+
+在 `theme.css` 里编写对应样式。重新构建后在页面编辑器选择模板并预览。模板标识存入数据库，已移除的模板会回退到默认布局。

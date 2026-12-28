@@ -119,3 +119,8 @@ For a small visual change, keep the CSS override. For a long-lived component red
 - Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` and `pnpm test:e2e` in order. See the [README](../README.md) for browser setup. The browser tests check exact syntax colors. Review those assertions if you intentionally change the code palette.
 - Deploy the revision containing the custom files, run `pnpm build` and restart the service running `pnpm start`. To undo the CSS example, remove the custom import and rebuild. To switch back from a separate theme, restore the original imports and rebuild.
 - The first appearance save writes settings and the logo copy to `DATA_DIR/site.json`. Saved values take precedence over the manifest defaults. Back up this file and `DATA_DIR/uploads/` separately from the SQLite snapshot created by `pnpm backup:create`. Deploy theme source through Git. Restore a compatible settings file and keep site data out of public repositories.
+## Standalone page templates
+
+In `src/themes/default/manifest.ts`, add a stable key and editor label to `pageTemplates`. Register the matching component in `templates` in `standalone.tsx`, then style it in `theme.css`. The component receives `post` and the rendered `children`. For example, use `portfolio: ({ children }) => <main className="ink-page ink-portfolio">{children}</main>`. Rebuild and select the template in the page editor. Preview and public URLs share the layout. Missing templates fall back to the default.
+
+Automatic page links appear after manual links in page order. Only published public pages with the navigation option enabled qualify.

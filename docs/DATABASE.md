@@ -52,3 +52,4 @@ Maintain FTS in the same transaction as content writes. Public search indexes pu
 Run `PRAGMA integrity_check` and `PRAGMA foreign_key_check`. Backup through SQLite online backup API or supported wrapper; include uploads, theme/plugin files and manifest. Restore into temporary directory, verify checksum and DB integrity, then swap.
 
 Migration 0006 resets legacy note publication states and disables the legacy public collection flag. SQLite triggers reject publishing notes and changing their type. Migration 0007 adds note folders. Run `pnpm db:migrate` before starting the updated application.
+Migration 0008 adds `posts.page_nav`, `page_order`, `page_template` and an index on type and slug. Page order zero means unranked, following explicitly sorted pages. The numeric URL remains available when a page has a custom canonical path.
