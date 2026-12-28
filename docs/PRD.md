@@ -4,7 +4,7 @@
 A lightweight personal publishing and knowledge platform combining:
 1. Blog: comfortable block-based writing and publishing.
 2. Knowledge: private notes, wikilinks, backlinks, collections and search.
-3. AI: opt-in writing assistance and knowledge Q&A.
+3. Agent integration through scoped draft writing and public Markdown reading.
 4. Analytics: privacy-minimized first-party site metrics.
 
 ## 2. Product constraints
@@ -25,7 +25,8 @@ A lightweight personal publishing and knowledge platform combining:
 | Migration | Typecho SQLite and uploads import, dry run, report | P0 |
 | Themes | Default theme, theme manifest/config schema | P1 |
 | Knowledge | Private notes, wikilinks, backlinks, FTS5, collections | P1 |
-| AI | Summary, title/tags, rewrite/translate, cited Q&A | P1 |
+| Agent writing | Scoped MCP tools for private drafts and owner review | P1 |
+| GEO | Public discovery via llms.txt and per-document Markdown | P1 |
 | Analytics | PV/UV, trends, top posts, sources, retention | P1 |
 | SEO | Metadata, canonical, sitemap, RSS, redirects | P0/P1 |
 
@@ -45,8 +46,10 @@ Local storage under `DATA_DIR`; store relative opaque keys in SQLite. Validate a
 ## 7. Knowledge
 Support private notes, `[[wikilinks]]`, outgoing links, backlinks, unresolved links, bounded graph visualization and collections. Use SQLite FTS5 first. Public search must never query private records.
 
-## 8. AI
-AI is optional and user-triggered. Support summary, title suggestions, tag suggestions, selected-text rewrite and translation, and knowledge Q&A with source citations. Require preview/accept before insertion. Do not silently send private notes to providers. V1 Q&A uses FTS retrieval; vector search is deferred.
+## 8. Agent access and optional AI
+M6 writers use dedicated credentials to work on private drafts until owner takeover. M7 readers can discover published public posts and pages through `/llms.txt` and fetch Markdown without a token. Public exports derive from the same saved blocks as HTML. Exclude unlisted content, private notes and nonpublic assets from these endpoints even for logged-in visitors.
+
+Built-in AI moves to M9 after V1.0. Support opt-in summaries, title and tag suggestions, selected-text rewriting, translation and FTS-based Q&A with citations. Require preview and acceptance before insertion. Do not silently send private notes to providers.
 
 ## 9. Analytics
 First-party page-view tracking. Report PV/UV, trends, top posts, referrer domains and coarse device categories. Do not store raw IP. Exclude private notes. Analytics failure must not block page rendering. Add retention controls and an off switch.
@@ -68,6 +71,6 @@ First-party page-view tracking. Report PV/UV, trends, top posts, referrer domain
 - Typecho posts, taxonomy and media import with a report.
 - Existing article URLs remain unchanged.
 - Backlinks and FTS search work.
-- AI suggestions require explicit acceptance.
+- Public Markdown exports respect publication time, visibility and withdrawal.
 - Analytics dashboard works without third-party tracking.
 - Backup restores DB and media to a clean install.

@@ -88,4 +88,6 @@ pnpm test:e2e
 
 [使用指南](./docs/USAGE.zh.md) · [开发路线图](./docs/TASKS.md) · [架构](./docs/ARCHITECTURE.md) · [数据库](./docs/DATABASE.md) · [API 设计](./docs/API.md)
 
+M7 计划加入 SEO、GEO 和访问统计。Agent 将能通过 `/llms.txt` 发现公开文章和独立页面，直接读取 Markdown 正文。内置 AI 写作与知识库问答安排在 V1.0 之后的 M9。
+
 设计文档包含尚未实现的功能，实际进度以开发路线图为准。

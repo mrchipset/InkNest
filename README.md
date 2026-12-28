@@ -88,4 +88,6 @@ pnpm test:e2e
 
 [Roadmap](./docs/TASKS.md) · [Architecture](./docs/ARCHITECTURE.md) · [Database](./docs/DATABASE.md) · [API design](./docs/API.md) · [Usage guide in Chinese](./docs/USAGE.zh.md)
 
+M7 will cover SEO, GEO and analytics. Agents will be able to discover public posts and pages through `/llms.txt` and read each document in Markdown. Built-in AI writing assistance and knowledge Q&A are planned for M9 after V1.0.
+
 The design documents also describe planned features. See the roadmap for implementation status.

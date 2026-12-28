@@ -136,25 +136,29 @@ Acceptance: private data never leaks; backlinks update after edits.
 - [x] M6.5 Review queue, ownership transfer and version conflicts.
 - [x] M6.6 Bilingual setup examples and integration tests.
 
-## M7.0 — Optional built-in AI
-- [ ] AIProvider interface/config.
-- [ ] Secret handling, timeout, cancellation, rate limit.
-- [ ] Summary/title/tag suggestions.
-- [ ] Rewrite/translation.
-- [ ] Assistant sidebar and accept flow.
-- [ ] FTS-based Q&A with citations.
-- [ ] Mock provider tests.
-Acceptance: AI optional; no unconfirmed writes.
+## M7.0 — SEO, GEO and public distribution
 
-## M7.1 — Analytics and SEO
+- [ ] Share a public-only query across exports. Include published posts and standalone pages whose publication time has arrived. Exclude unlisted content even when its HTML URL is directly accessible.
+- [ ] Render `/archives/{publicId}.md` as UTF-8 `text/markdown` from saved blocks on the server. Include title, canonical HTML URL, publication and modification dates. Preserve headings, lists, tables, code fences, callouts, alt text and absolute links to public assets.
+- [ ] Generate `/llms.txt` with a site description and grouped Markdown links to public pages and recent posts. Link to a paginated archive for older posts. Keep summaries short and point to individual documents for full text.
+- [ ] Advertise Markdown with an alternate link on canonical HTML pages, including pages with custom slugs. Keep public reading independent of the M6 writer token and any AI provider.
+- [ ] Audit existing SEO metadata and canonical URLs. Add Open Graph, JSON-LD, sitemap, RSS, redirects and robots rules.
+- [ ] Test direct requests and index entries for drafts, future posts, deleted, private and unlisted content, notes and restricted media. Verify edits and withdrawals invalidate cached exports. Check legacy routes and custom page slugs for conflicts.
+
+Acceptance requires an anonymous client to discover and read a public article from `/llms.txt` without JavaScript. After withdrawal, its Markdown URL returns 404 and its index entry disappears.
+
+## M7.1 — Analytics
 - [ ] Privacy-minimized events and PV/UV definition.
 - [ ] Bot filtering/deduplication.
 - [ ] Overview/trends/top posts/sources.
 - [ ] Retention cleanup.
-- [ ] SEO metadata, Open Graph, canonical.
-- [ ] Sitemap, RSS, redirects, robots.
-- [ ] Test private/unlisted exclusion.
+- [ ] Track requests for Markdown and discovery files separately from reader page views. Do not infer a human or bot identity from the requested format alone.
 Acceptance: analytics failure does not affect rendering; private content excluded.
+
+## M7.2 — Reading experience
+
+- [ ] Review existing search, archives, neighboring posts, recommendations and heading navigation before extending the theme.
+- [ ] Evaluate reading progress, estimated reading time, image lightbox and comment integrations.
 
 ## M8 — Backup and release
 - [ ] Consistent SQLite backup.
@@ -168,6 +172,18 @@ Acceptance: analytics failure does not affect rendering; private content exclude
 - [ ] Full migration and restore rehearsal.
 - [ ] V1.0 release.
 Acceptance: clean machine restores content and media correctly.
+
+## M9 — Optional built-in AI after V1.0
+
+- [ ] AIProvider interface/config.
+- [ ] Secret handling, timeout, cancellation, rate limit.
+- [ ] Summary/title/tag suggestions.
+- [ ] Rewrite/translation.
+- [ ] Assistant sidebar and accept flow.
+- [ ] FTS-based Q&A with citations.
+- [ ] Mock provider tests.
+
+AI remains optional. Require explicit acceptance before applying suggestions.
 
 ## Out of scope V1
 Multi-tenancy, public registration, real-time collaboration, public plugin marketplace, arbitrary third-party plugin execution, Kubernetes, distributed services, external vector DB and native mobile apps.
