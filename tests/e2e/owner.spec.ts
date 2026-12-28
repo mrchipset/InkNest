@@ -1,3 +1,4 @@
+import { checkPages } from "./pages";
 import { checkContent } from "./content";
 import { test, expect } from "@playwright/test";
 import { createHmac, randomBytes } from "node:crypto";
@@ -101,6 +102,8 @@ test("owner authentication, publication, permalink stability and private access"
     (await request.post(prefix + "login", { headers, data })).status(),
   ).toBe(429);
   await checkContent(page, request, baseURL!);
+  await checkPages(page, request, baseURL!);
+  await page.goto("/admin");
   await page.getByRole("button", { name: "退出登录" }).click();
   await expect(page.getByRole("heading", { name: "管理员登录" })).toBeVisible();
   expect((await api.get(prefix + "me")).status()).toBe(401);
