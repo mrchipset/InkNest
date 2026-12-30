@@ -1,3 +1,4 @@
+import { checkAccessibility } from "./accessibility";
 import { checkAgents } from "./agents";
 import { checkReading } from "./reading";
 import { checkSeries } from "./series";
@@ -106,6 +107,7 @@ test("owner authentication, publication, permalink stability and private access"
   await checkAgents(page, request, baseURL!);
   await checkReading(page, baseURL!);
   await checkSeries(page, baseURL!);
+  await checkAccessibility(page);
   await checkOperations(page, baseURL!);
   await checkRecovery(page, baseURL!, newPassword, fill);
   // Exercise throttling after the last required sign-in. Earlier attempts

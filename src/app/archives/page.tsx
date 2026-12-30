@@ -10,7 +10,7 @@ export default function Archives() {
   const months = Map.groupBy(rows, (r) => r.date.slice(0, 7));
   return (
     <Shell site={siteSettings()} active="/archives">
-      <main className="ink-story">
+      <main id="main-content" tabIndex={-1} className="ink-story">
         <h1>文章归档</h1>
         <p>共 {rows.length} 篇文章</p>
         {[...months].map(([key, entries]) => (

@@ -27,7 +27,7 @@ export default async function EditPage({
     : note === undefined && (await searchParams).type === "page";
   const isNote = post?.type === "note" || note !== undefined;
   return (
-    <main className="desk">
+    <main id="main-content" tabIndex={-1} className="desk">
       <header>
         <Link
           prefetch={false}

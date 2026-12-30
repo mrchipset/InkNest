@@ -4,7 +4,7 @@ import { current } from "@/modules/auth/service";
 import Sidebar from "./sidebar";
 import { recoveryState } from "@/core/recovery";
 export const metadata = {
-  title: "管理中心 · Personal CMS",
+  title: "管理中心 · InkNest",
   robots: { index: false, follow: false },
 };
 export default async function AdminLayout({

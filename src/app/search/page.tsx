@@ -14,7 +14,7 @@ export default async function Search({
   const results = query ? paginate(search(catalog().rows, query), page) : null;
   return (
     <Shell site={siteSettings()} active="/search">
-      <main className="ink-story">
+      <main id="main-content" tabIndex={-1} className="ink-story">
         <h1>搜索文章</h1>
         <form role="search" action="/search" className="ink-search">
           <input

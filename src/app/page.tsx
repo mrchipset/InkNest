@@ -42,7 +42,7 @@ export default async function Home({
           </div>
         </div>
       </div>
-      <main>
+      <main id="main-content" tabIndex={-1}>
         {feed.page === 1 && <Shelf groups={groups} home />}
         <div className="ink-columns">
           <div>

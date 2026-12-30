@@ -127,6 +127,39 @@ main.book {
 .end {
   margin-left: auto;
 }
+.skip-content {
+  position: fixed;
+  inset: 8px auto auto 8px;
+  z-index: 10000;
+  padding: 10px 16px;
+  background: #12624d;
+  border-radius: 8px;
+  transform: translateY(-150%);
+}
+body a.skip-content {
+  color: white;
+}
+.skip-content:focus {
+  transform: none;
+}
+body:not(:has(main#main-content)) .skip-content {
+  display: none;
+}
+main#main-content {
+  scroll-margin-top: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body,
+  body *,
+  body *::before,
+  body *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
 .admin-shell {
   display: grid;
   grid-template-columns: 190px minmax(0, 1fr);
@@ -142,6 +175,8 @@ main.book {
   position: sticky;
   top: 0;
   align-self: start;
+  max-height: 100dvh;
+  overflow-y: auto;
   padding: 40px 14px;
   gap: 6px;
 }
@@ -166,6 +201,8 @@ main.book {
   }
   .admin-shell .admin-menu {
     position: static;
+    max-height: none;
+    overflow: visible;
     flex-direction: row;
     align-items: center;
     padding: 8px 4% 4px;

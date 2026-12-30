@@ -78,7 +78,7 @@ export default async function Knowledge({
   const sets = active === "collections" ? listCollections() : [];
   if (cid && !sets.some((c) => c.id === cid)) notFound();
   return (
-    <main className="desk kb">
+    <main id="main-content" tabIndex={-1} className="desk kb">
       <Hover />
       <header>
         <h1>知识库</h1>

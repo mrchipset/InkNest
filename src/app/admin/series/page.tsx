@@ -13,7 +13,7 @@ export default async function Page({
   const data = manageSeries();
   const current = data.groups.find((g) => g.id === Number(id));
   return (
-    <main className="desk">
+    <main id="main-content" tabIndex={-1} className="desk">
       <section>
         <h1>专栏管理</h1>
         <p>

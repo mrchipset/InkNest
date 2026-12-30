@@ -4,7 +4,7 @@ import Library from "./library";
 export default async function Media() {
   await guard();
   return (
-    <main className="desk">
+    <main id="main-content" tabIndex={-1} className="desk">
       <header>
         <Link href="/admin/posts">← 内容管理</Link>
       </header>

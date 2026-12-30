@@ -55,7 +55,7 @@ export default async function Article({ params }: Props) {
       track={row.visibility === "public" && row.publicId}
     >
       <StructuredData row={row} />
-      <main className="ink-story">
+      <main id="main-content" tabIndex={-1} className="ink-story">
         <div>
           <Link
             href={group ? "/series/" + group.id : "/archives"}

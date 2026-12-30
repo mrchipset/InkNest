@@ -13,7 +13,7 @@ export default async function Admin({
   if (session && recoveryState().maintenance) redirect("/admin/maintenance");
   if (session) return <Dashboard period={(await searchParams).days} />;
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       <header>
         <b aria-hidden="true">I</b>InkNest
       </header>

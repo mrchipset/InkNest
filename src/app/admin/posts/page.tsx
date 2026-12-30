@@ -38,7 +38,7 @@ export default async function Posts({
       page: String(n),
     });
   return (
-    <main className="desk">
+    <main id="main-content" tabIndex={-1} className="desk">
       <section>
         <nav>
           <h1>

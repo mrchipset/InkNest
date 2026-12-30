@@ -18,7 +18,7 @@ export async function TopicPage({
   const entries = data.rows.filter((e) => e[kind].some((t) => t.slug === slug));
   return (
     <Shell site={siteSettings()} active={"/" + kind}>
-      <main className="ink-story">
+      <main id="main-content" tabIndex={-1} className="ink-story">
         <h1>
           {label}
           {current ? " · " + current.name : ""}

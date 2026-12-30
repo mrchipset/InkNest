@@ -7,7 +7,7 @@ export default async function Page() {
   await guard();
   const { options, maxBytes, defaultTimezone, state } = config();
   return (
-    <main className="desk">
+    <main id="main-content" tabIndex={-1} className="desk">
       <section>
         <h1>系统设置与诊断</h1>
         <System

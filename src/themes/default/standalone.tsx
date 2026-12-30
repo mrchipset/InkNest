@@ -10,13 +10,23 @@ type Page = NonNullable<ReturnType<typeof readPublic>>;
 type Props = { post: Page; children: ReactNode };
 const templates: Record<PageTemplate, ComponentType<Props>> = {
   default: ({ children }) => (
-    <main className="ink-story ink-page">{children}</main>
+    <main id="main-content" tabIndex={-1} className="ink-story ink-page">
+      {children}
+    </main>
   ),
   wide: ({ children }) => (
-    <main className="ink-page ink-page-wide">{children}</main>
+    <main id="main-content" tabIndex={-1} className="ink-page ink-page-wide">
+      {children}
+    </main>
   ),
   profile: ({ children }) => (
-    <main className="ink-story ink-page ink-page-profile">{children}</main>
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="ink-story ink-page ink-page-profile"
+    >
+      {children}
+    </main>
   ),
 };
 

@@ -57,8 +57,3 @@
 .ops strong[data-error="true"] {
   color: #bf6237;
 }
-@media (max-width: 900px) {
-  body:has(.ops) .theme-toggle {
-    position: absolute;
-  }
-}

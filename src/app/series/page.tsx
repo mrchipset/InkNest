@@ -14,7 +14,7 @@ export default function Page() {
   const groups = seriesDirectory();
   return (
     <Shell site={siteSettings()} active="/series">
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <h1>全部专栏</h1>
         {groups.length ? <Shelf groups={groups} /> : <p>暂无公开专栏</p>}
       </main>

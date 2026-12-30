@@ -45,7 +45,7 @@ export default async function Page({ params }: Props) {
   }).replace(/</g, "\\u003c");
   return (
     <Shell site={siteSettings()} active="/series">
-      <main className="series-page">
+      <main id="main-content" tabIndex={-1} className="series-page">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: json }}

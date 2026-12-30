@@ -18,7 +18,7 @@ export default async function Preview({
       </>
     );
   return (
-    <main className="book preview">
+    <main id="main-content" tabIndex={-1} className="book preview">
       <header>
         <a href={"/admin/posts/" + post.id}>← 返回编辑</a>仅管理员预览
       </header>

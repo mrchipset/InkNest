@@ -46,7 +46,7 @@ export default function Dashboard({ period }: { period?: string }) {
     data = report(range.catch(7).parse(period));
   } catch {
     return (
-      <main className="desk">
+      <main id="main-content" tabIndex={-1} className="desk">
         <h1>访问统计暂不可用</h1>
         <p>请检查数据库迁移和运行状态。仍可通过侧栏管理内容和会话。</p>
       </main>
@@ -62,7 +62,7 @@ export default function Dashboard({ period }: { period?: string }) {
     ["crawlers", "爬虫请求"],
   ] as const;
   return (
-    <main className="traffic-board">
+    <main id="main-content" tabIndex={-1} className="traffic-board">
       <div className="dash-row">
         <div>
           <h1>访问概览</h1>

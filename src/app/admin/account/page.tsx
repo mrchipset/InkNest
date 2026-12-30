@@ -6,7 +6,7 @@ export default async function Account() {
   const session = current((await cookies()).get("cms_session")?.value);
   if (!session) redirect("/admin");
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       <Panel
         setup={false}
         username={session.username}

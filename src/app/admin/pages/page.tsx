@@ -7,7 +7,7 @@ export default async function Pages() {
   await guard();
   const pages = listPages();
   return (
-    <main className="desk">
+    <main id="main-content" tabIndex={-1} className="desk">
       <section>
         <nav>
           <h1>页面管理 · {pages.length}</h1>

@@ -101,7 +101,12 @@ export default function Manager({
       reveal(result.token ?? "");
       say(result.token ? "令牌仅显示一次，请立即妥善保存。" : "已保存");
       router.refresh();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({
+        top: 0,
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
     } catch (e) {
       say((e as Error).message);
     } finally {

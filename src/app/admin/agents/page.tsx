@@ -9,7 +9,7 @@ export default async function Agents() {
   const owner = await guard();
   const queue = pending(owner);
   return (
-    <main className="desk">
+    <main id="main-content" tabIndex={-1} className="desk">
       <Manager
         data={dashboard(owner)}
         queue={
