@@ -5,6 +5,7 @@ import Link from "next/link";
 import { guard, loadPost } from "../../access";
 import { terms } from "@/modules/content/service";
 import Editor from "../editor";
+import { config } from "@/core/config";
 export default async function EditPage({
   params,
   searchParams,
@@ -61,6 +62,7 @@ export default async function EditPage({
         </p>
       ) : (
         <Editor
+          timezone={config().SITE_TIMEZONE}
           key={id + ":" + String(note) + page}
           page={page}
           note={note}

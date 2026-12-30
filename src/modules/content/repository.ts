@@ -1,4 +1,5 @@
 import "server-only";
+import { logEvent } from "@/core/events";
 import { recoveryState } from "@/core/recovery";
 import { retarget } from "../knowledge/rename";
 import { normalizeTarget } from "../knowledge/wiki";
@@ -407,9 +408,9 @@ export function writeTerm(
   return db.select().from(table).where(eq(table.id, id)).get();
 }
 
-// Reconcile due publications on first read, including after process restarts.
+// Shared by the background timer and the on-read fallback.
 export function publishDue() {
-  if (recoveryState().maintenance) return;
+  if (recoveryState().maintenance) return 0;
   const db = database();
   const due = and(
     eq(posts.status, "scheduled"),
@@ -418,7 +419,8 @@ export function publishDue() {
     lte(posts.scheduledAt, Date.now()),
   );
   if (db.select({ id: posts.id }).from(posts).where(due).limit(1).get()) {
-    db.update(posts)
+    const { changes } = db
+      .update(posts)
       .set({
         status: "published",
         publishedAt: posts.scheduledAt,
@@ -428,7 +430,16 @@ export function publishDue() {
       })
       .where(due)
       .run();
+    if (changes)
+      logEvent({
+        module: "scheduler",
+        event: "published",
+        status: 200,
+        count: changes,
+      });
+    return changes;
   }
+  return 0;
 }
 
 export function publicImage(id: string) {

@@ -20,8 +20,10 @@ import {
   type Kind,
 } from "@/modules/content/model";
 import { send } from "./send";
+import { wallTime, resolveTime } from "@/modules/operations/time";
 type Term = { id: string; name: string };
 type Props = {
+  timezone: string;
   page?: boolean;
   note?: string;
   post?: ReturnType<typeof adminPost>;
@@ -157,6 +159,7 @@ export default function Editor(props: Props) {
   return pending ? <p>读取草稿…</p> : <Workspace {...props} copy={copy} />;
 }
 function Workspace({
+  timezone,
   page,
   post: original,
   note,
@@ -168,6 +171,9 @@ function Workspace({
     original?.id ??
     (page ? "page:new" : note !== undefined ? "note:" + note : undefined);
   const [post, setPost] = useState(original);
+  const [planned, plan] = useState(() =>
+    original?.scheduledAt ? wallTime(original.scheduledAt, timezone) : "",
+  );
   const [focus, setFocus] = useState(false);
   useEffect(() => {
     if (!focus) return;
@@ -346,10 +352,14 @@ function Workspace({
     setError("");
     try {
       const remove = action === "delete";
+      const scheduledAt =
+        action === "schedule" ? resolveTime(planned, timezone) : undefined;
+      if (scheduledAt !== undefined && scheduledAt <= Date.now())
+        throw Error("请选择未来的时间");
       await send(
         remove ? url : url + "/" + action,
         remove ? "DELETE" : "POST",
-        { version: post.version },
+        { version: post.version, scheduledAt },
       );
       if (remove)
         window.location.assign(
@@ -543,6 +553,51 @@ function Workspace({
             </details>
           )}
           {post?.status === "published" && <p>保存后立即更新已发布内容。</p>}
+          {post &&
+            type !== "note" &&
+            ["draft", "scheduled"].includes(post.status) && (
+              <details open={post.status === "scheduled"}>
+                <summary>
+                  定时发布
+                  {post.scheduledAt
+                    ? " · " +
+                      wallTime(post.scheduledAt, timezone).replace("T", " ") +
+                      " " +
+                      timezone
+                    : ""}
+                </summary>
+                <label>
+                  发布时间（{timezone}）
+                  <input
+                    type="datetime-local"
+                    value={planned}
+                    onChange={(e) => plan(e.target.value)}
+                  />
+                </label>
+                <small>
+                  按站点时区执行，沿用已保存的可见性。
+                  {dirty ? "请先保存内容，再设置发布计划。" : ""}
+                </small>
+                <nav>
+                  <button
+                    type="button"
+                    disabled={blocked || dirty || !planned}
+                    onClick={() => act("schedule")}
+                  >
+                    {post.status === "scheduled" ? "更新计划" : "确认定时发布"}
+                  </button>
+                  {post.status === "scheduled" && (
+                    <button
+                      type="button"
+                      disabled={blocked || dirty}
+                      onClick={() => act("unpublish")}
+                    >
+                      取消定时
+                    </button>
+                  )}
+                </nav>
+              </details>
+            )}
           <small role="status" className="save-state">
             {conflict
               ? "版本冲突，请先导出正文并刷新，未覆盖服务器"
