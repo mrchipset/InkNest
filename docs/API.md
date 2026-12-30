@@ -97,7 +97,14 @@ See [recovery instructions](DEPLOYMENT.zh.md#后台维护与恢复). Failed chec
 Planned HTTP routes include POST `/migration/typecho/inspect`, `/migration/typecho/preview`, `/migration/typecho/run` and GET `/migration/jobs/:id`. Import reads the source without modifying it.
 
 ## System
-GET/PATCH `/settings`; GET `/system/health`, `/system/diagnostics`, `/system/logs`; GET `/themes`; POST `/themes/:id/activate`; GET/PATCH `/themes/:id/settings`.
+
+- GET `/system/health` is a public availability probe. The other operations below require an owner session.
+- GET `/settings` returns `options`, the deployment timezone and upload ceiling. PATCH `/settings` accepts the complete options object, e.g. `{"timezone":"Asia/Shanghai","uploadBytes":null,"keep":0}`. Null inherits the deployment value. Set `keep` to zero to disable pruning or 2–100 to retain the newest registered manual backups after the next successful dashboard backup. Protected restore sources and safety copies are excluded.
+- GET `/system/diagnostics` runs database integrity and foreign key checks and reports disk space, storage sizes in bytes, scheduler queue, errors and runtime versions. No raw log entries are included.
+- GET `/system/logs` returns up to 200 recent structured events, newest first. Request bodies, URLs, headers and exception messages are excluded.
+- During maintenance owners can use these GET routes. Settings changes and scheduled publication pause until maintenance ends.
+
+Planned theme routes include GET `/themes`, POST `/themes/:id/activate` and GET/PATCH `/themes/:id/settings`.
 
 All input is Zod-validated. Admin routes authenticate and authorize. Apply CSRF, origin checks and rate limits.
 ## Standalone pages

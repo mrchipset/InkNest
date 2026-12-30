@@ -11,7 +11,9 @@ English · [简体中文](./README_zh.md)
 
 InkNest is a self-hosted CMS for one person. Write public posts, publish standalone pages, and keep private notes in the same editor. Your content lives in SQLite and your images stay on your own disk.
 
-**Development branch · M8.1.** The interface is in Simplified Chinese. The [Typecho migration CLI](docs/MIGRATION.zh.md) supports SQLite snapshots, dry runs, incremental imports, verification and rollback. New entries default to private drafts.
+**Development branch · M8.2.** The interface is in Simplified Chinese. The [Typecho migration CLI](docs/MIGRATION.zh.md) supports SQLite snapshots, dry runs, incremental imports, verification and rollback. New entries default to private drafts.
+
+At `/admin/system`, owners can set the site timezone and upload ceiling, inspect disk and database health, export a diagnostic report, and review recent events. The running server checks scheduled posts and pages every 15 seconds, even without visitors. Automatic pruning of registered manual backups is off by default.
 
 Owners can create and verify local backups at `/admin/maintenance`. Restoring requires maintenance mode and the current password. InkNest saves a verified recovery copy, checks the new instance and switches the active directory. Sign in again and reissue any required Agent tokens after restoring. [Recovery guide in Chinese](docs/DEPLOYMENT.zh.md#后台维护与恢复)
 
