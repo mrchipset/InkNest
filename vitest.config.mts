@@ -7,5 +7,9 @@ export default defineConfig({
       "server-only": path.resolve("tests/server.ts"),
     },
   },
-  test: { include: ["tests/*.test.ts", "packages/mcp-server/*.test.mjs"] },
+  test: {
+    // SQLite backup and recovery suites compete for disk I/O on high-core hosts.
+    maxWorkers: 2,
+    include: ["tests/*.test.ts", "packages/mcp-server/*.test.mjs"],
+  },
 });
