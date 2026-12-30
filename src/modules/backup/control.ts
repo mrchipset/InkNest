@@ -17,6 +17,8 @@ import {
   backupInfo,
 } from "./bundle";
 import { databasePath } from "./snapshot";
+import { trackBundle, prune } from "./retention";
+import { logEvent } from "@/core/events";
 
 const id = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}$/);
 const command = z.discriminatedUnion("action", [
@@ -119,10 +121,32 @@ export async function manageBackup(token: string | undefined, input: unknown) {
     const { base, state } = config();
     if (c.action === "maintenance") {
       saveState(base, { ...state, maintenance: c.enabled });
+      logEvent({
+        module: "backup",
+        event: c.enabled ? "maintenance_on" : "maintenance_off",
+        status: 200,
+      });
       return { maintenance: c.enabled };
     }
     const folder = await directory(base, "backups");
-    if (c.action === "create") return { id: await create(folder, "manual") };
+    if (c.action === "create") {
+      const id = await create(folder, "manual");
+      logEvent({ module: "backup", event: "created", status: 200 });
+      try {
+        await trackBundle(folder, id);
+        return {
+          id,
+          removed: await prune(
+            folder,
+            config().options.keep,
+            state.lastRestore?.source,
+          ),
+        };
+      } catch {
+        logEvent({ module: "backup", event: "cleanup_failed", status: 500 });
+        return { id, warning: true };
+      }
+    }
     if (c.action === "restore" && !state.maintenance)
       throw new Failure(409, "MAINTENANCE_REQUIRED", "请先进入维护模式");
     const src = path.join(folder, c.id);
@@ -132,7 +156,10 @@ export async function manageBackup(token: string | undefined, input: unknown) {
     } catch {
       throw invalid();
     }
-    if (c.action === "verify") return { id: c.id };
+    if (c.action === "verify") {
+      logEvent({ module: "backup", event: "verified", status: 200 });
+      return { id: c.id };
+    }
     limit();
     const user = owner();
     if (
@@ -161,7 +188,7 @@ export async function manageBackup(token: string | undefined, input: unknown) {
       maintenance: true,
       lastRestore: { source: c.id, safety, time: Date.now() },
     };
-    let phase = "connection";
+    let phase: "connection" | "owner" | "commit" = "connection";
     try {
       probe.run(next, () => {
         check(database().$client);
@@ -171,14 +198,13 @@ export async function manageBackup(token: string | undefined, input: unknown) {
       phase = "commit";
       saveState(base, { ...next, maintenance: false });
     } catch (error) {
-      console.error(
-        JSON.stringify({
-          module: "recovery",
-          event: "activation_failed",
-          phase,
-          code: (error as NodeJS.ErrnoException).code ?? "CHECK_FAILED",
-        }),
-      );
+      logEvent({
+        status: 500,
+        module: "recovery",
+        event: "activation_failed",
+        phase,
+        code: (error as NodeJS.ErrnoException).code ?? "CHECK_FAILED",
+      });
       check(database().$client);
       throw new Failure(
         500,
@@ -186,6 +212,7 @@ export async function manageBackup(token: string | undefined, input: unknown) {
         "切换检查失败，已恢复原站，仍处于维护模式",
       );
     }
+    logEvent({ module: "backup", event: "restored", status: 200 });
     return { safety };
   });
 }

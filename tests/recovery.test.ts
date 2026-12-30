@@ -85,14 +85,15 @@ it("leaves the original active after damaged input or a failed connection probe"
     await expect(command("restore", { id, password })).rejects.toMatchObject({
       code: "ROLLED_BACK",
     });
-    expect(log).toHaveBeenCalledWith(
-      JSON.stringify({
-        module: "recovery",
-        event: "activation_failed",
-        phase: "connection",
-        code: "CHECK_FAILED",
-      }),
-    );
+    const record = JSON.parse(log.mock.calls[0][0]);
+    expect(record).toMatchObject({
+      module: "recovery",
+      event: "activation_failed",
+      status: 500,
+      phase: "connection",
+      code: "CHECK_FAILED",
+    });
+    expect(JSON.stringify(record)).not.toContain(password);
   } finally {
     log.mockRestore();
     probe.mockRestore();

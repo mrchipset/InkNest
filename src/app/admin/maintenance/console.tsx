@@ -35,7 +35,11 @@ export default function Console({ initial }: { initial: Data }) {
         action === "verify"
           ? "文件、数据库和媒体校验通过"
           : action === "create"
-            ? "备份已创建并校验"
+            ? result.warning
+              ? "备份创建成功，保留策略执行异常，请检查系统日志"
+              : result.removed
+                ? "备份已创建并校验，已清理 " + result.removed + " 份旧备份"
+                : "备份已创建并校验"
             : "维护状态已更新",
       );
       const response = await fetch("/api/v1/backup", { cache: "no-store" });
