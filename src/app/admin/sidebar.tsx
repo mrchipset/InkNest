@@ -13,6 +13,7 @@ const routes = [
   ["/admin/appearance", "站点外观"],
   ["/admin/agents", "Agent 管理"],
   ["/admin/maintenance", "系统维护"],
+  ["/admin/system", "系统设置与诊断"],
   ["/admin/account", "账号与会话"],
   ["/", "查看站点 ↗"],
 ];
@@ -33,7 +34,12 @@ export default function Sidebar({
     <nav className="admin-menu" aria-label="后台导航">
       <strong>InkNest</strong>
       {routes
-        .filter(([href]) => !maintenance || href === "/admin/maintenance")
+        .filter(
+          ([href]) =>
+            !maintenance ||
+            href === "/admin/maintenance" ||
+            href === "/admin/system",
+        )
         .map(([href, label]) => (
           <Link
             key={href}

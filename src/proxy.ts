@@ -5,6 +5,16 @@ export function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname.replace(/\/+$/, "") || "/";
   if (!recoveryState().maintenance) return NextResponse.next();
   if (
+    request.method === "GET" &&
+    [
+      "/admin/system",
+      "/api/v1/settings",
+      "/api/v1/system/diagnostics",
+      "/api/v1/system/logs",
+    ].includes(path)
+  )
+    return NextResponse.next();
+  if (
     [
       "/admin",
       "/admin/maintenance",

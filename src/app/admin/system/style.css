@@ -1,0 +1,64 @@
+.ops {
+  border: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.ops h2 {
+  font-size: 19px;
+  margin: 0;
+}
+.ops small {
+  margin: 6px 0;
+}
+.ops form button {
+  width: auto;
+  margin-top: 16px;
+}
+.ops-line {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #839e9259;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ops dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 12px;
+}
+.ops dl div {
+  background: #608e7c12;
+  padding: 14px;
+  border-radius: 10px;
+}
+.ops dt {
+  font-size: 14px;
+  opacity: 0.83;
+}
+.ops dd {
+  margin: 4px 0;
+  font-weight: 600;
+}
+.ops ol {
+  padding: 0;
+  max-height: 520px;
+  overflow: auto;
+  list-style: none;
+}
+.ops li {
+  padding: 10px;
+  border-bottom: 1px solid #839e9259;
+}
+.ops strong[data-error="true"] {
+  color: #bf6237;
+}
+@media (max-width: 900px) {
+  body:has(.ops) .theme-toggle {
+    position: absolute;
+  }
+}
