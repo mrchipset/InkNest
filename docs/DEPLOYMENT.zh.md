@@ -78,6 +78,38 @@ docker compose cp inknest:/data/backup-01 ./backup-01
 
 备份含私有内容、用户资料、会话与访问凭据的数据库记录，默认没有加密。仅从可信来源恢复，校验和不能证明来源。将备份移至加密的异机存储，单独保管原环境配置和应用源码，不要放进公开目录或 Git。正式切换前还应独立启动副本，验证登录、公开文章、图片、私密访问限制与外观。当前 CLI 不负责停止原站和自动回滚。
 
+## 上线前在干净环境验收
+
+1. 保留当前部署版本、Compose 项目名、卷名、环境配置和最后一次校验通过的整站备份。记录站点时区、上传上限、清理策略以及待发布队列。恢复端启动会处理到期任务，演练时不要接入生产流量。
+2. 在独立主机或隔离的 Docker 环境构建对应版本。下列冒烟测试需要 Bash、OpenSSL、curl、Docker Compose 和空闲的本机 3297 端口。脚本自动生成独立项目名和密钥，验证首次安装、重建持久化、备份及无网络新容器恢复，结束后清理测试项目和测试卷。
+
+```sh
+docker build -t inknest:check .
+bash scripts/docker-smoke.sh inknest:check
+```
+
+3. 旧站迁移先运行[完整演练](MIGRATION.zh.md#正式导入前先演练)。已有 InkNest 站点则将可信备份传到恢复主机。在仓库根目录准备与备份匹配的依赖和独立环境配置，确认目标目录不存在、端口空闲。以下示例仅在子 Shell 生效，假设备份位于仓库外的私有目录且已运行 `pnpm build`。使用临时密钥，限制监听地址，独立浏览器配置中登录，避免同主机不同端口共用 Cookie。
+
+```sh
+(
+  set -eu
+  umask 077
+  export APP_URL=http://127.0.0.1:3298
+  export APP_SECRET="$(openssl rand -hex 32)"
+  export DATA_DIR="$PWD/data/recovered-check"
+  export DATABASE_URL="file:$DATA_DIR/database/cms.sqlite"
+  mkdir -p "$PWD/data"
+  pnpm backup:verify ../backup-01
+  pnpm backup:restore ../backup-01 "$DATA_DIR"
+  pnpm db:prepare
+  pnpm db:check
+  pnpm start -H 127.0.0.1 -p 3298
+)
+```
+
+4. 用匿名窗口核对公开文章、独立页面、旧链接、图片和站点外观。在搜索、RSS、站点地图、`/llms.txt` 和 Markdown 入口检查私有内容不可见。直接打开私有文章和未公开图片也应失败。用管理员登录核对知识库、草稿、原图与系统诊断。检查窄屏和键盘操作，用 Tab 和 Enter 跳过导航进入主要内容。
+5. 记录程序版本、文件数量、校验结果与异常。任何一步失败都保持原站路由和数据卷不变，检查原站健康接口和登录，从可信副本重试。切换前停止原站写入并重新导出、核验最新数据，恢复生产域名和独立保管的配置。切换后如有新写入，回退前先保存增量，避免丢失。演练目录含私有数据，停服后及时清理。
+
 ## 升级前备份
 
 先创建并验证 SQLite 快照，再短暂停机复制整个数据目录，包含上传、外观、数据库及其 WAL 文件。以下归档复制示例需要有权限保留卷内文件的 UID 和 GID。若复制中断，检查备份后用 `docker compose start inknest` 启动原站。

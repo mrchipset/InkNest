@@ -32,3 +32,17 @@ curl -fsS "$APP_URL/" >/dev/null
 docker compose up -d --force-recreate --wait --wait-timeout 120 --pull never --no-build
 docker compose exec -T inknest test -f /data/volume-check
 docker compose exec -T inknest test ! -d /data/backups
+
+# Stream only the portable bundle to a new container without the source volume.
+docker compose exec -T inknest pnpm backup:export /tmp/bundle
+docker compose exec -T inknest tar -C /tmp -cf - bundle |
+  docker run --rm -i --network none -e APP_URL -e APP_SECRET \
+    -e DATA_DIR=/tmp/restored -e DATABASE_URL=file:/tmp/restored/database/cms.sqlite \
+    "$INKNEST_IMAGE" sh -ec '
+      tar -C /tmp -xf -
+      pnpm backup:verify /tmp/bundle
+      pnpm backup:restore /tmp/bundle /tmp/restored
+      pnpm db:prepare
+      pnpm db:check
+    '
+curl -fsS "$APP_URL/api/v1/system/health"

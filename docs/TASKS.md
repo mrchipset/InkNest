@@ -182,7 +182,9 @@ Acceptance: analytics failure does not affect rendering; private content exclude
 - [x] M8.2.4 Check SQLite, disk space, queue and storage usage.
 - [x] M8.2.5 Export a redacted diagnostics report.
 - [x] M8.2.6 Count backup usage and support opt-in verified retention for managed backups.
-- [ ] M8.3 Release readiness. Audit mobile layouts and keyboard accessibility. Update the deployment and recovery guide. Rehearse Typecho migration and recovery on a clean installation.
+- [x] M8.3.1 Audit mobile layouts and keyboard accessibility. Test the skip link, small viewports and short desktop menus in Playwright.
+- [x] M8.3.2 Rehearse Typecho import, repeat import, verified restore and corrupt backup rejection in isolation. Check private drafts and media access.
+- [x] M8.3.3 Check clean Docker deployment and recovery without the original volume. Document deployment, migration and recovery checks.
 - [ ] M8.4 V1.0. Verify all gates, record compatibility and rollback steps, prepare release notes, then obtain owner approval before publishing.
 
 Acceptance: a clean machine restores content and media correctly, private content stays private, and failed restores leave the previous site usable.
