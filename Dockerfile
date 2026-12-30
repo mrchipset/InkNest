@@ -19,7 +19,7 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/.next ./.next
 COPY package.json next.config.ts tsconfig.json ./
 COPY drizzle ./drizzle
-COPY scripts/manage.ts scripts/migrate-content.ts ./scripts/
+COPY scripts/manage.ts scripts/migrate-content.ts scripts/rehearse.ts ./scripts/
 COPY LICENSE ./
 COPY src/core ./src/core
 COPY src/modules ./src/modules

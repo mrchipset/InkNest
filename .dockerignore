@@ -11,6 +11,7 @@
 !scripts/
 !scripts/manage.ts
 !scripts/migrate-content.ts
+!scripts/rehearse.ts
 !LICENSE
 **/.env*
 **/*.sqlite*

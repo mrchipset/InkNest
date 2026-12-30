@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { it, expect, afterAll, beforeAll } from "vitest";
 import {
   mkdtempSync,
@@ -91,6 +92,24 @@ afterAll(() => {
   database().$client.close();
   rmSync(root, { recursive: true, force: true });
 });
+it("rehearses migration and recovery without using the configured site", () => {
+  const before = hash(readFileSync(file));
+  const output = execFileSync(
+    process.execPath,
+    [
+      "--import",
+      "tsx",
+      "--conditions=react-server",
+      "scripts/rehearse.ts",
+      source,
+    ],
+    { encoding: "utf8" },
+  );
+  expect(output).toContain("Recovered private drafts and images");
+  expect(hash(readFileSync(file))).toBe(before);
+  expect(database().select().from(users).all()).toHaveLength(1);
+  expect(database().select().from(posts).all()).toHaveLength(1);
+}, 60000);
 it("plans, imports, promotes and rolls back a collision without touching the original site", async () => {
   const db = database(),
     initial = hash(readFileSync(file));

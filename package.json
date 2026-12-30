@@ -20,6 +20,7 @@
     "db:migrate": "tsx --conditions=react-server scripts/manage.ts db:migrate",
     "db:prepare": "tsx --conditions=react-server scripts/manage.ts db:prepare",
     "db:check": "tsx --conditions=react-server scripts/manage.ts db:check",
+    "migration:rehearse": "tsx --conditions=react-server scripts/rehearse.ts",
     "migration:inspect": "tsx --conditions=react-server scripts/migrate-content.ts inspect",
     "migration:import": "tsx --conditions=react-server scripts/migrate-content.ts import",
     "migration:verify": "tsx --conditions=react-server scripts/migrate-content.ts verify",
