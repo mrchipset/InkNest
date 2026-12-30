@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { config } from "./config";
 import { operation, Unavailable } from "./operation";
+import { logEvent } from "./events";
 export class Failure extends Error {
   constructor(
     public status: number,
@@ -53,21 +54,25 @@ export async function handle(
   }
   response.headers.set("Cache-Control", "private, no-store");
   response.headers.set("X-Request-Id", requestId);
-  console.log(
-    JSON.stringify({
-      requestId,
-      method: request.method,
-      status: response.status,
-      time: Date.now(),
-      module: /^\/api\/v1\/(posts|public|tags|categories|media)(\/|$)/.test(
-        new URL(request.url).pathname,
-      )
-        ? "content"
-        : new URL(request.url).pathname.startsWith("/api/v1/auth/")
-          ? "auth"
+  const moduleName = new URL(request.url).pathname.split("/")[3];
+  logEvent({
+    event: "request",
+    requestId,
+    method: request.method,
+    status: response.status,
+    module:
+      moduleName === "auth" ||
+      moduleName === "agent" ||
+      moduleName === "backup" ||
+      moduleName === "analytics" ||
+      moduleName === "settings"
+        ? moduleName
+        : ["posts", "public", "tags", "categories", "media"].includes(
+              moduleName,
+            )
+          ? "content"
           : "system",
-    }),
-  );
+  });
   return response;
 }
 export async function body(request: Request, limit = 4096) {
