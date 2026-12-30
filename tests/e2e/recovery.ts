@@ -44,6 +44,16 @@ export async function checkRecovery(
       expect(r.headers()["retry-after"]).toBeTruthy();
     }
     expect((await api.get("/api/v1/system/health")).status()).toBe(200);
+    expect((await api.get("/api/v1/system/logs")).status()).toBe(200);
+    expect((await api.get("/api/v1/system/diagnostics")).status()).toBe(200);
+    expect(
+      (
+        await api.patch("/api/v1/settings", {
+          headers,
+          data: { timezone: null, uploadBytes: null, keep: 0 },
+        })
+      ).status(),
+    ).toBe(503);
     expect(
       (
         await api.post("/api/v1/posts", { headers, data: { title: "blocked" } })
